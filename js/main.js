@@ -1,20 +1,21 @@
-import { zahl, btc, dauer } from "./format.js?v=92";
-import * as speicher from "./speicher.js?v=92";
-import { kampfSystem } from "./kampf.js?v=92";
-import { waffenSystem } from "./waffen.js?v=92";
-import { tierSystem } from "./tiere.js?v=92";
-import { dungeonSystem } from "./dungeons.js?v=92";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=92";
-import { bitcoinSystem } from "./bitcoin.js?v=92";
-import { techSystem } from "./tech.js?v=92";
-import * as grafik from "./grafik.js?v=92";
-import { haushaltSystem } from "./haushalt.js?v=92";
-import { farmSystem } from "./farm.js?v=92";
-import { reittierSystem } from "./reittiere.js?v=92";
-import { setSystem } from "./sets.js?v=92";
-import { permaSystem } from "./perma.js?v=92";
-import { heldBlatt, blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=92";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=92";
+import { zahl, btc, dauer } from "./format.js?v=93";
+import * as speicher from "./speicher.js?v=93";
+import { kampfSystem } from "./kampf.js?v=93";
+import { waffenSystem } from "./waffen.js?v=93";
+import { tierSystem } from "./tiere.js?v=93";
+import { dungeonSystem } from "./dungeons.js?v=93";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=93";
+import { bitcoinSystem } from "./bitcoin.js?v=93";
+import { techSystem } from "./tech.js?v=93";
+import * as grafik from "./grafik.js?v=93";
+import { haushaltSystem } from "./haushalt.js?v=93";
+import { farmSystem } from "./farm.js?v=93";
+import { reittierSystem } from "./reittiere.js?v=93";
+import { setSystem } from "./sets.js?v=93";
+import { permaSystem } from "./perma.js?v=93";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=93";
+import { held2, held2Laden } from "./held.js?v=93";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=93";
 
 const $ = (id) => document.getElementById(id);
 
@@ -33,7 +34,7 @@ let reittiere; // Reittiere (Angriffstempo)
 let sets; // Set-Teile aus den Dungeons
 // Harry 18.11.2026: Reittiere sind im Kampf nicht zu sehen (Held als Puppe); ihre Boni gelten weiter.
 const REITTIER_SICHTBAR = false;
-const puppe = heldBlatt(); // Held aus den 12 Bilder-Blättern (Version 51, Harry 25.11.2026)
+const puppe = held2(); // Held aus Teilen, 12 Zeitalter (Grafik-Chat V56, Harry 28.11.2026); vorher Bilder-Blätter
 let perma; // Perma-Baum (Punkte nur durch Neustart)
 let sammelTakt = 0;
 let farmReiter = "trading";
@@ -3123,8 +3124,9 @@ async function start() {
     return;
   }
   try {
-    weltVersion("92");
-    await blattDatenLaden("92");
+    weltVersion("93");
+    await blattDatenLaden("93");
+    await held2Laden("93");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
