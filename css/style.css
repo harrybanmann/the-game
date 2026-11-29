@@ -1011,3 +1011,7 @@ h3 { font-size: 15px; margin-top: 2px; }
 
 /* Neuer Held aus Teilen (28.11.2026): Leinwand, Fußpunkt unten Mitte */
 canvas.held2 { position: absolute; pointer-events: none; }
+
+/* Harry 29.11.2026: neue Gegner (Grafik V67) als Bilderstreifen, gespiegelt (schauen nach links zum Helden). */
+.figur.g2-figur { position: relative; overflow: visible; animation: none; }
+.g2 { position: absolute; transform: scaleX(-1); pointer-events: none; background-repeat: no-repeat; image-rendering: auto; }

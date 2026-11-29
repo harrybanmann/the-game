@@ -20,6 +20,8 @@
       "startGegner": 1,
       "mehrAlleStufen": 3,
       "maxGegner": 10,
+      "hordeMax": 100,
+      "_hinweisHorde": "Harry 29.11.2026: Je näher Stufe 100, desto mehr Gegner: Stufe × Ebene / 10, höchstens hordeMax (Stufe 100 Ebene 10 = 100). Die Horde hat zusammen so viel Leben wie die alte Ebene, Beute je Gegner bleibt. Angreifen dürfen nur so viele vorne wie früher auf der Ebene. Zahlen sind Vorschläge.",
       "staerkeFaktor": 1.01116,
       "beuteFaktor": 1.02353,
       "eliteAlleStufen": 5,

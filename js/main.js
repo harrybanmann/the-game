@@ -1,21 +1,22 @@
-import { zahl, btc, dauer } from "./format.js?v=93";
-import * as speicher from "./speicher.js?v=93";
-import { kampfSystem } from "./kampf.js?v=93";
-import { waffenSystem } from "./waffen.js?v=93";
-import { tierSystem } from "./tiere.js?v=93";
-import { dungeonSystem } from "./dungeons.js?v=93";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=93";
-import { bitcoinSystem } from "./bitcoin.js?v=93";
-import { techSystem } from "./tech.js?v=93";
-import * as grafik from "./grafik.js?v=93";
-import { haushaltSystem } from "./haushalt.js?v=93";
-import { farmSystem } from "./farm.js?v=93";
-import { reittierSystem } from "./reittiere.js?v=93";
-import { setSystem } from "./sets.js?v=93";
-import { permaSystem } from "./perma.js?v=93";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=93";
-import { held2, held2Laden } from "./held.js?v=93";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=93";
+import { zahl, btc, dauer } from "./format.js?v=94";
+import * as speicher from "./speicher.js?v=94";
+import { kampfSystem } from "./kampf.js?v=94";
+import { waffenSystem } from "./waffen.js?v=94";
+import { tierSystem } from "./tiere.js?v=94";
+import { dungeonSystem } from "./dungeons.js?v=94";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=94";
+import { bitcoinSystem } from "./bitcoin.js?v=94";
+import { techSystem } from "./tech.js?v=94";
+import * as grafik from "./grafik.js?v=94";
+import { haushaltSystem } from "./haushalt.js?v=94";
+import { farmSystem } from "./farm.js?v=94";
+import { reittierSystem } from "./reittiere.js?v=94";
+import { setSystem } from "./sets.js?v=94";
+import { permaSystem } from "./perma.js?v=94";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=94";
+import { held2, held2Laden } from "./held.js?v=94";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=94";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=94";
 
 const $ = (id) => document.getElementById(id);
 
@@ -604,16 +605,22 @@ function kampfZeichnen() {
   // Figuren bleiben bestehen und werden nur verschoben, damit Laufen und Treffer-Effekte flüssig sind.
   const gruppe = $("gegner-gruppe");
   gruppe.dataset.phase = z.boss ? z.bossPhase : ""; // Boss-Phase färbt den Boss (CSS)
-  const schluessel = z.gegner.map((g) => g.name + "/" + g.typ + "/" + g.art + "/" + (g.sorte || 0) + (g.boss ? "/B" : "") + (g.zwischen ? "/Z" : "")).join("|");
+  const schluessel = z.gegner.map((g) => g.name + "/" + g.typ + "/" + g.art + "/" + (g.sorte || 0) + "/" + (g.bild || 0) + (g.boss ? "/B" : "") + (g.zwischen ? "/Z" : "")).join("|");
   if (gruppe.dataset.k !== schluessel) {
     gruppe.dataset.k = schluessel;
     gruppe.replaceChildren();
     z.gegner.forEach((g, i) => {
       const box = el("div", "gegner" + (g.boss ? " boss" : "") + (g.zwischen ? " boss zwischen" : ""));
       const figur = el("div", "figur gegner-figur" + (g.typ === "elite" ? " elite" : "") + (g.boss ? " boss" : ""));
+      // Harry 29.11.2026: neue Gegner (Grafik V67) mit Krallen, laufen und kratzen. Bosse bleiben Bilder-Blätter.
+      const neu = !g.boss && gegner2Da();
       // Version 51: Bilder-Blatt (stehend, atmet, schlägt mit 4 Bildern), sonst das alte Bild.
-      const blatt = gegnerBlatt(zeitalter().nummer, g.boss, g.zwischen ? 3 : g.sorte);
-      if (blatt) {
+      const blatt = neu ? null : gegnerBlatt(zeitalter().nummer, g.boss, g.zwischen ? 3 : g.sorte);
+      if (neu) {
+        figur.classList.add("blatt-figur", "g2-figur");
+        figur.style.height = (g.zwischen ? 82 : 68) + "px";
+        box._g2 = gegner2Figur(figur, g.bild || zeitalter().nummer, g.zwischen ? 0.06 : 0.05);
+      } else if (blatt) {
         const m = g.boss ? MASS.boss : g.zwischen ? MASS.anfuehrer : MASS.gegner;
         figur.classList.add("blatt-figur");
         figur.style.height = Math.round(blatt.info.AY * m * 0.88) + "px";
@@ -625,7 +632,7 @@ function kampfZeichnen() {
       // Die Waffe ist ein eigenes Bild über der Figur: so wird sie nie abgeschnitten und kann sich bewegen.
       const stapel = el("div", "gegner-stapel");
       stapel.append(figur);
-      const gw = blatt ? null : grafik.gegnerWaffe(stand.aktiveSeite, zeitalter(), g.boss, g.art); // Blatt-Gegner kämpfen mit Fäusten
+      const gw = blatt || neu ? null : grafik.gegnerWaffe(stand.aktiveSeite, zeitalter(), g.boss, g.art); // Blatt-Gegner kämpfen mit Fäusten
       if (gw) {
         const waffe = el("div", "gegner-waffe " + gw.art);
         waffe.style.backgroundImage = gw.bild;
@@ -645,6 +652,13 @@ function kampfZeichnen() {
   z.gegner.forEach((g, i) => {
     const box = gruppe.children[i];
     box.style.left = ort(g) + "%";
+    // Wer noch weit hinten in der Reihe läuft, ist nicht zu sehen (sonst stapeln sich alle am rechten Rand).
+    const draussen = g.x > 1.12;
+    if (box._draussen !== draussen) {
+      box._draussen = draussen;
+      box.style.display = draussen ? "none" : "";
+    }
+    if (box._g2) box._g2.laufen(g.leben > 0 && !!g.laeuft);
     box.classList.toggle("weg", g.leben <= 0);
     box.classList.toggle("laeuft", g.leben > 0 && !!g.laeuft);
     box.querySelector(".fuellung").style.width = (100 * Math.max(0, g.leben)) / g.maxLeben + "%";
@@ -688,7 +702,8 @@ function kampfZeichnen() {
       } else if (e.art === "gegnerSchlag" && ziel) {
         const gw = zielBox.querySelector(".gegner-waffe");
         if (gw) wackeln(gw, "los");
-        if (zielBox._blatt) zielBox._blatt.schlag();
+        if (zielBox._g2) zielBox._g2.schlag(Math.min(1, daten.einstellungen.kampf.sekundenProSchlag));
+        else if (zielBox._blatt) zielBox._blatt.schlag();
         else wackeln(zielBox.querySelector(".figur"), "hieb");
       }
       else if (e.art === "block") {
@@ -3124,9 +3139,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("93");
-    await blattDatenLaden("93");
-    await held2Laden("93");
+    weltVersion("94");
+    await blattDatenLaden("94");
+    await held2Laden("94");
+    await gegner2Laden("94");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

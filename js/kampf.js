@@ -1,4 +1,5 @@
 // Automatischer Kampf: Jedes Zeitalter hat 100 Stufen, jede Stufe 10 Ebenen (intern „Welle“), Ebene n hat n Gegner.
+// Harry 29.11.2026: dazu wächst die Horde mit der Stufe bis 100 Gegner (Stufe × Ebene / 10), sie laufen auf den Helden zu.
 // Alle 5 Stufen ist die letzte Ebene 5 Elite-Gegner, alle 10 Stufen ein Zwischen-Boss (Harry 16.11.2026).
 // Je höher die Stufe, desto stärkere Gegner. Boss per Knopf (mit Aufstiegs-Bedingungen).
 // Verlieren kostet nichts, aber die Stufe beginnt wieder bei Ebene 1.
@@ -57,6 +58,9 @@ export function kampfSystem(api) {
 
   // Ebene n hat n Gegner.
   const anzahl = (stufe, welle) => Math.max(1, Math.min(w().maxGegner, welle));
+  // Harry 29.11.2026: Je näher Stufe 100, desto mehr Gegner, am Ende 100. Stufe × Ebene / 10 (Stufe 1–10 wie bisher).
+  const horde = (stufe, welle, alt) => Math.min(w().hordeMax || 100, Math.max(alt, Math.ceil((stufe * welle) / 10)));
+  let angreiferMax = 1; // so viele Gegner greifen höchstens zugleich an (wie viele es vor der Horde auf der Ebene waren)
 
   // Was auf der aktuellen Ebene kommt: "zwischen" (Zwischen-Boss), "elite" (5 Elite-Gegner) oder "" (normal).
   function besondere(s, nr) {
@@ -74,25 +78,37 @@ export function kampfSystem(api) {
     const s = k().stufe;
     const nr = k().welle;
     const art0 = besondere(s, nr);
-    const n = art0 === "zwischen" ? 1 : art0 === "elite" ? c.eliteAnzahl || 5 : anzahl(s, nr);
+    const alt = art0 === "zwischen" ? 1 : art0 === "elite" ? c.eliteAnzahl || 5 : anzahl(s, nr);
+    const n = art0 || !w().hordeMax ? alt : horde(s, nr, alt);
+    // Die Horde hat zusammen so viel Leben wie die alte Ebene; Beute je Gegner bleibt.
+    const anteil = alt / n;
+    angreiferMax = alt;
+    const zeitalterNr = api.zeitalterNummer ? api.zeitalterNummer() : 1;
     const faktor = Math.pow(c.staerkeFaktor, s - 1);
     const beuteFaktor = Math.pow(c.beuteFaktor, s - 1);
     gegner = [];
     welleMaxLeben = 0;
     const l = api.lauf();
     let nahe = 0;
-    let ferne = 0;
     for (let i = 0; i < n; i++) {
       let typ = s < 3 ? "schwach" : i % 2 ? "normal" : "schwach";
       if (art0) typ = "elite";
       // Jeder dritte Gegner ist ein Fernkämpfer; Elite kämpft immer nah.
-      // Harry 25.11.2026 (FINAL Nr. 10): Gegner und Bosse stehen auf ihrem Platz, nur der Held läuft. Kein Fernkampf mehr.
-      const stehen = Number.isFinite(l.stehenAb);
-      const art = stehen ? "nah" : typ !== "elite" && i % 3 === 2 ? "fern" : "nah";
-      const halt = art0 === "zwischen" ? l.bossHalt : art === "fern" ? l.fernHalt + l.fernAbstand * ferne++ : l.nahHalt + l.nahAbstand * nahe++;
-      const startX = stehen ? l.stehenAb + (art0 === "zwischen" ? l.bossExtra || 0 : l.stehenAbstand * i) : 1 + l.startAbstand * i;
+      // Harry 25.11.2026 (FINAL Nr. 10): Kein Fernkampf mehr.
+      // Harry 29.11.2026: Gegner laufen wieder von rechts auf den Helden zu; nur der Anführer steht (wie der Boss).
+      const steht = Number.isFinite(l.stehenAb) && art0 === "zwischen";
+      const art = "nah";
+      const halt = art0 === "zwischen" ? l.bossHalt : l.nahHalt + l.nahAbstand * nahe++;
+      const startX = steht ? l.stehenAb + (l.bossExtra || 0) : 1 + l.startAbstand * i;
       const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, art, startX, halt);
       g.sorte = i; // welches Gegner-Bild (Version 51: 5 Bilder je Zeitalter)
+      g.steht = steht;
+      // Harry 29.11.2026: In Zeitalter n kommen Gegner aus den Zeitaltern 1 bis n (nur das Bild, die Stärke ist die von n).
+      g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
+      if (anteil < 1) {
+        g.leben *= anteil;
+        g.maxLeben *= anteil;
+      }
       if (art0 === "zwischen") {
         // Zwischen-Boss: ein Anführer, viel mehr Leben und Schaden, mehr Beute.
         const z = c.zwischenBoss || { leben: 6, schaden: 1.5, beute: 10 };
@@ -105,7 +121,7 @@ export function kampfSystem(api) {
         g.xp *= z.beute;
       }
       gegner.push(g);
-      welleMaxLeben = Math.max(welleMaxLeben, g.maxLeben);
+      welleMaxLeben = Math.max(welleMaxLeben, g.maxLeben / anteil);
     }
     spielerUhr = 0;
     heldX = 0; // jede Welle beginnt am Startplatz: Held und Gegner laufen neu aufeinander zu
@@ -291,7 +307,7 @@ export function kampfSystem(api) {
         g.art === "fern"
           ? l.fernHalt + l.fernAbstand * ferneReihe.indexOf(g)
           : heldX + (g.boss || g.zwischen ? g.halt : l.nahHalt + l.nahAbstand * platz);
-      g.laeuft = !Number.isFinite(l.stehenAb) && g.x > halt + 1e-6;
+      g.laeuft = !g.steht && g.x > halt + 1e-6;
       if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt);
     }
     if (bossKampf && gegner[0] && gegner[0].leben > 0) bossZug(dt);
@@ -328,8 +344,10 @@ export function kampfSystem(api) {
     }
     if (!lebende().length) return welleGeschafft(), true;
     const wut = kampfZeit < bossWutBis ? 1 + (gegner[0].faehigkeiten.find((f) => f.art === "wut") || { wert: 0 }).wert : 1;
-    for (const g of lebende()) {
-      if (g.laeuft) continue; // noch unterwegs
+    // Nur die vorderen Gegner greifen an (so viele wie früher auf der Ebene), die übrigen warten in der Reihe.
+    const vorne = lebende().sort((a, b) => a.x - b.x).slice(0, angreiferMax);
+    for (const g of vorne) {
+      if (g.laeuft || g.x > 1.02) continue; // noch unterwegs oder außerhalb des Bildes
       g.uhr += dt;
       if (g.uhr < schlag) continue;
       g.uhr -= schlag;
@@ -380,7 +398,9 @@ export function kampfSystem(api) {
       g.leben *= r.lebenFaktor;
       g.maxLeben *= r.lebenFaktor;
       g.schaden *= r.schadenFaktor;
+      g.steht = Number.isFinite(lb.stehenAb);
       gegner = [g];
+      angreiferMax = 1;
       bossPhase = 1;
       heldX = 0;
       spielerUhr = 0;
