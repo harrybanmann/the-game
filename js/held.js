@@ -20,11 +20,72 @@ function bild(src) {
   });
 }
 
+let m3 = null; // Grundkörper, nackte Hände/Füße, Gesichter, Schichten je Zeitalter (Grafik V70, 29.11.2026)
+let nackt = null;
+const schichten = {};
+const koerper = {};
 export async function held2Laden(version) {
   if (meta) return meta;
-  meta = await fetch("data/held2.json?v=" + version).then((r) => r.json());
+  [meta, m3] = await Promise.all(["held2", "held3"].map((n) => fetch(`data/${n}.json?v=` + version).then((r) => r.json())));
   meta.version = version;
   return meta;
+}
+export const gesichtNamen = () => (m3 ? m3.gesichter : []);
+
+function nacktLaden() {
+  if (!nackt) {
+    const namen = ["g", "f", "f2", "fV", "fH", ...m3.gesichter.map((_, i) => "gesicht" + i)];
+    nackt = Promise.all(namen.map((n) => bild(`bilder/held3/${n}.webp?v=${meta.version}`))).then((b) => {
+      if (b.some((x) => !x)) return null;
+      const t = {};
+      namen.forEach((n, i) => (t[n] = b[i]));
+      return t;
+    });
+  }
+  return nackt;
+}
+function schichtLaden(nr, lay) {
+  const k = nr + lay;
+  if (!schichten[k])
+    schichten[k] = Promise.all([bild(`bilder/held3/z${nr}/${lay}.webp?v=${meta.version}`), bild(`bilder/held3/z${nr}/${lay}X.webp?v=${meta.version}`)]);
+  return schichten[k];
+}
+// Körper mit Hose, Rüstung und Helm (je eigenes Zeitalter) einmal zusammensetzen und merken.
+const LAGEN = ["hose", "ruest", "helm"];
+function koerperBauen(a, N) {
+  const k = LAGEN.map((l) => a[l] || 0).join("-");
+  if (!koerper[k])
+    koerper[k] = Promise.all(LAGEN.map((l) => (a[l] ? schichtLaden(a[l], l) : null))).then((sch) => {
+      const s = m3.sc, c = document.createElement("canvas");
+      c.width = c.height = Math.round(1024 * s);
+      const g = c.getContext("2d");
+      const r = m3.g;
+      g.drawImage(N.g, r.x * s, r.y * s, r.w * s, r.h * s);
+      sch.forEach((x, i) => {
+        const t = x && m3.teile[a[LAGEN[i]]][LAGEN[i]];
+        if (!t || !x[1]) return;
+        g.globalCompositeOperation = "destination-out";
+        g.drawImage(x[1], t.x * s, t.y * s, t.w * s, t.h * s);
+      });
+      g.globalCompositeOperation = "source-over";
+      sch.forEach((x, i) => {
+        const t = x && m3.teile[a[LAGEN[i]]][LAGEN[i]];
+        if (t && x[0]) g.drawImage(x[0], t.x * s, t.y * s, t.w * s, t.h * s);
+      });
+      return c;
+    });
+  return koerper[k];
+}
+// Alles, was für eine Ausstattung gebraucht wird: {k: Körper, N: nackte Teile, T: {nr: Teile des Zeitalters}}
+async function ausstattungLaden(a) {
+  const N = await nacktLaden();
+  if (!N) return null;
+  const nrs = [...new Set(["hand", "schuh", "waffe", "schild"].map((p) => a[p]).filter(Boolean))];
+  const tl = await Promise.all(nrs.map((nr) => teileLaden(nr)));
+  const T = {};
+  nrs.forEach((nr, i) => (T[nr] = tl[i]));
+  if (tl.some((x) => !x)) return null;
+  return { k: await koerperBauen(a, N), N, T };
 }
 
 function teileLaden(nr) {
@@ -73,7 +134,8 @@ const BLOCK_DAUER = 0.7;
 const LAUF_TAKT = 0.8;
 
 // Zeichnet den Helden in lokalen Einheiten. z: Zustand {t, laeuft, schlagU (0..1 oder -1), blockK (0..1)}.
-function zeichnen(cx, T, m, z) {
+function zeichnen(cx, A, a, z) {
+  const N = A.N, tz = (p) => (a[p] ? A.T[a[p]] : null), mz = (p) => (a[p] ? meta.teile[a[p]] : null);
   const F = meta.F;
   const t = z.t;
   const wu = (t / LAUF_TAKT) % 1;
@@ -96,9 +158,9 @@ function zeichnen(cx, T, m, z) {
   cx.translate(0, bob); // wie in der Vorschau wippt alles leicht (Füße gleichen das aus)
   // Füße
   const sy = 1230 + (z.laeuft ? -Math.sin(2 * Math.PI * wu) * 10 : z.standbild ? 0 : Math.sin(t * 2.2 + 1.5) * 22);
-  let A = [0, 0, 0], B = [0, 0, 0];
+  let A0 = [0, 0, 0], B = [0, 0, 0];
   if (z.laeuft && !z.standbild) {
-    A = schritt(wu + 0.05);
+    A0 = schritt(wu + 0.05);
     B = schritt(wu + 0.55);
     B[1] *= 0.75;
   }
@@ -120,35 +182,46 @@ function zeichnen(cx, T, m, z) {
     cx.restore();
   };
   schatten(1085, B, (meta.fH / F) * 0.33, GY0 - 12);
-  schatten(950, A, (meta.fV / F) * 0.37, GY0);
-  fuss(T.sH, m.sH, meta.fH, 1085, B, 0.33, GY0 - 12);
-  fuss(T.sV, m.sV, meta.fV, 950, A, 0.37, GY0);
+  schatten(950, A0, (meta.fV / F) * 0.37, GY0);
+  // Schuhe nur mit Schuh-Item, sonst nackte Füße
+  const S = tz("schuh"), sm = mz("schuh");
+  fuss(S ? S.sH : N.fH, S ? sm.sH : m3.fH, meta.fH, 1085, B, 0.33, GY0 - 12);
+  fuss(S ? S.sV : N.fV, S ? sm.sV : m3.fV, meta.fV, 950, A0, 0.37, GY0);
   // Körper (leicht mitgedreht beim Schlag, beim Laufen nach vorn geneigt)
   cx.translate(0, -115);
   cx.translate(700, 1500);
   cx.rotate((((z.laeuft && z.schlagU < 0) ? 3 : (sw + 14) * 0.045)) * Math.PI / 180);
   cx.translate(-700, -1500);
   const voll = (img, r, x, y, sc) => cx.drawImage(img, x + (r.x / F) * sc, y + (r.y / F) * sc, (r.w / F) * sc, (r.h / F) * sc);
-  voll(T.k, m.k, 0, 0, 1);
-  // Hintere Hand am Schild
-  voll(T.hh, m.hh, 1290 + bx - 975 * 0.14, sy + by + 40 - 960 * 0.14, 0.14);
-  // Schild
-  {
-    const wD = 300 * bs, h = (wD * m.d.h) / m.d.w;
-    cx.drawImage(T.d, 1420 + bx - wD / 2, sy + by - h / 2, wD, h);
+  cx.drawImage(A.k, 0, 0, 1024 / F, 1024 / F);
+  // Gesicht (wählbar, -1 = keins)
+  if (a.gesicht >= 0 && N["gesicht" + a.gesicht]) {
+    const gb = m3.gbox, gr = m3.gesichtGr, s2 = (gb.h / F / 300) * 1.04;
+    const w = gr.w * s2, h = gr.h * s2, cxh = (gb.x + gb.w / 2) / F, cyh = (gb.y + gb.h / 2) / F;
+    cx.drawImage(N["gesicht" + a.gesicht], cxh - 160 * s2, cyh - h / 2, w, h);
+  }
+  // Hintere Hand am Schild (Handschuh nur mit Item)
+  const H = tz("hand"), hm = mz("hand");
+  voll(H ? H.hh : N.f2, H ? hm.hh : m3.f2, 1290 + bx - 975 * 0.14, sy + by + 40 - 960 * 0.14, 0.14);
+  // Schild nur mit Schild-Item
+  const D = tz("schild");
+  if (D) {
+    const dm = mz("schild").d, wD = 300 * bs, h = (wD * dm.h) / dm.w;
+    cx.drawImage(D.d, 1420 + bx - wD / 2, sy + by - h / 2, wD, h);
   }
   // Schwert mit Bewegungsspur
   const gx = 1080 + fx, gy = 1240 + fy, thr = (sw * Math.PI) / 180;
   const FX = gx + 150 - 110 * Math.cos(thr), FY = gy - 110 * Math.sin(thr);
-  {
-    const w = m.w, kk = w.k, wD = w.w * kk, h = w.h * kk;
+  const Wf = tz("waffe");
+  if (Wf) {
+    const w = mz("waffe").w, kk = w.k, wD = w.w * kk, h = w.h * kk;
     const sp = z.schlagU >= 0 ? sw - pose(Math.max(0, z.schlagU - 0.05))[0] : 0;
     const zieh = (ang, al) => {
       cx.save();
       cx.globalAlpha = al;
       cx.translate(gx + 150, gy);
       cx.rotate((ang * Math.PI) / 180);
-      cx.drawImage(T.w, 5 - w.hg * kk, -w.ay * kk, wD, h);
+      cx.drawImage(Wf.w, 5 - w.hg * kk, -w.ay * kk, wD, h);
       cx.restore();
     };
     if (Math.abs(sp) > 4) {
@@ -161,7 +234,7 @@ function zeichnen(cx, T, m, z) {
   cx.save();
   cx.translate(FX, FY);
   cx.rotate(thr * 0.5);
-  voll(T.h, m.h, -975 * 0.18, -960 * 0.18, 0.18);
+  voll(H ? H.h : N.f, H ? hm.h : m3.f, -975 * 0.18, -960 * 0.18, 0.18);
   cx.restore();
   cx.restore();
 }
@@ -169,14 +242,16 @@ function zeichnen(cx, T, m, z) {
 // Der Held auf einer Leinwand; Fußpunkt liegt auf der Mitte der Unterkante des Eltern-Elements.
 export function held2() {
   let el = null, cv = null, cx = null, za = 0, laeuft = false;
-  let schlagSeit = -1, blockSeit = -1, halten = false, T = null, m = null, bereitCb = [];
+  let schlagSeit = -1, blockSeit = -1, halten = false, T = null, aus = null, bereitCb = [];
   const standbilder = {};
   let schleife = 0;
   const dpr = () => Math.min(3, window.devicePixelRatio || 1);
 
-  function standbildMachen(nr) {
-    teileLaden(nr).then((t) => {
-      if (!t) return;
+  // a = Ausstattung {helm, ruest, hose, hand, schuh, waffe, schild: Zeitalter-Nummer oder 0, gesicht: -1..5}
+  const schl = (a) => ["helm", "ruest", "hose", "hand", "schuh", "waffe", "schild", "gesicht"].map((k) => a[k]).join(",");
+  function standbildMachen(a, k) {
+    ausstattungLaden(a).then((A) => {
+      if (!A) return;
       const c = document.createElement("canvas");
       c.width = 200;
       c.height = 260;
@@ -184,9 +259,9 @@ export function held2() {
       // Ausschnitt um den Körper wie beim alten Standbild (Füße unten)
       const s = 260 / 1650;
       g.setTransform(s, 0, 0, s, 100 - 1000 * s, 260 - 1740 * s);
-      zeichnen(g, t, meta.teile[nr], { t: 0, laeuft: false, schlagU: -1, blockK: 0, standbild: true });
-      standbilder[nr] = `url("${c.toDataURL()}")`;
-      for (const cb of bereitCb.splice(0)) cb();
+      zeichnen(g, A, a, { t: 0, laeuft: false, schlagU: -1, blockK: 0, standbild: true });
+      standbilder[k] = `url("${c.toDataURL()}")`;
+      for (const cb of bereitCb) cb();
     });
   }
 
@@ -211,7 +286,7 @@ export function held2() {
     cx.setTransform(1, 0, 0, 1, 0, 0);
     cx.clearRect(0, 0, cv.width, cv.height);
     cx.setTransform(s, 0, 0, s, -AUS.x0 * s, -AUS.y0 * s);
-    zeichnen(cx, T, m, { t, laeuft, schlagU, blockK });
+    zeichnen(cx, T, aus, { t, laeuft, schlagU, blockK });
     schleife = requestAnimationFrame(takt);
   }
   const starten = () => {
@@ -224,8 +299,9 @@ export function held2() {
     bereit(cb) {
       bereitCb.push(cb);
     },
-    verfuegbar: (nr) => !!(meta && meta.teile[nr]),
-    zeigen(eltern, nr) {
+    verfuegbar: () => !!(meta && m3),
+    zeigen(eltern, a) {
+      const nr = schl(a);
       if (cv && el === eltern && za === nr && cv.isConnected) return;
       if (cv) cv.remove();
       el = eltern;
@@ -243,13 +319,13 @@ export function held2() {
       cx = cv.getContext("2d");
       el.append(cv);
       T = null;
-      m = meta.teile[nr];
-      teileLaden(nr).then((t) => {
+      aus = a;
+      ausstattungLaden(a).then((t) => {
         if (za !== nr || !t) return;
         T = t;
         starten();
       });
-      if (!standbilder[nr]) standbildMachen(nr);
+      if (!standbilder[nr]) standbildMachen(a, nr);
     },
     weg() {
       if (el) el.classList.remove("puppe");
@@ -270,6 +346,6 @@ export function held2() {
     blockHalten(an) {
       halten = !!an;
     },
-    standbild: (nr) => standbilder[nr] || null,
+    standbild: (a) => standbilder[schl(a)] || null,
   };
 }

@@ -29,6 +29,8 @@
       "_hinweis": "Harry 16.11.2026: jedes Zeitalter hat 100 Kampfstufen mit je 10 Ebenen (Ebene n = n Gegner). Alle 5 Stufen ist die letzte Ebene 5 Elite-Gegner, alle 10 Stufen ein Zwischen-Boss (Anführer). Auf Stufe 100 wartet der starke Zeitalter-Boss. Gegner werden über die 100 Stufen 3× stärker (wie der Sprung ins nächste Zeitalter), die Beute 10× (die nächste Währung ist 10× mehr wert). Zahlen sind Vorschläge.",
       "maxStufe": 100,
       "eliteAnzahl": 5,
+      "eliteMax": 10,
+      "_hinweisElite": "Harry 29.11.2026: Normale Gegner bis 100, Elite höchstens 10, Boss und Anführer immer 1. Elite: 5 bis Stufe 50, dann Stufe/10 (Stufe 100 = 10). Jeder Elite-Gegner behält seine volle Stärke. Gegner stehen hintereinander in einer Reihe (Abstand 0.42 = etwa eine Figur breit). Zahlen sind Vorschläge.",
       "zwischenBossAlle": 10,
       "zwischenBoss": {
         "leben": 6,
@@ -39,9 +41,9 @@
     "lauf": {
       "_hinweis": "Abstand 1 = rechter Rand, 0 = Startplatz des Helden. tempo = Strecke pro Sekunde. Vorschlag.",
       "tempo": 0.45,
-      "startAbstand": 0.12,
+      "startAbstand": 0.42,
       "nahHalt": 0.04,
-      "nahAbstand": 0.07,
+      "nahAbstand": 0.42,
       "fernHalt": 0.55,
       "fernAbstand": 0.1,
       "bossHalt": 0.1,

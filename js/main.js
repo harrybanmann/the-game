@@ -1,22 +1,22 @@
-import { zahl, btc, dauer } from "./format.js?v=94";
-import * as speicher from "./speicher.js?v=94";
-import { kampfSystem } from "./kampf.js?v=94";
-import { waffenSystem } from "./waffen.js?v=94";
-import { tierSystem } from "./tiere.js?v=94";
-import { dungeonSystem } from "./dungeons.js?v=94";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=94";
-import { bitcoinSystem } from "./bitcoin.js?v=94";
-import { techSystem } from "./tech.js?v=94";
-import * as grafik from "./grafik.js?v=94";
-import { haushaltSystem } from "./haushalt.js?v=94";
-import { farmSystem } from "./farm.js?v=94";
-import { reittierSystem } from "./reittiere.js?v=94";
-import { setSystem } from "./sets.js?v=94";
-import { permaSystem } from "./perma.js?v=94";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=94";
-import { held2, held2Laden } from "./held.js?v=94";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=94";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=94";
+import { zahl, btc, dauer } from "./format.js?v=95";
+import * as speicher from "./speicher.js?v=95";
+import { kampfSystem } from "./kampf.js?v=95";
+import { waffenSystem } from "./waffen.js?v=95";
+import { tierSystem } from "./tiere.js?v=95";
+import { dungeonSystem } from "./dungeons.js?v=95";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=95";
+import { bitcoinSystem } from "./bitcoin.js?v=95";
+import { techSystem } from "./tech.js?v=95";
+import * as grafik from "./grafik.js?v=95";
+import { haushaltSystem } from "./haushalt.js?v=95";
+import { farmSystem } from "./farm.js?v=95";
+import { reittierSystem } from "./reittiere.js?v=95";
+import { setSystem } from "./sets.js?v=95";
+import { permaSystem } from "./perma.js?v=95";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=95";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=95";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=95";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=95";
 
 const $ = (id) => document.getElementById(id);
 
@@ -359,6 +359,15 @@ function farbenSetzen() {
   $("gegner-gruppe").dataset.k = "";
 }
 
+// Welche Teile der Held sichtbar trägt: Zeitalter-Nummer je Platz (0 = nichts angelegt).
+function heldAusstattung() {
+  const nr = (p) => {
+    const w = waffen.werte(waffen.hole(p), p);
+    return w ? zeitalterVon(w.zeitalter).nummer : 0;
+  };
+  return { helm: nr("helm"), ruest: nr("ruestung"), hose: nr("hose"), hand: nr("handschuhe"), schuh: nr("stiefel"), waffe: nr("waffe"), schild: nr("schild"), gesicht: stand.gemeinsam.figur.gesicht ?? 0 };
+}
+
 // Die Figur trägt sichtbar, was angelegt ist (Helm, Rüstung, Handschuhe, Stiefel).
 function spielerBildSetzen() {
   const tragen = {};
@@ -391,14 +400,14 @@ function spielerBildSetzen() {
   }
   const farbe = getComputedStyle(document.documentElement).getPropertyValue("--spieler").trim() || "#3c8fe0";
   const figurEl = document.querySelector(".figur.spieler");
-  // Version 51: der Held kommt aus dem Bilder-Blatt seines Zeitalters (1 bis 12). Im Sattel bliebe das alte Bild.
-  const nr = zeitalter().nummer;
-  const alsPuppe = puppe.verfuegbar(nr) && !tragen.sitzt;
-  const stehend = alsPuppe ? puppe.standbild(nr) : null;
+  // Harry 29.11.2026 (Grafik V70): der Held startet ohne Rüstung. Jedes angelegte Item erscheint am Helden,
+  // im Aussehen seines eigenen Zeitalters. Schmuck sieht man nicht. Gesicht wählbar (Held-Fenster).
+  const alsPuppe = puppe.verfuegbar() && !tragen.sitzt;
+  const stehend = alsPuppe ? puppe.standbild(heldAusstattung()) : null;
   $("spieler-box").classList.toggle("puppe-aktiv", alsPuppe);
   if (alsPuppe) {
     figurEl.style.backgroundImage = "none";
-    puppe.zeigen(figurEl, nr);
+    puppe.zeigen(figurEl, heldAusstattung());
   } else {
     puppe.weg();
     figurEl.style.backgroundImage = grafik.spielerBild(stand.aktiveSeite, zeitalter(), farbe, tragen, true);
@@ -583,6 +592,12 @@ function hiebSpur(box, farbe) {
   setTimeout(() => spur.remove(), 260);
 }
 
+// Größen aus der Grafik-Vorschau V70 (Harry 29.11.2026): Held 40 %, Gegner 100 %, Elite 110 %, Boss 140 %.
+// Der Held steht etwa 86 px hoch, also ein normaler Gegner etwa 215 px (Maß 0,141 = 215 px Standhöhe).
+const G2_MASS = { normal: 0.141, elite: 0.155, boss: 0.197 };
+const G2_HOEHE = { normal: 205, elite: 226, boss: 287 };
+const G2_TON = { normal: "", elite: "rgba(170,20,30,.30)", boss: "rgba(60,10,110,.30)" };
+
 function kampfZeichnen() {
   const z = kampf.zustand();
   const s = seite();
@@ -612,14 +627,17 @@ function kampfZeichnen() {
     z.gegner.forEach((g, i) => {
       const box = el("div", "gegner" + (g.boss ? " boss" : "") + (g.zwischen ? " boss zwischen" : ""));
       const figur = el("div", "figur gegner-figur" + (g.typ === "elite" ? " elite" : "") + (g.boss ? " boss" : ""));
-      // Harry 29.11.2026: neue Gegner (Grafik V67) mit Krallen, laufen und kratzen. Bosse bleiben Bilder-Blätter.
-      const neu = !g.boss && gegner2Da();
+      // Harry 29.11.2026: neue Gegner (Grafik V67) mit Krallen, laufen und kratzen. Seit V70 auch Elite und Boss:
+      // dieselben Bilder, nur größer und getönt (Elite rot, Boss violett mit goldenem Leuchten).
+      const neu = gegner2Da();
+      const g2Art = g.boss ? "boss" : g.zwischen || g.typ === "elite" ? "elite" : "normal";
       // Version 51: Bilder-Blatt (stehend, atmet, schlägt mit 4 Bildern), sonst das alte Bild.
       const blatt = neu ? null : gegnerBlatt(zeitalter().nummer, g.boss, g.zwischen ? 3 : g.sorte);
       if (neu) {
-        figur.classList.add("blatt-figur", "g2-figur");
-        figur.style.height = (g.zwischen ? 82 : 68) + "px";
-        box._g2 = gegner2Figur(figur, g.bild || zeitalter().nummer, g.zwischen ? 0.06 : 0.05);
+        figur.classList.add("blatt-figur", "g2-figur", "g2-" + g2Art);
+        box.classList.add("g2-box", "g2-" + g2Art);
+        figur.style.height = G2_HOEHE[g2Art] + "px";
+        box._g2 = gegner2Figur(figur, g2Art !== "normal" ? zeitalter().nummer : g.bild || zeitalter().nummer, G2_MASS[g2Art], G2_TON[g2Art]);
       } else if (blatt) {
         const m = g.boss ? MASS.boss : g.zwischen ? MASS.anfuehrer : MASS.gegner;
         figur.classList.add("blatt-figur");
@@ -639,8 +657,9 @@ function kampfZeichnen() {
         stapel.append(waffe);
       }
       box.append(balken, stapel);
-      box.style.bottom = (i % 3) * 8 + "px";
-      box.style.zIndex = String(3 - (i % 3));
+      // Harry 29.11.2026: Gegner stehen hintereinander in einer Reihe, der vorderste liegt oben.
+      box.style.bottom = "0px";
+      box.style.zIndex = String(Math.max(1, 200 - i));
       gruppe.append(box);
     });
     lebenVorher = z.gegner.map((g) => g.leben);
@@ -1096,6 +1115,8 @@ function seiteOeffnen(gruppeId, fensterId) {
   document.documentElement.style.setProperty("--unten", $("leiste").offsetHeight + (leiste.hidden ? 0 : leiste.offsetHeight) + "px");
 }
 
+const UI_SYMBOL = { kampf: 0, held: 1, geld: 3, menue: 4 };
+
 function leisteZeichnen() {
   const leiste = $("leiste");
   leiste.replaceChildren();
@@ -1106,7 +1127,11 @@ function leisteZeichnen() {
     const knopf = el("button", "rund" + (an ? " an" : ""));
     knopf.type = "button";
     const rund = el("span", "rund-symbol");
-    rund.style.backgroundImage = grafik.symbolBild(an ? "zu" : g.id === "geld" && !frei("bitcoin") ? "muenze" : g.bild || g.id);
+    // Game-UI V2 (Harry 29.11.2026): runde Knöpfe aus dem Bild-Blatt, gedrückt = offen. Forschung und Dungeons
+    // behalten ihr bisheriges Symbol (im Blatt gibt es keins dafür).
+    const sym = UI_SYMBOL[g.id] !== undefined ? `url("bilder/ui/sym${UI_SYMBOL[g.id]}.webp?v=95")` : grafik.symbolBild(g.bild || g.id);
+    const nr = Math.min(4, leiste.children.length);
+    rund.style.backgroundImage = `${sym}, url("bilder/ui/knopf${an ? "D" : ""}${nr}.webp?v=95")`;
     knopf.append(rund, el("span", "rund-name", g.name));
     knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? "arena" : undefined)));
     leiste.append(knopf);
@@ -1134,14 +1159,36 @@ function heldInfo() {
     const zusatz = daten.waffen.zusatzWerte.filter((z) => w[z.id] > 0).map((z) => [z.name + " " + prozent(w[z.id])]);
     return {
       titel: stand.aktiveSeite === "boese" ? "Dieb" : "Beschützer",
-      bild: puppe.aktiv() && puppe.standbild(zeitalter().nummer) || document.querySelector(".figur.spieler").style.backgroundImage,
+      bild: puppe.aktiv() && puppe.standbild(heldAusstattung()) || document.querySelector(".figur.spieler").style.backgroundImage,
       zeilen: [
         marken([["Level " + s.level + " · " + Math.floor((100 * s.xp) / xpBedarf(s.level)) + " %"], ["Stärke " + zahl(staerke())]]),
         marken([["⚔ " + zahl(schaden())], ["♥ " + zahl(maxLeben())], ["Tempo +" + prozent(angriffsTempo())], [w.kombi ? "Nah + Fern" : w.art === "fern" ? "Fernkämpfer" : "Nahkämpfer"]]),
         zusatz.length ? marken(zusatz) : "",
+        gesichtWahl(),
       ],
     };
   });
+}
+
+// Harry 29.11.2026: Gesicht des Helden wählbar (Start: erstes Gesicht).
+function gesichtWahl() {
+  const box = el("div", "gesicht-wahl");
+  box.append(el("div", "hinweis", "Gesicht"));
+  const reihe = el("div", "gesicht-reihe");
+  const jetzt = stand.gemeinsam.figur.gesicht ?? 0;
+  [[-1, "Keins"], ...gesichtNamen().map((n, i) => [i, n])].forEach(([i, n]) => {
+    const b = el("button", "knopf klein" + (i === jetzt ? " an" : ""), n);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      stand.gemeinsam.figur.gesicht = i;
+      sichern();
+      spielerBildSetzen();
+      heldInfo();
+    });
+    reihe.append(b);
+  });
+  box.append(reihe);
+  return box;
 }
 
 function geldInfo() {
@@ -3139,15 +3186,18 @@ async function start() {
     return;
   }
   try {
-    weltVersion("94");
-    await blattDatenLaden("94");
-    await held2Laden("94");
-    await gegner2Laden("94");
+    weltVersion("95");
+    await blattDatenLaden("95");
+    await held2Laden("95");
+    await gegner2Laden("95");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
   puppe.start();
-  puppe.bereit(() => spielerBildSetzen());
+  puppe.bereit(() => {
+    spielerBildSetzen();
+    if (!$("info").hidden && infoBauen) infoZeichnen();
+  });
   stand = speicher.laden() || speicher.neuerStand(daten.einstellungen.startZeitalter);
   const altErsetzt = speicher.altWurdeGesichert();
   upgradeBaenderUebernehmen();

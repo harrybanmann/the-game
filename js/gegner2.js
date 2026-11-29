@@ -14,8 +14,34 @@ export async function gegner2Laden(version) {
 }
 export const gegner2Da = () => !!meta;
 
+// Getöntes Bild (Elite rot, Boss violett) wie in der Vorschau V70: Farbe zu 30 % über die Figur gelegt.
+// Wird einmal je Zeitalter und Farbe im Browser berechnet.
+const getoent = {};
+function getoentesBild(nr, farbe) {
+  const k = nr + "|" + farbe;
+  if (!getoent[k])
+    getoent[k] = new Promise((ok) => {
+      const i = new Image();
+      i.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = i.naturalWidth;
+        c.height = i.naturalHeight;
+        const g = c.getContext("2d");
+        g.drawImage(i, 0, 0);
+        g.globalCompositeOperation = "source-atop";
+        g.fillStyle = farbe;
+        g.fillRect(0, 0, c.width, c.height);
+        c.toBlob((b) => ok(b ? `url("${URL.createObjectURL(b)}")` : null));
+      };
+      i.onerror = () => ok(null);
+      i.src = `bilder/gegner2/z${nr}.webp?v=${meta.version}`;
+    });
+  return getoent[k];
+}
+
 // Baut die Figur in das Element "figur" (Fußpunkt = Mitte der Unterkante). nr = Zeitalter des Bildes (1–12).
-export function gegner2Figur(figur, nr, mass) {
+// toenung: Farbe mit Deckkraft (z. B. "rgba(170,20,30,.3)") oder leer.
+export function gegner2Figur(figur, nr, mass, toenung) {
   const s = (mass || GEGNER2_MASS) / meta.pxJeLokal; // CSS-Pixel je Bild-Pixel
   const w = meta.fw * s;
   const h = meta.fh * s;
@@ -29,6 +55,7 @@ export function gegner2Figur(figur, nr, mass) {
   d.style.backgroundImage = `url("bilder/gegner2/z${nr}.webp?v=${meta.version}")`;
   d.style.backgroundSize = `${meta.fw * meta.spalten * s}px ${meta.fh * 3 * s}px`;
   figur.append(d);
+  if (toenung) getoentesBild(nr, toenung).then((u) => u && (d.style.backgroundImage = u));
 
   let anim = null;
   let art = "";

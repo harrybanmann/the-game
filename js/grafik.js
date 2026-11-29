@@ -425,7 +425,11 @@ export function setWaffeBild(art, set, id) {
   return alsBild(["setwaffe", art, set.zeitalter, v].join("|"), () => svg(64, 64, stueck(art, v, { frueh: false, metall: set.farbe, akzent: set.rand, gold: set.rand })));
 }
 
+// Harry 29.11.2026 (Grafik V70): Item-Symbole aus den Bildern je Zeitalter (bilder/items/z{nr}/{platz}.webp).
+const ITEM_PLAETZE = ["helm", "ruestung", "hose", "handschuhe", "stiefel", "schild", "guertel", "amulett", "ring1", "ring2", "ohrringe"];
 export function stueckBild(platz, zeitalter, id, leer) {
+  const datei = ITEM_PLAETZE.includes(platz) ? platz : platz === "ring" ? "ring1" : "waffe";
+  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=95")`;
   const art = platz.startsWith("ring") ? "ring" : platz;
   const v = varianten.get(id) || 0;
   return alsBild(["stueck", art, zeitalter.id, v, leer ? 1 : 0].join("|"), () => {

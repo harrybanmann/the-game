@@ -49,7 +49,7 @@ export function neuerStand(startZeitalter) {
     aktiveSeite: "gut",
     gemeinsam: {
       einstellungen: {},
-      figur: { name: "", aussehen: {} },
+      figur: { name: "", gesicht: 0, aussehen: {} },
       tech: { punkte: 0, stufen: {}, laeuft: {} },
       perma: { punkte: 0, stufen: {}, neustarts: 0 },
       energie: { wert: 0, letzter: Date.now() },
@@ -262,6 +262,8 @@ export function pruefen(stand) {
   const au = fig.aussehen || {};
   stand.gemeinsam.figur = {
     name: typeof fig.name === "string" ? fig.name : "",
+    // Harry 29.11.2026: Gesicht wählbar, Start mit dem ersten Gesicht (-1 = kein Gesicht)
+    gesicht: Number.isInteger(fig.gesicht) && fig.gesicht >= -1 && fig.gesicht <= 5 ? fig.gesicht : 0,
     aussehen: {
       besitz: Array.isArray(au.besitz) && au.besitz.length ? au.besitz.filter((x) => typeof x === "string") : ["blau"],
       aktiv: typeof au.aktiv === "string" ? au.aktiv : "blau",

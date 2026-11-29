@@ -8,6 +8,7 @@ const WAFFEN_PLAETZE = ["waffe"];
 export const RUESTUNG_PLAETZE = ["helm", "ruestung", "handschuhe", "hose", "stiefel", "schild"];
 export const SCHMUCK_PLAETZE = ["guertel", "amulett", "ring1", "ring2", "ohrringe"];
 export const ALLE_PLAETZE = [...WAFFEN_PLAETZE, ...RUESTUNG_PLAETZE, ...SCHMUCK_PLAETZE];
+const NACKT_START = true;
 
 export function waffenSystem(api) {
   const d = () => api.daten();
@@ -229,10 +230,11 @@ export function waffenSystem(api) {
       const besser = einsortieren(neu);
       return { neu: werte(neu), besser };
     },
-    // Kein Nackt-Start (Harry 25.11.2026): leere Plätze bekommen ein Primitiv-Stück des jetzigen Zeitalters.
+    // Harry 29.11.2026: der Held startet wieder ohne Rüstung (ersetzt „kein Nackt-Start“ vom 25.11.2026).
+    // Leere Plätze bleiben leer, bis ein Item gefunden wird. Bestehende Stücke bleiben.
     startAusruestung() {
       let n = 0;
-      for (const platz of ALLE_PLAETZE) {
+      for (const platz of NACKT_START ? [] : ALLE_PLAETZE) {
         if (hole(platz) && vorlageVon(hole(platz))) continue;
         const art = platz === "waffe" ? "nah" : platz.startsWith("ring") ? "ring" : platz;
         const vorlage = d().waffen.find((w) => w.zeitalter === api.zeitalterId() && w.art === art) || d().waffen.find((w) => w.art === art);

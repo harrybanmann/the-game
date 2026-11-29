@@ -79,10 +79,12 @@ export function kampfSystem(api) {
     const nr = k().welle;
     const art0 = besondere(s, nr);
     const alt = art0 === "zwischen" ? 1 : art0 === "elite" ? c.eliteAnzahl || 5 : anzahl(s, nr);
-    const n = art0 || !w().hordeMax ? alt : horde(s, nr, alt);
-    // Die Horde hat zusammen so viel Leben wie die alte Ebene; Beute je Gegner bleibt.
-    const anteil = alt / n;
-    angreiferMax = alt;
+    // Harry 29.11.2026: Elite wächst bis höchstens 10 (Stufe 100), jeder Elite-Gegner bleibt voll stark.
+    const eliteN = Math.min(c.eliteMax || alt, Math.max(alt, Math.ceil(s / 10)));
+    const n = art0 === "elite" ? eliteN : art0 || !w().hordeMax ? alt : horde(s, nr, alt);
+    // Die Horde hat zusammen so viel Leben wie die alte Ebene; Beute je Gegner bleibt. Elite nicht geteilt.
+    const anteil = art0 === "elite" ? 1 : alt / n;
+    angreiferMax = art0 === "elite" ? n : alt;
     const zeitalterNr = api.zeitalterNummer ? api.zeitalterNummer() : 1;
     const faktor = Math.pow(c.staerkeFaktor, s - 1);
     const beuteFaktor = Math.pow(c.beuteFaktor, s - 1);

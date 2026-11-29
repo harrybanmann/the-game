@@ -1015,3 +1015,40 @@ canvas.held2 { position: absolute; pointer-events: none; }
 /* Harry 29.11.2026: neue Gegner (Grafik V67) als Bilderstreifen, gespiegelt (schauen nach links zum Helden). */
 .figur.g2-figur { position: relative; overflow: visible; animation: none; }
 .g2 { position: absolute; transform: scaleX(-1); pointer-events: none; background-repeat: no-repeat; image-rendering: auto; }
+
+/* ---------- Grafik V70 (29.11.2026): Item-Symbole, Gesicht-Wahl ---------- */
+.kachel.leer .kachel-bild { filter: grayscale(1); opacity: 0.4; }
+.gesicht-wahl { margin-top: 8px; }
+.gesicht-reihe { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.gesicht-reihe .knopf.an { outline: 3px solid #ffd54a; }
+
+/* Gegner V70: größer, Lebensbalken über dem Kopf, Elite rot, Boss violett mit goldenem Leuchten */
+.gegner.g2-box { width: 110px; }
+.gegner.g2-box .balken.klein { width: 64px; height: 9px; position: relative; z-index: 3; }
+.gegner.g2-elite .balken.klein { width: 76px; height: 10px; }
+.gegner.g2-boss .balken.klein { width: 104px; height: 12px; }
+.g2-elite .g2 { filter: drop-shadow(0 0 4px rgba(255, 50, 50, 0.95)) drop-shadow(0 0 12px rgba(255, 50, 50, 0.7)); }
+.g2-boss .g2 { filter: drop-shadow(0 0 5px rgba(255, 200, 60, 0.95)) drop-shadow(0 0 16px rgba(255, 200, 60, 0.7)); }
+
+/* ---------- Game-UI V2 (Grafik-Chat, Harry 29.11.2026): Metall mit Goldrand ---------- */
+#leiste { background: linear-gradient(#323848, #1f2330); border-top: 3px solid #c9a24a; }
+.rund { width: 58px; }
+.rund-symbol, .rund:nth-child(n) .rund-symbol { width: 50px; height: 50px; border: 0; border-radius: 50%; box-shadow: none;
+  background-color: transparent; background-repeat: no-repeat; background-position: center, center; background-size: 58% auto, 100% 100%; }
+.rund.an .rund-symbol { transform: translateY(2px); }
+#kopf { background: linear-gradient(#323848, #1f2330); border-bottom: 3px solid #c9a24a; }
+.chip { border: 0; border-style: solid; border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=95") 20 26 fill / 7px 9px stretch; background: none; border-radius: 0; }
+.chip.mitte { border-width: 5px 8px; border-image-width: 5px 8px; background: none; }
+#chip-geld { border-width: 6px 8px 6px 34px; border-image: url("../bilder/ui/geld.webp?v=95") 22 26 22 128 fill / 6px 8px 6px 34px stretch; padding-left: 4px; }
+#chip-geld .stein.klein { display: none; }
+.chip.btc { border-width: 4px 7px; border-image-width: 4px 7px; }
+.balken, .balken.klein { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=95") center / 100% 100% no-repeat; padding: 3px 5px; overflow: hidden; }
+.balken .fuellung { border-radius: 3px; }
+.xp-balken, .aufstieg-balken { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=95") center / 100% 100% no-repeat; padding: 2px 4px; }
+.fenster .karte { background: none; border: 0; border-style: solid; border-radius: 0; border-width: 30px 13px 14px;
+  border-image: url("../bilder/ui/fenster.webp?v=95") 110 40 42 40 fill / 30px 13px 14px stretch; }
+.aufstieg-balken { height: 11px; width: 140px; }
+#aufstieg-fuellung { display: block; height: 100%; background: #4fc46a; border-radius: 2px; }
+#chip-xp { top: 2px; bottom: 2px; left: 3px; border-radius: 2px; }
+.gesicht-reihe .knopf { width: auto; flex: 1 1 28%; padding: 6px 4px; font-size: 12px; }
+#zaehler-btc.chip.btc { font-size: 13px; padding: 0 6px; }
