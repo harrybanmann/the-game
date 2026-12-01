@@ -1037,16 +1037,16 @@ canvas.held2 { position: absolute; pointer-events: none; }
   background-color: transparent; background-repeat: no-repeat; background-position: center, center; background-size: 58% auto, 100% 100%; }
 .rund.an .rund-symbol { transform: translateY(2px); }
 #kopf { background: linear-gradient(#323848, #1f2330); border-bottom: 3px solid #c9a24a; }
-.chip { border: 0; border-style: solid; border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=96") 20 26 fill / 7px 9px stretch; background: none; border-radius: 0; }
+.chip { border: 0; border-style: solid; border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=97") 20 26 fill / 7px 9px stretch; background: none; border-radius: 0; }
 .chip.mitte { border-width: 5px 8px; border-image-width: 5px 8px; background: none; }
-#chip-geld { border-width: 6px 8px 6px 34px; border-image: url("../bilder/ui/geld.webp?v=96") 22 26 22 128 fill / 6px 8px 6px 34px stretch; padding-left: 4px; }
+#chip-geld { border-width: 6px 8px 6px 34px; border-image: url("../bilder/ui/geld.webp?v=97") 22 26 22 128 fill / 6px 8px 6px 34px stretch; padding-left: 4px; }
 #chip-geld .stein.klein { display: none; }
 .chip.btc { border-width: 4px 7px; border-image-width: 4px 7px; }
-.balken, .balken.klein { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=96") center / 100% 100% no-repeat; padding: 3px 5px; overflow: hidden; }
+.balken, .balken.klein { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=97") center / 100% 100% no-repeat; padding: 3px 5px; overflow: hidden; }
 .balken .fuellung { border-radius: 3px; }
-.xp-balken, .aufstieg-balken { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=96") center / 100% 100% no-repeat; padding: 2px 4px; }
+.xp-balken, .aufstieg-balken { border: 0; border-radius: 0; background: url("../bilder/ui/leiste.webp?v=97") center / 100% 100% no-repeat; padding: 2px 4px; }
 .fenster .karte { background: none; border: 0; border-style: solid; border-radius: 0; border-width: 30px 13px 14px;
-  border-image: url("../bilder/ui/fenster.webp?v=96") 110 40 42 40 fill / 30px 13px 14px stretch; }
+  border-image: url("../bilder/ui/fenster.webp?v=97") 110 40 42 40 fill / 30px 13px 14px stretch; }
 .aufstieg-balken { height: 11px; width: 140px; }
 #aufstieg-fuellung { display: block; height: 100%; background: #4fc46a; border-radius: 2px; }
 #chip-xp { top: 2px; bottom: 2px; left: 3px; border-radius: 2px; }
@@ -1059,6 +1059,94 @@ canvas.held2 { position: absolute; pointer-events: none; }
 .gegner.g2-box.weg .balken { visibility: hidden; }
 .gegner.g2-box .figur.g2-figur, .gegner.g2-box.laeuft .figur.g2-figur { animation: none; }
 /* Harry 1.12.2026: vor Zeitalter 12 keine ₿-Münze am Geld-Zähler, sondern die Währung des Zeitalters */
-#chip-geld.ohne-btc { border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=96") 20 26 fill / 7px 9px stretch; padding-left: 4px; }
+#chip-geld.ohne-btc { border-width: 7px 9px; border-image: url("../bilder/ui/leiste.webp?v=97") 20 26 fill / 7px 9px stretch; padding-left: 4px; }
 #chip-geld.ohne-btc .stein.klein { display: inline-block; }
 #gegner-tote { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* ================= UI-Redesign (Harry 1.12.2026, Gemini-Vorlage „the-game-ui-redesign.html“) =================
+   Schriften Plus Jakarta Sans (Text) und JetBrains Mono (Zahlen). Zwei Farbschemata (A Pergament/Wald, B Stahl/Cyan),
+   je hell und dunkel, umschaltbar im Menü. Ersetzt die Metall-und-Gold-Optik von V70. */
+:root {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --bg-app: #0C131A; --bg-card: #131E29; --bg-card-alt: #1A2938; --border: #25384B;
+  --text-main: #EEF5FC; --text-muted: #8BA3B9; --accent: #06B6D4; --accent-contrast: #07131A;
+  --accent-soft: rgba(6, 182, 212, 0.18); --danger: #EF4444;
+}
+html[data-palette="A"][data-mode="light"] { --bg-app: #F3EFE6; --bg-card: #FAF7F0; --bg-card-alt: #EDE6D6; --border: #D8CEB8; --text-main: #22201C; --text-muted: #6A6356; --accent: #2E8B57; --accent-contrast: #FFFFFF; --accent-soft: rgba(46, 139, 87, 0.14); --danger: #C83E3B; }
+html[data-palette="A"][data-mode="dark"] { --bg-app: #141917; --bg-card: #1C2420; --bg-card-alt: #242E29; --border: #313F38; --text-main: #F2EFE9; --text-muted: #9BA8A0; --accent: #38A169; --accent-contrast: #FFFFFF; --accent-soft: rgba(56, 161, 105, 0.18); --danger: #E0524F; }
+html[data-palette="B"][data-mode="light"] { --bg-app: #EBF1F6; --bg-card: #F8FBFE; --bg-card-alt: #DFE9F2; --border: #C3D4E3; --text-main: #132230; --text-muted: #52687C; --accent: #0284C7; --accent-contrast: #FFFFFF; --accent-soft: rgba(2, 132, 199, 0.13); --danger: #DC2626; }
+html[data-palette="B"][data-mode="dark"] { --bg-app: #0C131A; --bg-card: #131E29; --bg-card-alt: #1A2938; --border: #25384B; --text-main: #EEF5FC; --text-muted: #8BA3B9; --accent: #06B6D4; --accent-contrast: #07131A; --accent-soft: rgba(6, 182, 212, 0.18); --danger: #EF4444; }
+html { --panel: var(--bg-card); --panel-hell: var(--bg-card-alt); --knopf: var(--accent); --knopf-rand: var(--accent); --knopf-schatten: transparent; --umriss: var(--border); }
+
+html, body { background: var(--bg-app); color: var(--text-main); font-family: var(--font-sans); }
+.hinweis, .tech-text { font-family: var(--font-sans); color: var(--text-muted); }
+#kopf, .rund-name, #verdienen-text, h2, #spieler-level, .kaempfer-name, .balken span, .knopf, .reiter-knopf, .rund-name, .chip, h3, #schmiede-stufe-knopf { text-shadow: none; }
+h2 { font-family: var(--font-sans); font-weight: 800; font-size: 19px; color: var(--text-main); }
+h3 { font-family: var(--font-sans); font-weight: 800; font-size: 14px; color: var(--text-muted); letter-spacing: 0.2px; }
+#zaehler-zahl, #zaehler-btc, #chip-staerke, #chip-level, #energie-chip, #stufe-text, .kachel-lv, .kachel-anzahl, .balken span, #spieler-leben, .schadenszahl, #schmiede-zeit, .upgrade-kosten { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Kopfzeile: Pillen statt Metall-Leisten, Zahnrad rechts */
+#kopf { background: var(--bg-card); border-bottom: 1px solid var(--border); color: var(--text-main); }
+.chip, .chip.mitte, #chip-geld, #chip-geld.ohne-btc, .chip.btc, #zaehler-btc.chip.btc { border: 1px solid var(--border); border-image: none; background: var(--bg-card-alt); border-radius: 12px; color: var(--text-main); font-weight: 700; padding: 3px 8px; height: 32px; }
+.chip.mitte { height: 28px; font-size: 12px; }
+#chip-geld { padding-left: 6px; }
+#chip-geld .stein.klein { display: inline-block; }
+.chip.btc, #zaehler-btc.chip.btc { height: 22px; font-size: 11px; color: #F7931A; padding: 0 6px; }
+.chip-bild { border: 1px solid var(--accent); border-radius: 9px; background-color: var(--accent-soft); }
+.chip.zahnrad { width: 34px; height: 34px; padding: 0; justify-content: center; flex: 0 0 34px; }
+svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.xp-balken, .aufstieg-balken { background: var(--bg-card-alt); border: 1px solid var(--border); border-radius: 99px; padding: 0; overflow: hidden; }
+#chip-xp { background: var(--accent); top: 0; bottom: 0; left: 0; border-radius: 99px; }
+#aufstieg-fuellung { background: var(--accent); border-radius: 99px; }
+#chip-level { color: var(--text-main); font-size: 8px; }
+#energie-chip { background: var(--bg-card); }
+
+/* Untere Leiste: 5 Reiter mit Linien-Symbolen */
+#leiste { background: var(--bg-card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 6px calc(env(safe-area-inset-bottom) + 8px); }
+.rund { width: auto; border-radius: 12px; padding: 6px 2px; color: var(--text-muted); gap: 3px; }
+.rund-symbol, .rund:nth-child(n) .rund-symbol { width: 22px; height: 22px; border: 0; border-radius: 0; box-shadow: none; background: none !important; color: inherit; }
+.rund.an { background: var(--accent); color: var(--accent-contrast); }
+.rund.an .rund-symbol { transform: none; }
+.rund-name { font-family: var(--font-sans); font-weight: 700; font-size: 10.5px; color: inherit; }
+.rund.gesperrt { opacity: 0.45; }
+
+/* Unter-Reiter */
+#reiter { background: var(--bg-app); border-top: 1px solid var(--border); gap: 6px; padding: 6px 8px; }
+.reiter-knopf, .reiter-knopf.an { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); border-radius: 11px; font-family: var(--font-sans); font-weight: 700; font-size: 12px; box-shadow: none; margin: 0; padding: 8px 4px; }
+.reiter-knopf.an { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+
+/* Fenster und Seiten: flache Karten */
+.fenster { background: rgba(0, 0, 0, 0.6); }
+.fenster .karte, .karte { background: var(--bg-card); border: 1px solid var(--border); border-image: none; border-radius: 18px; color: var(--text-main); }
+.fenster.seite { background: var(--bg-app); }
+.fenster.seite .karte { background: var(--bg-app); border: 0; border-radius: 0; }
+
+/* Knöpfe */
+.knopf, #amboss-knopf, #auto-knopf, #schmiede-stufe-knopf, #boss-knopf { background: var(--accent); color: var(--accent-contrast); border: 1px solid var(--accent); border-radius: 10px; box-shadow: none; font-family: var(--font-sans); font-weight: 700; }
+.knopf.rot { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: none; }
+.knopf.klein { font-size: 12px; }
+.knopf:disabled, .knopf.aus { opacity: 0.45; }
+.farb-wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.farb-wahl .knopf { background: var(--bg-card-alt); color: var(--text-main); border-color: var(--border); }
+.farb-wahl .knopf.an { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+#schmiede-zeit { color: inherit; }
+textarea, input { background: var(--bg-card-alt); color: var(--text-main); border: 1px solid var(--border); border-radius: 10px; }
+
+/* Ausrüstungs-Plätze und Kacheln */
+#ausruestung-bereich, body.boese #ausruestung-bereich { background: var(--bg-card); border-top: 1px solid var(--border); }
+.kachel { border: 1.5px solid var(--border); box-shadow: none; border-radius: 10px; }
+.kachel.leer { background: var(--bg-card-alt); box-shadow: none; }
+.kachel-name { font-family: var(--font-sans); font-weight: 700; }
+
+/* Lebensbalken: schmale Leisten */
+.balken, .balken.klein { background: rgba(12, 18, 26, 0.7); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 99px; padding: 0; }
+.balken .fuellung { border-radius: 99px; background: #22C55E; }
+.balken .fuellung.rot { background: #EF4444; }
+#spieler-box .balken span { color: #F8FAFC; font-size: 10px; }
+
+/* Info-Fenster */
+#info .karte { background: var(--bg-card); }
+.marke, .marken > * { font-family: var(--font-sans); }
+.rund-knopf, #ziele-knopf, #boss-knopf { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); box-shadow: none; font-family: var(--font-sans); font-weight: 700; text-shadow: none; }
+#boss-knopf.bereit, #boss-knopf.an { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }

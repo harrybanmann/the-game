@@ -1,22 +1,22 @@
-import { zahl, btc, dauer } from "./format.js?v=96";
-import * as speicher from "./speicher.js?v=96";
-import { kampfSystem } from "./kampf.js?v=96";
-import { waffenSystem } from "./waffen.js?v=96";
-import { tierSystem } from "./tiere.js?v=96";
-import { dungeonSystem } from "./dungeons.js?v=96";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=96";
-import { bitcoinSystem } from "./bitcoin.js?v=96";
-import { techSystem } from "./tech.js?v=96";
-import * as grafik from "./grafik.js?v=96";
-import { haushaltSystem } from "./haushalt.js?v=96";
-import { farmSystem } from "./farm.js?v=96";
-import { reittierSystem } from "./reittiere.js?v=96";
-import { setSystem } from "./sets.js?v=96";
-import { permaSystem } from "./perma.js?v=96";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=96";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=96";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=96";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=96";
+import { zahl, btc, dauer } from "./format.js?v=97";
+import * as speicher from "./speicher.js?v=97";
+import { kampfSystem } from "./kampf.js?v=97";
+import { waffenSystem } from "./waffen.js?v=97";
+import { tierSystem } from "./tiere.js?v=97";
+import { dungeonSystem } from "./dungeons.js?v=97";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=97";
+import { bitcoinSystem } from "./bitcoin.js?v=97";
+import { techSystem } from "./tech.js?v=97";
+import * as grafik from "./grafik.js?v=97";
+import { haushaltSystem } from "./haushalt.js?v=97";
+import { farmSystem } from "./farm.js?v=97";
+import { reittierSystem } from "./reittiere.js?v=97";
+import { setSystem } from "./sets.js?v=97";
+import { permaSystem } from "./perma.js?v=97";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=97";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=97";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=97";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=97";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1045,32 +1045,31 @@ function upgradeInfo(u) {
 // Die Schmiede-Seite gehört zu keinem Knopf: Sie öffnet sich beim Tippen auf die Ausrüstung.
 // Harry 16.11.2026: unten ein Hauptmenü, darüber die Unterpunkte des gewählten Bereichs als Reiter.
 // "arena" ist kein Fenster: der Reiter zeigt einfach den Kampf.
+// UI-Redesign (Harry 1.12.2026, Gemini-Vorlage): 5 Reiter unten. Das Menü ist das Zahnrad oben rechts.
 const GRUPPEN = [
   {
     id: "kampf",
     name: "Kampf",
     reiter: [
       ["arena", "Kampf", () => {}],
-      ["waffen-fenster", "Lager", () => waffenZeichnen()],
-      ["upgrades-fenster", "Upgrades", () => (($("faehigkeit-ergebnis").textContent = ""), upgradesZeichnen())],
+      ["dungeon-fenster", "Dungeons", () => (($("dungeon-ergebnis").textContent = ""), dungeonsZeichnen()), "dungeons"],
     ],
   },
-  { id: "dungeons", name: "Dungeons", reiter: [["dungeon-fenster", "Dungeons", () => (($("dungeon-ergebnis").textContent = ""), dungeonsZeichnen()), "dungeons"]] },
   {
     id: "held",
     name: "Held",
     reiter: [
+      ["waffen-fenster", "Lager", () => waffenZeichnen()],
+      ["upgrades-fenster", "Upgrades", () => (($("faehigkeit-ergebnis").textContent = ""), upgradesZeichnen())],
       ["tiere-fenster", "Haustiere", () => tiereZeichnen(), "tiere"],
       ["reittiere-fenster", "Reittiere", () => reittiereZeichnen(), "reittiere"],
     ],
   },
   {
     id: "fortschritt",
-    name: "Forschung",
-    bild: "tech",
+    name: "Tech",
     reiter: [
       ["tech-fenster", "Tech-Baum", () => techZeichnen(), "tech"],
-      ["perma-fenster", "Perma 👑", () => permaSeiteZeichnen()],
       ["sammelbuch", "Sammelbuch", () => (sammelbuchPruefen(), sammelbuchZeichnen())],
     ],
   },
@@ -1083,8 +1082,17 @@ const GRUPPEN = [
       ["farm-fenster", "Farm", () => farmZeichnen(true), "farm"],
     ],
   },
-  { id: "menue", name: "Menü", reiter: [["menue", "Menü", () => {}]] },
+  { id: "zeitreise", name: "Zeitreise", reiter: [["perma-fenster", "Zeitreise", () => permaSeiteZeichnen()]] },
+  { id: "menue", name: "Menü", versteckt: true, reiter: [["menue", "Menü", () => {}]] },
 ];
+// Symbole der unteren Leiste (einfache Linien-Symbole aus der Gemini-Vorlage)
+const NAV_SVG = {
+  kampf: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>',
+  held: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  fortschritt: '<path d="M9 3h6"/><path d="M10 3v6l-4 8a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-4-8V3"/>',
+  geld: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/>',
+  zeitreise: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+};
 let offeneGruppe = null;
 let offenerReiter = null;
 const letzterReiter = {};
@@ -1139,7 +1147,24 @@ function seiteOeffnen(gruppeId, fensterId) {
   document.documentElement.style.setProperty("--unten", $("leiste").offsetHeight + (leiste.hidden ? 0 : leiste.offsetHeight) + "px");
 }
 
-const UI_SYMBOL = { kampf: 0, held: 1, geld: 3, menue: 4 };
+// Farbschema (Variante A Pergament/Wald, B Stahl/Cyan; hell oder dunkel), nur auf diesem Gerät gespeichert.
+function farbeSetzen(palette, modus) {
+  const h = document.documentElement;
+  if (palette) h.dataset.palette = palette;
+  if (modus) h.dataset.mode = modus;
+  try {
+    localStorage.setItem("the-game-farbe", JSON.stringify({ palette: h.dataset.palette, modus: h.dataset.mode }));
+  } catch (e) {}
+  document.querySelectorAll(".farb-wahl [data-palette]").forEach((b) => b.classList.toggle("an", b.dataset.palette === h.dataset.palette));
+  document.querySelectorAll(".farb-wahl [data-modus]").forEach((b) => b.classList.toggle("an", b.dataset.modus === h.dataset.mode));
+}
+function farbenLaden() {
+  let f = null;
+  try {
+    f = JSON.parse(localStorage.getItem("the-game-farbe") || "null");
+  } catch (e) {}
+  farbeSetzen(f && f.palette, f && f.modus);
+}
 
 function leisteZeichnen() {
   const leiste = $("leiste");
@@ -1151,11 +1176,7 @@ function leisteZeichnen() {
     const knopf = el("button", "rund" + (an ? " an" : ""));
     knopf.type = "button";
     const rund = el("span", "rund-symbol");
-    // Game-UI V2 (Harry 29.11.2026): runde Knöpfe aus dem Bild-Blatt, gedrückt = offen. Forschung und Dungeons
-    // behalten ihr bisheriges Symbol (im Blatt gibt es keins dafür).
-    const sym = UI_SYMBOL[g.id] !== undefined ? `url("bilder/ui/sym${UI_SYMBOL[g.id]}.webp?v=96")` : grafik.symbolBild(g.bild || g.id);
-    const nr = Math.min(4, leiste.children.length);
-    rund.style.backgroundImage = `${sym}, url("bilder/ui/knopf${an ? "D" : ""}${nr}.webp?v=96")`;
+    rund.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG[g.id] || ""}</svg>`;
     knopf.append(rund, el("span", "rund-name", g.name));
     knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? "arena" : undefined)));
     leiste.append(knopf);
@@ -3042,6 +3063,11 @@ function testAktion(was) {
 function knoepfeVerbinden() {
   $("boss-knopf").addEventListener("click", bossTippen);
   $("chip-held").addEventListener("click", heldInfo);
+  // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
+  $("menue-knopf").addEventListener("click", () => (offeneGruppe === "menue" ? seiteSchliessen() : seiteOeffnen("menue")));
+  farbenLaden();
+  document.querySelectorAll(".farb-wahl [data-palette]").forEach((b) => b.addEventListener("click", () => farbeSetzen(b.dataset.palette, null)));
+  document.querySelectorAll(".farb-wahl [data-modus]").forEach((b) => b.addEventListener("click", () => farbeSetzen(null, b.dataset.modus)));
   $("chip-geld").addEventListener("click", geldInfo);
   $("chip-zeit").addEventListener("click", zeitalterInfo);
   $("info-zu").addEventListener("click", infoZu);
@@ -3210,10 +3236,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("96");
-    await blattDatenLaden("96");
-    await held2Laden("96");
-    await gegner2Laden("96");
+    weltVersion("97");
+    await blattDatenLaden("97");
+    await held2Laden("97");
+    await gegner2Laden("97");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

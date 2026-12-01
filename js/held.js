@@ -414,7 +414,8 @@ export function held2() {
     schleife = 0;
     if (!cv || !cv.isConnected || !T) return;
     const t = jetzt / 1000;
-    const d = dpr(), s = HELD_MASS * d;
+    // Maßstab aus der Leinwand selbst (falls sich die Bildschärfe des Geräts seit dem Anlegen geändert hat)
+    const d = cv.width / parseFloat(cv.style.width), s = HELD_MASS * d;
     cx.setTransform(1, 0, 0, 1, 0, 0);
     cx.clearRect(0, 0, cv.width, cv.height);
     cx.setTransform(s, 0, 0, s, -AUS.x0 * s, -AUS.y0 * s);
