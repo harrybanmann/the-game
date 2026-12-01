@@ -26,6 +26,11 @@ export function kampfSystem(api) {
   let kampfZeit = 0;
   let tierUhr = 0;
   let spielerUhr = 0;
+  const prestige = (art) => {
+    const z = api.zeitreisen ? api.zeitreisen() : 0;
+    const f = (api.einstellungen().zeitreise || {})[art === "gegner" ? "gegnerJeReise" : "geldJeReise"] || 1;
+    return Math.pow(f, z);
+  };
   let welleMaxLeben = 0; // höchstes Leben eines Gegners der aktuellen Ebene (für das Überspringen von Stufen)
   let stufeBeute = 0; // Geld und Erfahrung der laufenden Stufe: übersprungene Stufen zahlen das aus
   let stufeXp = 0;
@@ -45,10 +50,11 @@ export function kampfSystem(api) {
       halt, // hier bleibt der Gegner stehen und greift an
       uhr: 0,
       name: vorlage.name[api.seitenName()] || vorlage.name.gut,
-      leben: vorlage.leben * faktor,
-      maxLeben: vorlage.leben * faktor,
-      schaden: vorlage.schaden * faktor,
-      beute: vorlage.beute * beuteFaktor,
+      // Prestige (Harry 1.12.2026): jede Zeitreise macht Gegner stärker und bringt mehr Geld (Faktoren in einstellungen.zeitreise).
+      leben: vorlage.leben * faktor * prestige("gegner"),
+      maxLeben: vorlage.leben * faktor * prestige("gegner"),
+      schaden: vorlage.schaden * faktor * prestige("gegner"),
+      beute: vorlage.beute * beuteFaktor * prestige("geld"),
       xp: vorlage.xp * beuteFaktor,
       naechstesZeitalter: vorlage.naechstesZeitalter,
       endboss: !!vorlage.endboss,

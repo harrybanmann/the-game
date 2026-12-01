@@ -1,22 +1,22 @@
-import { zahl, btc, dauer } from "./format.js?v=97";
-import * as speicher from "./speicher.js?v=97";
-import { kampfSystem } from "./kampf.js?v=97";
-import { waffenSystem } from "./waffen.js?v=97";
-import { tierSystem } from "./tiere.js?v=97";
-import { dungeonSystem } from "./dungeons.js?v=97";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=97";
-import { bitcoinSystem } from "./bitcoin.js?v=97";
-import { techSystem } from "./tech.js?v=97";
-import * as grafik from "./grafik.js?v=97";
-import { haushaltSystem } from "./haushalt.js?v=97";
-import { farmSystem } from "./farm.js?v=97";
-import { reittierSystem } from "./reittiere.js?v=97";
-import { setSystem } from "./sets.js?v=97";
-import { permaSystem } from "./perma.js?v=97";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=97";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=97";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=97";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=97";
+import { zahl, btc, dauer } from "./format.js?v=98";
+import * as speicher from "./speicher.js?v=98";
+import { kampfSystem } from "./kampf.js?v=98";
+import { waffenSystem } from "./waffen.js?v=98";
+import { tierSystem } from "./tiere.js?v=98";
+import { dungeonSystem } from "./dungeons.js?v=98";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=98";
+import { bitcoinSystem } from "./bitcoin.js?v=98";
+import { techSystem } from "./tech.js?v=98";
+import * as grafik from "./grafik.js?v=98";
+import { haushaltSystem } from "./haushalt.js?v=98";
+import { farmSystem } from "./farm.js?v=98";
+import { reittierSystem } from "./reittiere.js?v=98";
+import { setSystem } from "./sets.js?v=98";
+import { permaSystem } from "./perma.js?v=98";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=98";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=98";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=98";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=98";
 
 const $ = (id) => document.getElementById(id);
 
@@ -113,7 +113,13 @@ const guthaben = () => seite().waehrungen[waehrung().id] || 0;
 const btcKurs = () => waehrung().btcProStueck / (farm ? farm.marktFaktor() : 1);
 
 // Inhalte kommen nach und nach (Harry 16.11.2026): je System ein Zeitalter oder Level, ab dem es offen ist.
+// Harry 1.12.2026 (Balancing-Dokument): Reittiere sind aus dem Spiel. Dungeons öffnen sich erst nach der ersten
+// Zeitreise und bleiben dann für immer offen. Die Zeitreise selbst öffnet sich ab Zeitalter 10.
+const zeitreisen = () => (stand && stand.gemeinsam && stand.gemeinsam.perma ? stand.gemeinsam.perma.neustarts || 0 : 0);
+const zeitreiseFrei = () => zeitalter().nummer >= 10 || zeitreisen() > 0;
 function frei(name) {
+  if (name === "reittiere") return false;
+  if (name === "dungeons") return zeitreisen() >= 1;
   const f = daten.einstellungen.freischalten[name];
   if (!f) return true;
   return seite().level >= (f.level || 1) && zeitalter().nummer >= (f.zeitalter || 1);
@@ -1082,7 +1088,7 @@ const GRUPPEN = [
       ["farm-fenster", "Farm", () => farmZeichnen(true), "farm"],
     ],
   },
-  { id: "zeitreise", name: "Zeitreise", reiter: [["perma-fenster", "Zeitreise", () => permaSeiteZeichnen()]] },
+  { id: "zeitreise", name: "Zeitreise", reiter: [["perma-fenster", "Zeitreise", () => permaSeiteZeichnen(), "zeitreise"]] },
   { id: "menue", name: "Menü", versteckt: true, reiter: [["menue", "Menü", () => {}]] },
 ];
 // Symbole der unteren Leiste (einfache Linien-Symbole aus der Gemini-Vorlage)
@@ -1097,7 +1103,7 @@ let offeneGruppe = null;
 let offenerReiter = null;
 const letzterReiter = {};
 // Ein Reiter ist nur da, wenn sein System freigeschaltet ist (4. Eintrag = Name in einstellungen.freischalten).
-const reiterOffen = (r) => !r[3] || (r[3] === "farm" ? frei("trading") || frei("bitcoin") : frei(r[3]));
+const reiterOffen = (r) => !r[3] || (r[3] === "zeitreise" ? zeitreiseFrei() : r[3] === "farm" ? frei("trading") || frei("bitcoin") : frei(r[3]));
 const reiterVon = (g) => (g.reiter || []).filter(reiterOffen);
 const gruppeVon = (fensterId) => GRUPPEN.find((g) => g.reiter && g.reiter.some((r) => r[0] === fensterId));
 
@@ -1171,6 +1177,17 @@ function leisteZeichnen() {
   leiste.replaceChildren();
   for (const g of GRUPPEN) {
     if (g.versteckt) continue;
+    if (g.id === "zeitreise" && !zeitreiseFrei()) {
+      // gesperrt sichtbar (wie in der Vorlage): Antippen sagt, wann sie kommt
+      const k = el("button", "rund gesperrt");
+      k.type = "button";
+      const r = el("span", "rund-symbol");
+      r.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG.zeitreise}</svg>`;
+      k.append(r, el("span", "rund-name", g.name));
+      k.addEventListener("click", () => kurzMeldung("Die Zeitreise öffnet sich in Zeitalter 10."));
+      leiste.append(k);
+      continue;
+    }
     if (g.reiter && !reiterVon(g).length) continue; // noch nichts freigeschaltet
     const an = offeneGruppe === g.id;
     const knopf = el("button", "rund" + (an ? " an" : ""));
@@ -2802,12 +2819,12 @@ function neustartInfo() {
     const st = seite().kampf.stufe;
     const p = perma.punkteFuer(nr, st);
     return {
-      titel: "Neustart",
+      titel: "Zeitreise",
       bild: grafik.symbolBild("krone"),
       zeilen: [
         marken([["+" + p + " Perma-Punkte"], ["Zeitalter " + nr], ["Stufe " + st]]),
-        "Neu beginnt alles auf dieser Seite: Zeitalter, Level, Geld, Upgrades, Ausrüstung, Tiere, Reittiere, Sets, Fähigkeiten.",
-        "Es bleibt: Tech-Baum, Perma-Baum, Energie und Sammelbuch.",
+        "Neu beginnt auf dieser Seite: Zeitalter, Level, Geld, Upgrades, Kampfstufe, Fähigkeiten.",
+        "Es bleibt: die ganze Ausrüstung mit Lager, Sets, Bitcoin, Dungeons, Tiere, Tech-Baum, Perma-Baum, Energie und Sammelbuch. Nach der ersten Zeitreise öffnen sich die Dungeons.",
         "Perma-Punkte gibt es nur durch einen Neustart: 10 je Zeitalter ab dem zweiten, dazu 1 je 5 Stufen. Ausgeben unter Forschung → Perma 👑.",
       ],
       knoepfe: [{ text: p > 0 ? "Neustart · +" + p + " 👑" : "Noch keine Perma-Punkte", aus: p <= 0, zu: true, aktion: neustartMachen }],
@@ -2817,13 +2834,21 @@ function neustartInfo() {
 function neustartMachen() {
   const p = perma.punkteFuer(zeitalter().nummer, seite().kampf.stufe);
   if (p <= 0) return;
+  if (!zeitreiseFrei()) return kurzMeldung("Die Zeitreise öffnet sich in Zeitalter 10.");
   speicher.sichern(stand); // Sicherung des alten Stands
   sammelbuchPruefen();
   perma.gutschreiben(p);
   // Arbeitsanweisung FINAL (25.11.2026): Perma-Baum und Tech-Bäume (Fach „gemeinsam“ = „bleibt“) bleiben ohnehin;
   // die Tier-Sammlung bleibt jetzt auch. Alles andere (Zeitalter, Währung, Ausrüstung, Kampfstufe, Upgrades) ist der Run.
   const tiereVorher = seite().tiere;
+  // Harry 1.12.2026: Bei der Zeitreise bleiben die ganze Ausrüstung (12 Plätze und Lager), die Sets, die Bitcoins
+  // und der Dungeon-Fortschritt erhalten.
+  const alt = seite();
+  const bleibt = { waffen: alt.waffen, ruestung: alt.ruestung, schmuck: alt.schmuck, lager: alt.lager, sets: alt.sets, dungeons: alt.dungeons, btcMenge: alt.btc ? alt.btc.menge : 0, btcUpgrades: alt.btc ? alt.btc.upgrades : {} };
   stand.seiten[stand.aktiveSeite] = speicher.neueSeite(daten.einstellungen.startZeitalter);
+  Object.assign(seite(), { waffen: bleibt.waffen, ruestung: bleibt.ruestung, schmuck: bleibt.schmuck, lager: bleibt.lager, sets: bleibt.sets, dungeons: bleibt.dungeons });
+  seite().btc.menge = bleibt.btcMenge;
+  seite().btc.upgrades = bleibt.btcUpgrades;
   seite().tiere = { ...seite().tiere, sammlung: tiereVorher.sammlung, naechsteNr: tiereVorher.naechsteNr, kaempfer: tiereVorher.kaempfer, supporter: tiereVorher.supporter };
   letzterTick = Date.now();
   kampf.neuStarten();
@@ -3236,10 +3261,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("97");
-    await blattDatenLaden("97");
-    await held2Laden("97");
-    await gegner2Laden("97");
+    weltVersion("98");
+    await blattDatenLaden("98");
+    await held2Laden("98");
+    await gegner2Laden("98");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
@@ -3259,6 +3284,8 @@ async function start() {
     schaden,
     maxLeben,
     schlagZeit: () => daten.einstellungen.kampf.sekundenProSchlag,
+    zeitreisen: () => zeitreisen(),
+    einstellungen: () => daten.einstellungen,
     lauf: () => daten.einstellungen.kampf.lauf,
     tempo: angriffsTempo,
     kampfWerte,
