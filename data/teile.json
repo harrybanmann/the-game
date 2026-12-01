@@ -1,0 +1,31 @@
+{
+  "_hinweis": "Harry 1.12.2026 (Balancing-Dokument, Abschnitt 2 und 6): Zeitmaschine (12 Bauteile) und Mining-Zubehör (6 Teile) als Welt-Drops mit 3er-Merge über 12 Qualitäten und bis zu 5 Sternen auf Genesis. Harry: Regeln selbst festlegen. Alle Namen, Wirkungen und Zahlen sind Vorschläge des Bau-Chats.",
+  "zeitmaschine": [
+    { "id": "zm-zahnrad", "name": "Zahnrad", "wirkung": "schaden", "text": "Schaden" },
+    { "id": "zm-feder", "name": "Feder", "wirkung": "leben", "text": "Leben" },
+    { "id": "zm-pendel", "name": "Pendel", "wirkung": "beute", "text": "Beute" },
+    { "id": "zm-spule", "name": "Spule", "wirkung": "produktion", "text": "Produktion" },
+    { "id": "zm-linse", "name": "Linse", "wirkung": "techpunkte", "text": "Tech-Punkte" },
+    { "id": "zm-kompass", "name": "Kompass", "wirkung": "tickets", "text": "Dungeon-Schlüssel" },
+    { "id": "zm-sanduhr", "name": "Sanduhr", "wirkung": "offlineBeute", "text": "Offline-Beute" },
+    { "id": "zm-kristall", "name": "Kristall", "wirkung": "fpunkte", "text": "Fähigkeitspunkte" },
+    { "id": "zm-kondensator", "name": "Kondensator", "wirkung": "eier", "text": "Eier" },
+    { "id": "zm-antenne", "name": "Antenne", "wirkung": "setStaerke", "text": "Set-Stärke" },
+    { "id": "zm-reaktor", "name": "Reaktor", "wirkung": "teileDrop", "text": "Teile-Drops" },
+    { "id": "zm-steuerpult", "name": "Steuerpult", "wirkung": "rabatt", "text": "Rabatt auf Upgrades" }
+  ],
+  "mining": [
+    { "id": "mi-oekostrom", "name": "Öko-Strom-Modul", "wirkung": "rechenleistung", "text": "Rechenleistung" },
+    { "id": "mi-rechnerteil", "name": "Rechner-Teil", "wirkung": "rechenleistung", "text": "Rechenleistung" },
+    { "id": "mi-netzteil", "name": "Netzteil", "wirkung": "rechenleistung", "text": "Rechenleistung" },
+    { "id": "mi-kuehlung", "name": "Kühlung", "wirkung": "rechenleistung", "text": "Rechenleistung" },
+    { "id": "mi-internet", "name": "Internet", "wirkung": "rechenleistung", "text": "Rechenleistung" },
+    { "id": "mi-regal", "name": "Regal", "wirkung": "rechenleistung", "text": "Rechenleistung" }
+  ],
+  "teileProzent": [1, 2, 3, 5, 7, 10, 14, 19, 25, 33, 43, 55],
+  "teileDrop": {
+    "zeitAbZeitalter": 10,
+    "miningAbZeitalter": 12,
+    "chance": { "schwach": 0.003, "normal": 0.006, "elite": 0.04, "boss": 1 }
+  }
+}

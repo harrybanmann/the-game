@@ -1,22 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=98";
-import * as speicher from "./speicher.js?v=98";
-import { kampfSystem } from "./kampf.js?v=98";
-import { waffenSystem } from "./waffen.js?v=98";
-import { tierSystem } from "./tiere.js?v=98";
-import { dungeonSystem } from "./dungeons.js?v=98";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=98";
-import { bitcoinSystem } from "./bitcoin.js?v=98";
-import { techSystem } from "./tech.js?v=98";
-import * as grafik from "./grafik.js?v=98";
-import { haushaltSystem } from "./haushalt.js?v=98";
-import { farmSystem } from "./farm.js?v=98";
-import { reittierSystem } from "./reittiere.js?v=98";
-import { setSystem } from "./sets.js?v=98";
-import { permaSystem } from "./perma.js?v=98";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=98";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=98";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=98";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=98";
+import { zahl, btc, dauer } from "./format.js?v=99";
+import * as speicher from "./speicher.js?v=99";
+import { kampfSystem } from "./kampf.js?v=99";
+import { waffenSystem } from "./waffen.js?v=99";
+import { tierSystem } from "./tiere.js?v=99";
+import { dungeonSystem } from "./dungeons.js?v=99";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=99";
+import { bitcoinSystem } from "./bitcoin.js?v=99";
+import { techSystem } from "./tech.js?v=99";
+import { teileSystem } from "./teile.js?v=99";
+import * as grafik from "./grafik.js?v=99";
+import { haushaltSystem } from "./haushalt.js?v=99";
+import { farmSystem } from "./farm.js?v=99";
+import { reittierSystem } from "./reittiere.js?v=99";
+import { setSystem } from "./sets.js?v=99";
+import { permaSystem } from "./perma.js?v=99";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=99";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=99";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=99";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=99";
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,6 +30,7 @@ let dungeons; // Dungeons und Tickets
 let faehigkeiten; // Fähigkeiten
 let bitcoin; // Bitcoin und Händler
 let tech; // Tech-Baum
+let teile; // Zeitmaschine und Mining-Zubehör (1.12.2026)
 let haushalt; // Haushalt und Firma
 let farm; // Trading, Mining Farm, BTC-Markt
 let reittiere; // Reittiere (Angriffstempo)
@@ -53,7 +55,7 @@ async function json(pfad) {
 }
 
 async function datenLaden() {
-  const [einstellungen, zeitalter, upgrades, gegner, waffenDaten, tierDaten, dungeonDaten, faehigkeitDaten, btcDaten, techDaten, haushaltDaten, farmDaten, reittierDaten, permaDaten] = await Promise.all([
+  const [einstellungen, zeitalter, upgrades, gegner, waffenDaten, tierDaten, dungeonDaten, faehigkeitDaten, btcDaten, techDaten, haushaltDaten, farmDaten, reittierDaten, permaDaten, teileDaten] = await Promise.all([
     json("data/einstellungen.json"),
     json("data/zeitalter.json"),
     json("data/upgrades.json"),
@@ -68,6 +70,7 @@ async function datenLaden() {
     json("data/farm.json"),
     json("data/reittiere.json"),
     json("data/perma.json"),
+    json("data/teile.json"),
   ]);
   return {
     einstellungen,
@@ -84,6 +87,10 @@ async function datenLaden() {
     farm: farmDaten,
     reittiere: reittierDaten,
     perma: permaDaten,
+    zeitmaschine: teileDaten.zeitmaschine,
+    mining: teileDaten.mining,
+    teileProzent: teileDaten.teileProzent,
+    teileDrop: teileDaten.teileDrop,
   };
 }
 
@@ -1086,9 +1093,10 @@ const GRUPPEN = [
       ["btc-fenster", "Händler", () => btcZeichnen()],
       ["haushalt-fenster", "Haushalt", () => haushaltZeichnen(), "haushalt"],
       ["farm-fenster", "Farm", () => farmZeichnen(true), "farm"],
+      ["mining-teile-fenster", "Zubehör", () => teileZeichnen("mining"), "bitcoin"],
     ],
   },
-  { id: "zeitreise", name: "Zeitreise", reiter: [["perma-fenster", "Zeitreise", () => permaSeiteZeichnen(), "zeitreise"]] },
+  { id: "zeitreise", name: "Zeitreise", reiter: [["perma-fenster", "Zeitreise", () => permaSeiteZeichnen(), "zeitreise"], ["zeitmaschine-fenster", "Zeitmaschine", () => teileZeichnen("zeit"), "zeitreise"]] },
   { id: "menue", name: "Menü", versteckt: true, reiter: [["menue", "Menü", () => {}]] },
 ];
 // Symbole der unteren Leiste (einfache Linien-Symbole aus der Gemini-Vorlage)
@@ -1170,6 +1178,25 @@ function farbenLaden() {
     f = JSON.parse(localStorage.getItem("the-game-farbe") || "null");
   } catch (e) {}
   farbeSetzen(f && f.palette, f && f.modus);
+}
+
+// Zeitmaschine (Zeitreise-Reiter) und Mining-Zubehör (Geld-Reiter): je Teil das beste Stück, Anzahlen, Mergen.
+function teileZeichnen(gruppe) {
+  const box = $(gruppe === "zeit" ? "zeitmaschine-inhalt" : "mining-teile-inhalt");
+  box.replaceChildren();
+  const S = daten.waffen.seltenheiten;
+  for (const t of teile.alle().filter((x) => x.gruppe === gruppe)) {
+    const q = teile.besteQ(t.id), l = teile.liste(t.id), n = l.reduce((a, b) => a + b, 0);
+    const karte = el("div", "teil-karte" + (q < 0 ? " leer" : ""));
+    if (q >= 0) karte.style.borderColor = S[q].farbe;
+    karte.append(el("div", "teil-name", t.name + (teile.sterne(t.id) ? " " + "★".repeat(teile.sterne(t.id)) : "")));
+    karte.append(el("div", "teil-q", q < 0 ? "noch keins" : S[q].name));
+    karte.append(el("div", "teil-wirkung", "+" + Math.round(teile.prozent(t.id) * 10) / 10 + " % " + t.text));
+    karte.append(el("div", "teil-anzahl", n + " Stück"));
+    box.append(karte);
+  }
+  const k = $(gruppe === "zeit" ? "zeitmaschine-mergen" : "mining-teile-mergen");
+  k.disabled = !teile.mergbar();
 }
 
 function leisteZeichnen() {
@@ -2358,6 +2385,11 @@ function weltBeute(gegner) {
     dungeons.schluesselGeben(menge("schluessel"));
     beuteZeigen(gegner, grafik.symbolBild("schluessel"));
   }
+  // Harry 1.12.2026: Zeitmaschinen-Teile (ab Zeitalter 10) und Mining-Zubehör (ab Zeitalter 12) fallen in der Welt.
+  for (const f of teile.drop(typ === "boss" ? "boss" : typ === "elite" ? "elite" : typ === "schwach" ? "schwach" : "normal", zeitalter().nummer, !!seite().endbossBesiegt, teile.bonus("teileDrop") + setExtra("drop"))) {
+    beuteZeigen(gegner, grafik.symbolBild(f.typ.startsWith("zm-") ? "uhr" : "tech"));
+    kurzMeldung("Gefunden: " + f.name + " (" + daten.waffen.seltenheiten[f.q].name + ")");
+  }
   // Harry 16.11.2026: Reittiere fallen selten auch bei Gegnern.
   if (frei("reittiere") && b.reittier && wurf("reittier", perma.wert("reittierChance"))) {
     const neu = reittiere.geben(zeitalter().id);
@@ -3090,6 +3122,13 @@ function knoepfeVerbinden() {
   $("chip-held").addEventListener("click", heldInfo);
   // Zahnrad oben rechts: Menü (Harry 1.12.2026, UI-Redesign)
   $("menue-knopf").addEventListener("click", () => (offeneGruppe === "menue" ? seiteSchliessen() : seiteOeffnen("menue")));
+  for (const [g, id] of [["zeit", "zeitmaschine-mergen"], ["mining", "mining-teile-mergen"]])
+    $(id).addEventListener("click", () => {
+      const n = teile.allesMergen();
+      kurzMeldung(n ? n + "× verschmolzen" : "Nichts zu verschmelzen");
+      sichern();
+      teileZeichnen(g);
+    });
   farbenLaden();
   document.querySelectorAll(".farb-wahl [data-palette]").forEach((b) => b.addEventListener("click", () => farbeSetzen(b.dataset.palette, null)));
   document.querySelectorAll(".farb-wahl [data-modus]").forEach((b) => b.addEventListener("click", () => farbeSetzen(null, b.dataset.modus)));
@@ -3261,10 +3300,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("98");
-    await blattDatenLaden("98");
-    await held2Laden("98");
-    await gegner2Laden("98");
+    weltVersion("99");
+    await blattDatenLaden("99");
+    await held2Laden("99");
+    await gegner2Laden("99");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
@@ -3322,7 +3361,9 @@ async function start() {
   // Perma-Baum: wirkt auf dieselben Werte wie der Tech-Baum (Schaden, Leben, Beute, Chancen …).
   perma = permaSystem({ daten: () => daten.perma, permaStand: () => stand.gemeinsam.perma });
   const techWert = tech.wert;
-  tech.wert = (id) => techWert(id) + perma.wert(id);
+  // Zeitmaschine und Mining-Zubehör wirken auf dieselben Werte wie Tech- und Perma-Baum.
+  teile = teileSystem({ daten: () => daten, stand: () => stand });
+  tech.wert = (id) => techWert(id) + perma.wert(id) + teile.bonus(id);
   haushalt = haushaltSystem({
     daten: () => daten.haushalt,
     seite,

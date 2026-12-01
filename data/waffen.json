@@ -92,7 +92,8 @@
     "2": 0.05,
     "4": 0.15
   },
-  "sternBonus": 1.0,
+  "sternBonus": 0.1,
+  "_hinweisSterne5": "Harry 1.12.2026 (Balancing-Dokument): einheitlich höchstens 5 Sterne, je Stern +10 % (vorher +100 %).",
   "maxSterne": 5,
   "waffen": [
     {

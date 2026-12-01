@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=98">
+  <link rel="stylesheet" href="css/style.css?v=99">
 </head>
 <body>
   <div id="spiel">
@@ -125,6 +125,20 @@
     </div>
   </div>
 
+  <div id="zeitmaschine-fenster" class="fenster" hidden>
+    <div class="karte">
+      <div class="titel-zeile"><h2>Zeitmaschine</h2><button id="zeitmaschine-mergen" class="knopf klein" type="button">Alles mergen</button></div>
+      <p class="hinweis">12 Bauteile. Sie fallen ab Zeitalter 10 bei Gegnern, nach dem Sieg über den Boss von Zeitalter 12 überall. 3 gleiche Teile ergeben 1 Teil der nächsten Qualität, auf Genesis gibt es Sterne. Von jedem Teil zählt das beste Stück. Alles bleibt bei Zeitreisen.</p>
+      <div id="zeitmaschine-inhalt" class="teile-raster"></div>
+    </div>
+  </div>
+  <div id="mining-teile-fenster" class="fenster" hidden>
+    <div class="karte">
+      <div class="titel-zeile"><h2>Mining-Zubehör</h2><button id="mining-teile-mergen" class="knopf klein" type="button">Alles mergen</button></div>
+      <p class="hinweis">6 Teile für die Mining Farm. Sie fallen ab Zeitalter 12 bei Gegnern. Jedes Teil erhöht die Rechenleistung. 3 gleiche Teile ergeben 1 Teil der nächsten Qualität. Alles bleibt bei Zeitreisen.</p>
+      <div id="mining-teile-inhalt" class="teile-raster"></div>
+    </div>
+  </div>
   <div id="perma-fenster" class="fenster" hidden>
     <div class="karte">
       <div class="titel-zeile"><h2>Perma-Baum</h2><span id="perma-punkte" class="chip"></span></div>
@@ -331,7 +345,7 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=98"></script>
+  <script type="module" src="js/main.js?v=99"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {
