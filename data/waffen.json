@@ -1232,9 +1232,10 @@
   "_hinweisGrenzen": "Harry 25.11.2026: Block 70 %, Ausweichen 40 %, Krit 60 % sind Endwerte bei Level 120 (Zeitalter 12) und wachsen linear: Grenze = Endwert × (10 × Zeitalter) / 120. Tempo und Lebensraub behalten ihre alte Grenze (Zahlen legt Balancing fest).",
   "beute": {
     "_hinweis": "Harry 25.11.2026: Items nur als Beute. Chancen und Qualitäts-Abstand sind Vorschläge (Balancing).",
+    "_hinweisDrops": "Harry 1.12.2026 (Balancing-Dokument): Drops spürbar senken. Vorschlag Bau-Chat: normal 0,03 → 0,015, Elite 0,12 → 0,06 je besiegtem Gegner.",
     "chance": {
-      "normal": 0.03,
-      "elite": 0.12,
+      "normal": 0.015,
+      "elite": 0.06,
       "anfuehrer": 1,
       "boss": 1
     },

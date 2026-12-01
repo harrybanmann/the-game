@@ -1,22 +1,22 @@
-import { zahl, btc, dauer } from "./format.js?v=95";
-import * as speicher from "./speicher.js?v=95";
-import { kampfSystem } from "./kampf.js?v=95";
-import { waffenSystem } from "./waffen.js?v=95";
-import { tierSystem } from "./tiere.js?v=95";
-import { dungeonSystem } from "./dungeons.js?v=95";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=95";
-import { bitcoinSystem } from "./bitcoin.js?v=95";
-import { techSystem } from "./tech.js?v=95";
-import * as grafik from "./grafik.js?v=95";
-import { haushaltSystem } from "./haushalt.js?v=95";
-import { farmSystem } from "./farm.js?v=95";
-import { reittierSystem } from "./reittiere.js?v=95";
-import { setSystem } from "./sets.js?v=95";
-import { permaSystem } from "./perma.js?v=95";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=95";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=95";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=95";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=95";
+import { zahl, btc, dauer } from "./format.js?v=96";
+import * as speicher from "./speicher.js?v=96";
+import { kampfSystem } from "./kampf.js?v=96";
+import { waffenSystem } from "./waffen.js?v=96";
+import { tierSystem } from "./tiere.js?v=96";
+import { dungeonSystem } from "./dungeons.js?v=96";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=96";
+import { bitcoinSystem } from "./bitcoin.js?v=96";
+import { techSystem } from "./tech.js?v=96";
+import * as grafik from "./grafik.js?v=96";
+import { haushaltSystem } from "./haushalt.js?v=96";
+import { farmSystem } from "./farm.js?v=96";
+import { reittierSystem } from "./reittiere.js?v=96";
+import { setSystem } from "./sets.js?v=96";
+import { permaSystem } from "./perma.js?v=96";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=96";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=96";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=96";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=96";
 
 const $ = (id) => document.getElementById(id);
 
@@ -420,6 +420,8 @@ function anzeigeAktualisieren() {
   $("zaehler-zahl").textContent = zahl(guthaben());
   const btcDa = frei("bitcoin");
   $("zaehler-btc").hidden = !btcDa;
+  // Harry 1.12.2026: Bitcoin gibt es nur in Zeitalter 12. Vorher zeigt der Geld-Zähler die Währung des Zeitalters, nicht die ₿-Münze.
+  $("chip-geld").classList.toggle("ohne-btc", !btcDa);
   if (btcDa) $("zaehler-btc").textContent = "₿ " + btc(s.btc.menge) + (farm.imCrash() ? " 📉" : "");
   $("chip-staerke").textContent = "⚔ " + zahl(staerke());
   $("chip-level").textContent = "Lv " + s.level;
@@ -623,6 +625,18 @@ function kampfZeichnen() {
   const schluessel = z.gegner.map((g) => g.name + "/" + g.typ + "/" + g.art + "/" + (g.sorte || 0) + "/" + (g.bild || 0) + (g.boss ? "/B" : "") + (g.zwischen ? "/Z" : "")).join("|");
   if (gruppe.dataset.k !== schluessel) {
     gruppe.dataset.k = schluessel;
+    // Gegner, die gerade ihren Tod zeigen, dürfen ihn zu Ende spielen (die nächste Welle kommt sofort).
+    let tote = $("gegner-tote");
+    if (!tote) {
+      tote = el("div", "");
+      tote.id = "gegner-tote";
+      gruppe.before(tote);
+    }
+    for (const box of [...gruppe.children]) {
+      if (!box._stirbt) continue;
+      tote.append(box);
+      setTimeout(() => box.remove(), 2300);
+    }
     gruppe.replaceChildren();
     z.gegner.forEach((g, i) => {
       const box = el("div", "gegner" + (g.boss ? " boss" : "") + (g.zwischen ? " boss zwischen" : ""));
@@ -677,7 +691,15 @@ function kampfZeichnen() {
       box._draussen = draussen;
       box.style.display = draussen ? "none" : "";
     }
-    if (box._g2) box._g2.laufen(g.leben > 0 && !!g.laeuft);
+    // Neue Gegner (V80): Kampf-Bewegung im Takt der Angriffs-Uhr, beim Tod der Tod V2 (Kopf fliegt weg).
+    if (box._g2) {
+      if (g.leben <= 0) {
+        if (!box._stirbt) box._stirbt = Date.now();
+        box._g2.sterben();
+      }
+      else if (!g.laeuft && g.x <= 1.02 && (g.uhr > 0 || g.schlaege)) box._g2.kampf(g.uhr, daten.einstellungen.kampf.sekundenProSchlag, (g.schlaege || 0) % 2 === 0);
+      else box._g2.laufen(!!g.laeuft);
+    }
     box.classList.toggle("weg", g.leben <= 0);
     box.classList.toggle("laeuft", g.leben > 0 && !!g.laeuft);
     box.querySelector(".fuellung").style.width = (100 * Math.max(0, g.leben)) / g.maxLeben + "%";
@@ -697,6 +719,8 @@ function kampfZeichnen() {
   puppe.blockHalten(!!fae.schutz);
   // Bogen: je voller die Angriffs-Uhr, desto weiter ist er gespannt (nur wenn ein Gegner zu sehen ist).
   const sichtbar = z.gegner.some((g) => g.leben > 0 && g.x <= 1.02);
+  // Held (V80): Hieb im Takt der Angriffs-Uhr, Treffer = Aufprall des Schwerts. Schlag-Tempo wie im Spiel.
+  puppe.kampf(z.ladung, daten.einstellungen.kampf.sekundenProSchlag / (1 + angriffsTempo()), sichtbar);
   const schoss = z.effekte.some((e) => e.art === "schuss");
   heldWaffe(schoss || !sichtbar ? 0 : z.ladung > 0.7 ? 2 : z.ladung > 0.35 ? 1 : 0);
   if (!document.hidden) {
@@ -721,7 +745,7 @@ function kampfZeichnen() {
       } else if (e.art === "gegnerSchlag" && ziel) {
         const gw = zielBox.querySelector(".gegner-waffe");
         if (gw) wackeln(gw, "los");
-        if (zielBox._g2) zielBox._g2.schlag(Math.min(1, daten.einstellungen.kampf.sekundenProSchlag));
+        if (zielBox._g2) {} // Bewegung läuft im Kampf-Takt (siehe oben)
         else if (zielBox._blatt) zielBox._blatt.schlag();
         else wackeln(zielBox.querySelector(".figur"), "hieb");
       }
@@ -1129,9 +1153,9 @@ function leisteZeichnen() {
     const rund = el("span", "rund-symbol");
     // Game-UI V2 (Harry 29.11.2026): runde Knöpfe aus dem Bild-Blatt, gedrückt = offen. Forschung und Dungeons
     // behalten ihr bisheriges Symbol (im Blatt gibt es keins dafür).
-    const sym = UI_SYMBOL[g.id] !== undefined ? `url("bilder/ui/sym${UI_SYMBOL[g.id]}.webp?v=95")` : grafik.symbolBild(g.bild || g.id);
+    const sym = UI_SYMBOL[g.id] !== undefined ? `url("bilder/ui/sym${UI_SYMBOL[g.id]}.webp?v=96")` : grafik.symbolBild(g.bild || g.id);
     const nr = Math.min(4, leiste.children.length);
-    rund.style.backgroundImage = `${sym}, url("bilder/ui/knopf${an ? "D" : ""}${nr}.webp?v=95")`;
+    rund.style.backgroundImage = `${sym}, url("bilder/ui/knopf${an ? "D" : ""}${nr}.webp?v=96")`;
     knopf.append(rund, el("span", "rund-name", g.name));
     knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? "arena" : undefined)));
     leiste.append(knopf);
@@ -3186,10 +3210,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("95");
-    await blattDatenLaden("95");
-    await held2Laden("95");
-    await gegner2Laden("95");
+    weltVersion("96");
+    await blattDatenLaden("96");
+    await held2Laden("96");
+    await gegner2Laden("96");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

@@ -1,7 +1,8 @@
-// Neue Gegner aus der Grafik-Vorschau (Version 67, 29.11.2026): je Zeitalter ein Gegner mit Krallen-Händen.
-// Die Bewegung (Laufen, Atmen, Kratzen) wurde einmal aus der Vorschau als Bilderstreifen berechnet
-// (bilder/gegner2/z{nr}.webp, Maße in data/gegner2.json). Hier wird nur das passende Bild gezeigt,
-// gespiegelt, damit der Gegner nach links zum Helden schaut. Kein eigener Zeichen-Takt: das macht der Browser.
+// Neue Gegner aus der Grafik-Vorschau: je Zeitalter ein Gegner mit Krallen-Händen.
+// Die Bewegung wurde aus der Vorschau als Bilderstreifen berechnet (bilder/gegner2/z{nr}.webp, Maße in data/gegner2.json):
+// Laufen, Atmen, Schlag V2 (vordere Kralle von oben, dann Aufwärtshaken der hinteren) und als eigener Streifen
+// der Tod V2 (z{nr}-tod.webp: Kopf löst sich, fliegt weg und rollt aus, Rumpf sackt zusammen). Stand V80, 1.12.2026.
+// Gespiegelt, damit der Gegner nach links zum Helden schaut.
 
 let meta = null;
 export const GEGNER2_MASS = 0.05; // CSS-Pixel je Vorschau-Einheit (Held: 0.056)
@@ -14,11 +15,11 @@ export async function gegner2Laden(version) {
 }
 export const gegner2Da = () => !!meta;
 
-// Getöntes Bild (Elite rot, Boss violett) wie in der Vorschau V70: Farbe zu 30 % über die Figur gelegt.
-// Wird einmal je Zeitalter und Farbe im Browser berechnet.
+// Getöntes Bild (Elite rot, Boss violett) wie in der Vorschau: Farbe zu 30 % über die Figur gelegt.
+// Wird einmal je Datei und Farbe im Browser berechnet.
 const getoent = {};
-function getoentesBild(nr, farbe) {
-  const k = nr + "|" + farbe;
+function getoentesBild(datei, farbe) {
+  const k = datei + "|" + farbe;
   if (!getoent[k])
     getoent[k] = new Promise((ok) => {
       const i = new Image();
@@ -34,9 +35,22 @@ function getoentesBild(nr, farbe) {
         c.toBlob((b) => ok(b ? `url("${URL.createObjectURL(b)}")` : null));
       };
       i.onerror = () => ok(null);
-      i.src = `bilder/gegner2/z${nr}.webp?v=${meta.version}`;
+      i.src = `bilder/gegner2/${datei}.webp?v=${meta.version}`;
     });
   return getoent[k];
+}
+
+// Kampf-Takt: Gegner, die gerade zuschlagen, zeigen das Bild passend zur Angriffs-Uhr des Spiels.
+// Der Schlag V2 hat zwei Treffer (vordere Kralle bei 40 %, hintere bei 76 % des Ablaufs).
+// Zwischen zwei Spiel-Treffern läuft genau der Weg von einem Treffer zum nächsten, so fällt der Schaden
+// mit dem Aufprall der Kralle zusammen.
+const kaempfer = new Set();
+let schleife = 0;
+function takt() {
+  schleife = 0;
+  const jetzt = performance.now();
+  for (const f of kaempfer) f._takt(jetzt);
+  if (kaempfer.size) schleife = requestAnimationFrame(takt);
 }
 
 // Baut die Figur in das Element "figur" (Fußpunkt = Mitte der Unterkante). nr = Zeitalter des Bildes (1–12).
@@ -47,46 +61,105 @@ export function gegner2Figur(figur, nr, mass, toenung) {
   const h = meta.fh * s;
   const d = document.createElement("div");
   d.className = "g2";
-  d.style.width = w + "px";
-  d.style.height = h + "px";
-  // Gespiegelt liegt der Fuß bei (1 - fussX) der Breite.
-  d.style.left = `calc(50% - ${(1 - meta.fussX) * w}px)`;
-  d.style.bottom = -(1 - meta.fussY) * h + "px";
+  const stellen = (fw, fh, fx, fy) => {
+    d.style.width = fw + "px";
+    d.style.height = fh + "px";
+    // Gespiegelt liegt der Fuß bei (1 - fussX) der Breite.
+    d.style.left = `calc(50% - ${(1 - fx) * fw}px)`;
+    d.style.bottom = -(1 - fy) * fh + "px";
+  };
+  stellen(w, h, meta.fussX, meta.fussY);
   d.style.backgroundImage = `url("bilder/gegner2/z${nr}.webp?v=${meta.version}")`;
   d.style.backgroundSize = `${meta.fw * meta.spalten * s}px ${meta.fh * 3 * s}px`;
   figur.append(d);
-  if (toenung) getoentesBild(nr, toenung).then((u) => u && (d.style.backgroundImage = u));
+  if (toenung) getoentesBild("z" + nr, toenung).then((u) => u && !tot && (d.style.backgroundImage = u));
 
   let anim = null;
   let art = "";
+  let tot = false;
   const versatz = Math.random(); // nicht alle Gegner im Gleichschritt
-  function spielen(name, einmal, dauer) {
+  function spielen(name) {
     const [reihe, n, sek] = meta.reihen[name];
     const y = -reihe * h;
     if (anim) anim.cancel();
     art = name;
-    anim = d.animate(
-      [{ backgroundPosition: `0px ${y}px` }, { backgroundPosition: `${-n * w}px ${y}px` }],
-      { duration: (dauer || sek) * 1000, iterations: einmal ? 1 : Infinity, easing: `steps(${n})`, fill: einmal ? "forwards" : "none" },
-    );
-    if (!einmal) anim.currentTime = versatz * sek * 1000;
-    else anim.onfinish = () => {
-      if (art === name) spielen(laeuft ? "lauf" : "ruhe");
-    };
+    anim = d.animate([{ backgroundPosition: `0px ${y}px` }, { backgroundPosition: `${-n * w}px ${y}px` }], {
+      duration: sek * 1000,
+      iterations: Infinity,
+      easing: `steps(${n})`,
+    });
+    anim.currentTime = versatz * sek * 1000;
   }
   let laeuft = false;
   spielen("ruhe");
-  return {
+  // Kampf-Zustand: Uhr des Gegners (Sekunden seit dem letzten Treffer), Schlagzeit, welche Hälfte als Nächstes.
+  let kz = null;
+  const figurObj = {
     el: d,
     laufen(an) {
       an = !!an;
-      if (an === laeuft) return;
+      if (art === "kampf") kampfAus();
+      if (an === laeuft && art !== "") return;
       laeuft = an;
-      if (art !== "schlag") spielen(an ? "lauf" : "ruhe");
+      if (!tot) spielen(an ? "lauf" : "ruhe");
     },
-    // Ein Kratz-Angriff (beide Hände) in der Zeit eines Gegner-Schlags.
-    schlag(dauer) {
-      spielen("schlag", true, dauer || 1);
+    // Wird bei jedem Zeichnen des Kampfes aufgerufen, solange der Gegner zuschlägt.
+    kampf(uhr, schlag, naechsteVorn) {
+      if (tot) return;
+      if (art !== "kampf") {
+        if (anim) anim.cancel();
+        anim = null;
+        art = "kampf";
+        kaempfer.add(figurObj);
+        if (!schleife) schleife = requestAnimationFrame(takt);
+      }
+      kz = { uhr, schlag: Math.max(0.2, schlag), vorn: naechsteVorn, at: performance.now() };
     },
+    _takt(jetzt) {
+      if (!kz) return;
+      const p = Math.min(1, (kz.uhr + (jetzt - kz.at) / 1000) / kz.schlag);
+      // Nächster Treffer vorn: von der hinteren Kralle (0.76) über das Ende bis zur vorderen (1.40).
+      // Nächster Treffer hinten: von der vorderen (0.40) bis zur hinteren (0.76).
+      const u = kz.vorn ? (0.76 + 0.64 * p) % 1 : 0.4 + 0.36 * p;
+      const [reihe, n] = meta.reihen.schlag;
+      const bild = Math.min(n - 1, Math.floor(u * n));
+      d.style.backgroundPosition = `${-bild * w}px ${-reihe * h}px`;
+    },
+    // Tod V2: einmal abspielen (2,1 s), am Ende ist die Figur ausgeblendet.
+    sterben() {
+      if (tot) return;
+      tot = true;
+      kampfAus();
+      if (anim) anim.cancel();
+      const T = meta.tod;
+      const tw = T.fw * s, th = T.fh * s;
+      stellen(tw, th, T.fussX, T.fussY);
+      d.style.backgroundImage = `url("bilder/gegner2/z${nr}-tod.webp?v=${meta.version}")`;
+      d.style.backgroundSize = `${T.fw * T.n * s}px ${th}px`;
+      if (toenung) getoentesBild("z" + nr + "-tod", toenung).then((u) => u && (d.style.backgroundImage = u));
+      anim = d.animate([{ backgroundPosition: "0px 0px" }, { backgroundPosition: `${-T.n * tw}px 0px` }], {
+        duration: T.sek * 1000,
+        iterations: 1,
+        easing: `steps(${T.n})`,
+        fill: "forwards",
+      });
+      anim.onfinish = () => (d.style.visibility = "hidden");
+      art = "tod";
+    },
+    // Alter Einzel-Schlag (nur noch als Rückfall, wenn kein Kampf-Takt kommt).
+    schlag() {},
   };
+  function kampfAus() {
+    kaempfer.delete(figurObj);
+    kz = null;
+    if (art === "kampf") art = "";
+  }
+  return figurObj;
+}
+
+// Tod-Bilder eines Zeitalters schon vorher laden, damit der erste Tod nicht ruckelt.
+export function gegner2TodVorladen(nr) {
+  if (!meta) return;
+  const i = new Image();
+  i.src = `bilder/gegner2/z${nr}-tod.webp?v=${meta.version}`;
 }

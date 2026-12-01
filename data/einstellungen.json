@@ -93,7 +93,8 @@
     "levelJeZeitalter": 0,
     "schmiedeJeZeitalter": 2,
     "_hinweis": "Harry 16.11.2026: Aufsteigen erst, wenn alle Upgrades des Zeitalters auf Lv 100 sind. Beim Aufstieg beginnen die Upgrades wieder bei 0 (neue Währung, 10× mehr wert); Schaden und Leben bringen je Zeitalter 10× mehr.",
-    "alleUpgradesMax": true,
+    "alleUpgradesMax": false,
+      "_hinweisSperre": "Harry 1.12.2026 (Balancing-Dokument): keine Zwangssperren vor dem Boss, Upgrades müssen nicht auf Höchststufe sein. Es bleibt Kampfstufe 100.",
     "stufe": 100,
     "_hinweis2": "Version 38 (17.11.2026, Bau-Chat-Vorschlag aus Balancing-Zahlenpruefung-V37): Level 8 × Zeitalter, Schmiede 2 × Zeitalter, sonst ab Zeitalter 5 bis 8 nicht mehr erreichbar.",
     "_hinweisV51": "Harry 25.11.2026 (FINAL Nr. 13): Aufstieg direkt nach dem Sieg über den Zeitalter-Boss, ohne Level-Hürde (Boss auf Kampfstufe 100). Umtausch 5:1 (Nr. 1/2)."

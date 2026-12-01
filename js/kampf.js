@@ -353,6 +353,7 @@ export function kampfSystem(api) {
       g.uhr += dt;
       if (g.uhr < schlag) continue;
       g.uhr -= schlag;
+      g.schlaege = (g.schlaege || 0) + 1; // für die Bewegung: Treffer wechseln zwischen vorderer und hinterer Kralle
       const i = gegner.indexOf(g);
       merken({ art: g.art === "fern" ? "gegnerSchuss" : "gegnerSchlag", i });
       // Block und Ausweichen wehren den Treffer ganz ab.
