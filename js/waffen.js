@@ -264,6 +264,14 @@ export function waffenSystem(api) {
             b.staerke - a.staerke
         );
     },
+    // Warum ein Stück (noch) nicht gemergt werden kann, als kurzer Satz für das Info-Feld; leer, wenn es geht.
+    mergGrund(stueck) {
+      if (mergbar(stueck)) return "";
+      const n = anzahlGleich(stueck);
+      if (n < 3) return "Du hast " + n + " davon, nötig sind 3 gleiche: gleiche Waffe aus demselben Zeitalter und gleiche Qualität.";
+      if (stueck.seltenheit >= hoechste()) return "Sterne gibt es erst in Zeitalter 12 (höchstens " + d().maxSterne + ").";
+      return "Die nächste Qualität (" + d().seltenheiten[stueck.seltenheit + 1].name + ") gibt es erst ab Zeitalter " + (stueck.seltenheit + 2) + ".";
+    },
     anlegenAusLager(stueck) {
       if (ausLager(stueck, 1) === 1) anlegen(stueck);
     },
