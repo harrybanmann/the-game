@@ -119,7 +119,7 @@ export function faehigkeitenSystem(api) {
     mergbar: (key) => {
       const e = finde(key);
       if (!e || e.kopien < 2) return false;
-      if (e.q < hoechste()) return e.q < maxQ();
+      if (e.q < hoechste()) return true; // Harry 2.12.2026: keine Merge-Grenze je Zeitalter
       return (!api.sterneOffen || api.sterneOffen()) && e.sterne < d().maxSterne;
     },
     mergen(key) {

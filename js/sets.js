@@ -63,7 +63,8 @@ export function setSystem(api) {
     return false;
   }
 
-  const mergbar = (teil) => teil.seltenheit < maxQ() && (st().sammlung.find((x) => gleich(x, teil)) || { anzahl: 0 }).anzahl >= 3;
+  const mergbar = (teil) => teil.seltenheit < hoechste() && // Harry 2.12.2026: keine Merge-Grenze je Zeitalter
+    (st().sammlung.find((x) => gleich(x, teil)) || { anzahl: 0 }).anzahl >= 3;
 
   return {
     werte,

@@ -155,8 +155,8 @@ export function waffenSystem(api) {
   const hoechste = () => d().seltenheiten.length - 1;
   const mergbar = (stueck) =>
     anzahlGleich(stueck) >= 3 &&
-    // Mergen geht nur bis zur Qualität, die das Zeitalter schon freigeschaltet hat; Sterne erst ganz oben.
-    (stueck.seltenheit < maxSelten() || (stueck.seltenheit === hoechste() && sterneOffen() && (stueck.sterne || 0) < d().maxSterne));
+    // Harry 2.12.2026: keine Merge-Grenze je Zeitalter mehr (nur die Beute bleibt ans Zeitalter gebunden); Sterne erst ganz oben.
+    (stueck.seltenheit < hoechste() || (stueck.seltenheit === hoechste() && sterneOffen() && (stueck.sterne || 0) < d().maxSterne));
   // Ein neues Stück (Beute): zufälliger Platz, Vorlage aus dem jetzigen Zeitalter, Qualität gewürfelt.
   function neuesStueck(abStufe = 0, art = null) {
     const auswahl = d().waffen.filter((w) => w.zeitalter === api.zeitalterId() && (!art || w.art === art));
@@ -269,8 +269,7 @@ export function waffenSystem(api) {
       if (mergbar(stueck)) return "";
       const n = anzahlGleich(stueck);
       if (n < 3) return "Du hast " + n + " davon, nötig sind 3 gleiche: gleiche Waffe aus demselben Zeitalter und gleiche Qualität.";
-      if (stueck.seltenheit >= hoechste()) return "Sterne gibt es erst in Zeitalter 12 (höchstens " + d().maxSterne + ").";
-      return "Die nächste Qualität (" + d().seltenheiten[stueck.seltenheit + 1].name + ") gibt es erst ab Zeitalter " + (stueck.seltenheit + 2) + ".";
+      return "Sterne gibt es erst in Zeitalter 12 (höchstens " + d().maxSterne + ").";
     },
     anlegenAusLager(stueck) {
       if (ausLager(stueck, 1) === 1) anlegen(stueck);

@@ -42,6 +42,9 @@ export function kampfSystem(api) {
   const w = () => api.wellen();
 
   function machGegner(vorlage, typ, faktor, beuteFaktor, boss, art, x, halt) {
+    // Harry 2.12.2026: Gegner haben mehr Leben und machen mehr Schaden (Faktoren in einstellungen.kampf, Vorschlag ×2 / ×1,5).
+    const ek = (api.einstellungen && api.einstellungen().kampf) || {};
+    const mL = ek.gegnerLebenFaktor || 1, mS = ek.gegnerSchadenFaktor || 1;
     return {
       boss,
       typ,
@@ -51,9 +54,9 @@ export function kampfSystem(api) {
       uhr: 0,
       name: vorlage.name[api.seitenName()] || vorlage.name.gut,
       // Prestige (Harry 1.12.2026): jede Zeitreise macht Gegner stärker und bringt mehr Geld (Faktoren in einstellungen.zeitreise).
-      leben: vorlage.leben * faktor * prestige("gegner"),
-      maxLeben: vorlage.leben * faktor * prestige("gegner"),
-      schaden: vorlage.schaden * faktor * prestige("gegner"),
+      leben: vorlage.leben * faktor * prestige("gegner") * mL,
+      maxLeben: vorlage.leben * faktor * prestige("gegner") * mL,
+      schaden: vorlage.schaden * faktor * prestige("gegner") * mS,
       beute: vorlage.beute * beuteFaktor * prestige("geld"),
       xp: vorlage.xp * beuteFaktor,
       naechstesZeitalter: vorlage.naechstesZeitalter,

@@ -176,7 +176,7 @@ export function tierSystem(api) {
     mergbar(nr) {
       const tier = finde(nr);
       if (!tier || gleiche(nr).length < 2) return false;
-      if (tier.seltenheit < api.seltenheiten().length - 1) return tier.seltenheit < maxSelten(); // nur bis zur freigeschalteten Qualität
+      if (tier.seltenheit < api.seltenheiten().length - 1) return true; // Harry 2.12.2026: keine Merge-Grenze je Zeitalter
       return (!api.sterneOffen || api.sterneOffen()) && (tier.sterne || 0) < d().maxSterne;
     },
     // 3 gleiche Tiere (Art, Seltenheit, Sternzahl) werden zu 1 Tier der nächsten Seltenheit (ganz oben: +1 Stern).

@@ -1,23 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=103";
-import * as speicher from "./speicher.js?v=103";
-import { kampfSystem } from "./kampf.js?v=103";
-import { waffenSystem } from "./waffen.js?v=103";
-import { tierSystem } from "./tiere.js?v=103";
-import { dungeonSystem } from "./dungeons.js?v=103";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=103";
-import { bitcoinSystem } from "./bitcoin.js?v=103";
-import { techSystem } from "./tech.js?v=103";
-import { teileSystem } from "./teile.js?v=103";
-import * as grafik from "./grafik.js?v=103";
-import { haushaltSystem } from "./haushalt.js?v=103";
-import { farmSystem } from "./farm.js?v=103";
-import { reittierSystem } from "./reittiere.js?v=103";
-import { setSystem } from "./sets.js?v=103";
-import { permaSystem } from "./perma.js?v=103";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=103";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=103";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=103";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=103";
+import { zahl, btc, dauer } from "./format.js?v=104";
+import * as speicher from "./speicher.js?v=104";
+import { kampfSystem } from "./kampf.js?v=104";
+import { waffenSystem } from "./waffen.js?v=104";
+import { tierSystem } from "./tiere.js?v=104";
+import { dungeonSystem } from "./dungeons.js?v=104";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=104";
+import { bitcoinSystem } from "./bitcoin.js?v=104";
+import { techSystem } from "./tech.js?v=104";
+import { teileSystem } from "./teile.js?v=104";
+import * as grafik from "./grafik.js?v=104";
+import { haushaltSystem } from "./haushalt.js?v=104";
+import { farmSystem } from "./farm.js?v=104";
+import { reittierSystem } from "./reittiere.js?v=104";
+import { setSystem } from "./sets.js?v=104";
+import { permaSystem } from "./perma.js?v=104";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=104";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=104";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=104";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=104";
 
 const $ = (id) => document.getElementById(id);
 
@@ -3337,10 +3337,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("103");
-    await blattDatenLaden("103");
-    await held2Laden("103");
-    await gegner2Laden("103");
+    weltVersion("104");
+    await blattDatenLaden("104");
+    await held2Laden("104");
+    await gegner2Laden("104");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

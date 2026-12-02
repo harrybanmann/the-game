@@ -12,6 +12,9 @@
     "alleSekunden": 10
   },
   "kampf": {
+    "gegnerLebenFaktor": 2,
+    "gegnerSchadenFaktor": 1.5,
+    "_hinweisGegnerFaktor": "Harry 2.12.2026: Gegner mehr Leben und mehr Schaden (gilt für alle Gegner, Bosse und Kosmos). Zahlen sind Vorschläge des Bau-Chats.",
     "grundSchaden": 2,
     "grundLeben": 20,
     "sekundenProSchlag": 1,
