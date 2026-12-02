@@ -1368,7 +1368,7 @@ function waffenGeaendert() {
 function lagerZeichnen() {
   const liste = waffen.lagerListe();
   $("lager-titel").textContent = "Lager (" + liste.reduce((n, e) => n + e.anzahl, 0) + ")";
-  $("alles-mergen").hidden = !liste.some((e) => e.mergbar);
+  $("alles-mergen").disabled = !liste.some((e) => e.mergbar);
   const box = $("lager");
   box.replaceChildren();
   if (!liste.length) return box.append(el("p", "hinweis", "Leer. Was nicht besser ist, landet hier."));
@@ -1592,7 +1592,7 @@ function tiereZeichnen() {
   // Nach Qualität: Seltenheit, Zeitalter, Sterne, Stärke.
   alle.sort((a, b) => b.rang - a.rang || zeitalterVon(b.zeitalter).nummer - zeitalterVon(a.zeitalter).nummer || b.sterne - a.sterne || b.staerke - a.staerke);
   $("sammlung-titel").textContent = "Sammlung (" + alle.length + ")";
-  $("tier-mergen").hidden = !alle.some((w) => tiere.mergbar(w.nr));
+  $("tier-mergen").disabled = !alle.some((w) => tiere.mergbar(w.nr));
   const sammlung = $("tier-sammlung");
   sammlung.replaceChildren(...alle.map((w) => tierKachel(w, "")));
   if (!alle.length) sammlung.append(el("p", "hinweis", "Noch kein Tier."));
@@ -1677,7 +1677,7 @@ function dungeonsZeichnen() {
   }
   if (!Object.values(b.zaehler).some((n) => n > 0)) sbox.append(el("div", "", "Trage Teile aus demselben Set: Boni bei 2, 4, 6, 8 und 10 Teilen. Es gibt Berserker, Bollwerk, Sturmläufer und Plünderer."));
   const liste = sets.liste();
-  $("set-mergen").hidden = !liste.some((e) => e.mergbar);
+  $("set-mergen").disabled = !liste.some((e) => e.mergbar);
   $("set-titel").textContent = "Sammlung (" + liste.reduce((n, e) => n + e.anzahl, 0) + ")";
   const sammlung = $("set-sammlung");
   sammlung.replaceChildren();
@@ -1916,7 +1916,7 @@ function reittiereZeichnen() {
   const a = reittiere.aktiv();
   $("reittier-tempo").textContent = a ? "Tempo +" + prozent(a.tempo) : "";
   const liste = reittiere.liste();
-  $("reittier-mergen").hidden = !liste.some((w) => reittiere.mergbar(w.nr));
+  $("reittier-mergen").disabled = !liste.some((w) => reittiere.mergbar(w.nr));
   const box = $("reittier-liste");
   box.replaceChildren();
   if (!liste.length) box.append(el("p", "hinweis", "Noch kein Reittier. Aus Eiern schlüpft manchmal eins."));
