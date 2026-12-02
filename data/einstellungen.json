@@ -94,7 +94,7 @@
     "schmiedeJeZeitalter": 2,
     "_hinweis": "Harry 16.11.2026: Aufsteigen erst, wenn alle Upgrades des Zeitalters auf Lv 100 sind. Beim Aufstieg beginnen die Upgrades wieder bei 0 (neue Währung, 10× mehr wert); Schaden und Leben bringen je Zeitalter 10× mehr.",
     "alleUpgradesMax": false,
-      "_hinweisSperre": "Harry 1.12.2026 (Balancing-Dokument): keine Zwangssperren vor dem Boss, Upgrades müssen nicht auf Höchststufe sein. Es bleibt Kampfstufe 100.",
+    "_hinweisSperre": "Harry 1.12.2026 (Balancing-Dokument): keine Zwangssperren vor dem Boss, Upgrades müssen nicht auf Höchststufe sein. Es bleibt Kampfstufe 100.",
     "stufe": 100,
     "_hinweis2": "Version 38 (17.11.2026, Bau-Chat-Vorschlag aus Balancing-Zahlenpruefung-V37): Level 8 × Zeitalter, Schmiede 2 × Zeitalter, sonst ab Zeitalter 5 bis 8 nicht mehr erreichbar.",
     "_hinweisV51": "Harry 25.11.2026 (FINAL Nr. 13): Aufstieg direkt nach dem Sieg über den Zeitalter-Boss, ohne Level-Hürde (Boss auf Kampfstufe 100). Umtausch 5:1 (Nr. 1/2)."
@@ -220,5 +220,19 @@
     "max": 100,
     "minutenJePunkt": 1,
     "maxMinutenJePunkt": 60
+  },
+  "kosmos": {
+    "_hinweis": "Kosmos (Harry 25.11. und 1.12.2026): von Anfang an spielbar, endlose Wellen, Geld steigt höchstens auf ×2 und langsamer als die Gegnerstärke, kein Überspringen. Grundstärke = aktuelle Kampfstufe. Zahlen sind Vorschläge des Bau-Chats (2.12.2026).",
+    "staerkeJeWelle": 1.05,
+    "multJeWelle": 0.02,
+    "multMax": 2,
+    "gegnerStart": 3,
+    "gegnerJeWelle": 1,
+    "gegnerMax": 100,
+    "angreiferMax": 10,
+    "eliteAlle": 5,
+    "anfuehrerAlle": 10,
+    "zurueckBeiNiederlage": 5,
+    "heilung": 0.25
   }
 }

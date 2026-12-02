@@ -1,23 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=99";
-import * as speicher from "./speicher.js?v=99";
-import { kampfSystem } from "./kampf.js?v=99";
-import { waffenSystem } from "./waffen.js?v=99";
-import { tierSystem } from "./tiere.js?v=99";
-import { dungeonSystem } from "./dungeons.js?v=99";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=99";
-import { bitcoinSystem } from "./bitcoin.js?v=99";
-import { techSystem } from "./tech.js?v=99";
-import { teileSystem } from "./teile.js?v=99";
-import * as grafik from "./grafik.js?v=99";
-import { haushaltSystem } from "./haushalt.js?v=99";
-import { farmSystem } from "./farm.js?v=99";
-import { reittierSystem } from "./reittiere.js?v=99";
-import { setSystem } from "./sets.js?v=99";
-import { permaSystem } from "./perma.js?v=99";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=99";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=99";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=99";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=99";
+import { zahl, btc, dauer } from "./format.js?v=100";
+import * as speicher from "./speicher.js?v=100";
+import { kampfSystem } from "./kampf.js?v=100";
+import { waffenSystem } from "./waffen.js?v=100";
+import { tierSystem } from "./tiere.js?v=100";
+import { dungeonSystem } from "./dungeons.js?v=100";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=100";
+import { bitcoinSystem } from "./bitcoin.js?v=100";
+import { techSystem } from "./tech.js?v=100";
+import { teileSystem } from "./teile.js?v=100";
+import * as grafik from "./grafik.js?v=100";
+import { haushaltSystem } from "./haushalt.js?v=100";
+import { farmSystem } from "./farm.js?v=100";
+import { reittierSystem } from "./reittiere.js?v=100";
+import { setSystem } from "./sets.js?v=100";
+import { permaSystem } from "./perma.js?v=100";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=100";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=100";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=100";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=100";
 
 const $ = (id) => document.getElementById(id);
 
@@ -618,16 +618,25 @@ function kampfZeichnen() {
   const s = seite();
   const trank = daten.dungeons.heiltrank;
   // Harry 16.11.2026: Stufe und Ebene wie „46-3“ (10 Ebenen je Stufe).
+  const ko = z.kosmos;
   $("stufe-text").textContent = z.boss
     ? "Boss · Phase " + z.bossPhase
-    : "Stufe " + z.stufe + "-" + z.welle + (z.besondere === "zwischen" ? " · Anführer" : z.besondere === "elite" ? " · Elite" : "");
+    : ko
+      ? "Kosmos " + ko.welle + (ko.art === "zwischen" ? " · Wächter" : ko.art === "elite" ? " · Elite" : "") + " · ×" + ko.mult.toFixed(2).replace(".", ",")
+      : "Stufe " + z.stufe + "-" + z.welle + (z.besondere === "zwischen" ? " · Anführer" : z.besondere === "elite" ? " · Elite" : "");
+  document.body.classList.toggle("im-kosmos", !!ko);
   // Punkte für die Wellen der Stufe: geschaffte sind gefüllt, die laufende ist größer.
+  // Im Kosmos: 10 Punkte je Zehner-Block (die 10. Welle ist der Wächter), die beste Welle ist markiert.
   const punkte = $("wellen-punkte");
-  const kp = z.boss ? "boss" : z.wellenProStufe + "|" + z.welle;
+  const kp = z.boss ? "boss" : ko ? "k|" + ko.welle + "|" + ko.beste : z.wellenProStufe + "|" + z.welle;
   if (punkte.dataset.k !== kp) {
     punkte.dataset.k = kp;
     punkte.replaceChildren();
-    if (!z.boss) for (let i = 1; i <= z.wellenProStufe; i++) punkte.append(el("span", "punkt klein" + (i < z.welle ? " fertig" : i === z.welle ? " jetzt" : "")));
+    if (ko) {
+      const ab = Math.floor((ko.welle - 1) / 10) * 10;
+      for (let i = ab + 1; i <= ab + 10; i++)
+        punkte.append(el("span", "punkt klein" + (i < ko.welle ? " fertig" : i === ko.welle ? " jetzt" : "") + (i === ko.beste ? " beste" : "")));
+    } else if (!z.boss) for (let i = 1; i <= z.wellenProStufe; i++) punkte.append(el("span", "punkt klein" + (i < z.welle ? " fertig" : i === z.welle ? " jetzt" : "")));
   }
   $("spieler-balken").style.width = (100 * z.spielerLeben) / z.maxLeben + "%";
   $("spieler-leben").textContent = zahl(Math.ceil(z.spielerLeben)) + "/" + zahl(Math.ceil(z.maxLeben));
@@ -1064,7 +1073,9 @@ const GRUPPEN = [
     id: "kampf",
     name: "Kampf",
     reiter: [
-      ["arena", "Kampf", () => {}],
+      ["arena", "Kampf", () => kosmosUmschalten(false)],
+      // Kosmos (kein Fenster): dieselbe Bühne, aber endlose Wellen (von Anfang an spielbar).
+      ["kosmos-buehne", "Kosmos", () => kosmosUmschalten(true)],
       ["dungeon-fenster", "Dungeons", () => (($("dungeon-ergebnis").textContent = ""), dungeonsZeichnen()), "dungeons"],
     ],
   },
@@ -1119,6 +1130,15 @@ const gruppeVon = (fensterId) => GRUPPEN.find((g) => g.reiter && g.reiter.some((
 const fensterVerstecken = () => {
   for (const g of GRUPPEN) for (const r of g.reiter || []) if (r[0] !== "arena" && $(r[0])) $(r[0]).hidden = true;
 };
+
+function kosmosUmschalten(an) {
+  if (an === kampf.istKosmos()) return;
+  if (an && kampf.istBoss()) return kurzMeldung("Erst den Boss-Kampf beenden.");
+  kampf.kosmos(an);
+  const st = kampf.kosmosStand();
+  if (an) kurzMeldung("Kosmos: Welle " + st.welle + " · Geld ×" + st.mult.toFixed(2).replace(".", ",") + (st.beste ? " · Beste Welle " + st.beste : ""));
+  kampfZeichnen();
+}
 
 function seiteSchliessen() {
   fensterVerstecken();
@@ -1222,7 +1242,7 @@ function leisteZeichnen() {
     const rund = el("span", "rund-symbol");
     rund.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG[g.id] || ""}</svg>`;
     knopf.append(rund, el("span", "rund-name", g.name));
-    knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? "arena" : undefined)));
+    knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? (kampf.istKosmos() ? "kosmos-buehne" : "arena") : undefined)));
     leiste.append(knopf);
   }
 }
@@ -2457,6 +2477,16 @@ function kampfEreignis(name, gegner) {
     }
     return;
   }
+  if (name === "kosmosWelle") {
+    if (gegner.welle % 10 === 0) kurzMeldung("Kosmos: Welle " + gegner.welle + " geschafft! Geld jetzt ×" + Math.min(2, gegner.mult + (daten.einstellungen.kosmos?.multJeWelle || 0.02)).toFixed(2).replace(".", ","));
+    return;
+  }
+  if (name === "kosmosNiederlage") {
+    // Klare Rückmeldung bei Überforderung (Harry 1.12.2026)
+    const rat = gegner.mal >= 3 ? " Du hängst hier fest: Ausrüstung verbessern, Upgrades kaufen oder den Tech-Baum ausbauen." : " Rüste auf: Ausrüstung, Upgrades oder Tech-Baum.";
+    kurzMeldung("Zu schwach für Kosmos-Welle " + gegner.welle + ". Zurück zu Welle " + gegner.zurueck + "." + rat);
+    return;
+  }
   if (name === "bossNiederlage") {
     kurzMeldung(gegner.name + " war zu stark. Rüste auf und versuch es noch mal.");
   } else if (name === "bossSieg") {
@@ -3300,10 +3330,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("99");
-    await blattDatenLaden("99");
-    await held2Laden("99");
-    await gegner2Laden("99");
+    weltVersion("100");
+    await blattDatenLaden("100");
+    await held2Laden("100");
+    await gegner2Laden("100");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

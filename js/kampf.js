@@ -77,7 +77,78 @@ export function kampfSystem(api) {
     return "";
   }
 
+  // Kosmos (Harry 25.11. und 1.12.2026): endlose Wellen auf der Bühne. Grundstärke = aktuelle Kampfstufe des Zeitalters,
+  // jede Welle stärker; das Geld steigt mit (höchstens ×2) und wächst langsamer als die Gegner. Kein Überspringen.
+  // Zahlen in einstellungen.kosmos sind Vorschläge des Bau-Chats (2.12.2026).
+  let kosmos = false;
+  const ks = () => {
+    const s = api.seite();
+    if (!s.kosmos || typeof s.kosmos !== "object") s.kosmos = { welle: 1, beste: 0, niederlagen: 0 };
+    return s.kosmos;
+  };
+  const kc = () => api.einstellungen().kosmos || {};
+  const kosmosMult = (welle) => Math.min(kc().multMax || 2, 1 + (kc().multJeWelle || 0.02) * (welle - 1));
+  const kosmosArt = (welle) => (kc().anfuehrerAlle && welle % kc().anfuehrerAlle === 0 ? "zwischen" : kc().eliteAlle && welle % kc().eliteAlle === 0 ? "elite" : "");
+
+  function kosmosWelle() {
+    const d = api.gegnerDaten();
+    const c = w();
+    const K = kc();
+    const wl = ks().welle;
+    const basis = Math.max(1, k().stufe);
+    const art0 = kosmosArt(wl);
+    const normalN = Math.min(K.gegnerMax || 100, (K.gegnerStart || 3) + Math.floor((K.gegnerJeWelle || 1) * (wl - 1)));
+    const n = art0 === "zwischen" ? 1 : art0 === "elite" ? Math.min(c.eliteMax || 10, (c.eliteAnzahl || 5) + Math.floor(wl / 20)) : normalN;
+    const voll = K.angreiferMax || 10;
+    const anteil = art0 ? 1 : Math.min(1, voll / n);
+    angreiferMax = art0 === "elite" ? n : Math.min(n, voll);
+    const faktor = Math.pow(c.staerkeFaktor, basis - 1) * Math.pow(K.staerkeJeWelle || 1.05, wl - 1);
+    const beuteFaktor = Math.pow(c.beuteFaktor, basis - 1) * kosmosMult(wl);
+    const zeitalterNr = api.zeitalterNummer ? api.zeitalterNummer() : 1;
+    const l = api.lauf();
+    gegner = [];
+    welleMaxLeben = 0;
+    let nahe = 0;
+    for (let i = 0; i < n; i++) {
+      const typ = art0 ? "elite" : i % 2 ? "normal" : "schwach";
+      const halt = art0 === "zwischen" ? l.bossHalt : l.nahHalt + l.nahAbstand * nahe++;
+      const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, "nah", 1 + l.startAbstand * i, halt);
+      g.sorte = i;
+      g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
+      g.kosmos = true;
+      if (anteil < 1) {
+        g.leben *= anteil;
+        g.maxLeben *= anteil;
+      }
+      if (art0 === "zwischen") {
+        const z = c.zwischenBoss || { leben: 6, schaden: 1.5, beute: 10 };
+        g.zwischen = true;
+        g.name = "Kosmos-Wächter";
+        g.leben *= z.leben;
+        g.maxLeben *= z.leben;
+        g.schaden *= z.schaden;
+        g.beute *= z.beute;
+        g.xp *= z.beute;
+      }
+      gegner.push(g);
+    }
+  }
+
   function welleStellen(heilen) {
+    if (kosmos) {
+      kosmosWelle();
+      spielerUhr = 0;
+      heldX = 0;
+      effekte = [];
+      bossKampf = false;
+      const max = api.maxLeben();
+      spielerLeben = heilen === "voll" ? max : Math.min(max, spielerLeben + max * (kc().heilung ?? 0.25));
+      seitWelle = 0;
+      beuteWelle = 0;
+      siegeWelle = { schwach: 0, normal: 0, elite: 0, xp: 0 };
+      api.faehigkeiten().kampfStart();
+      return;
+    }
     const d = api.gegnerDaten();
     const c = w();
     if (c.maxStufe && k().stufe > c.maxStufe) k().stufe = c.maxStufe; // alte Spielstände: höchstens Stufe 100
@@ -183,6 +254,15 @@ export function kampfSystem(api) {
       welleStellen("voll");
       return;
     }
+    if (kosmos) {
+      const st = ks();
+      if (st.welle > (st.beste || 0)) st.niederlagen = 0; // nur eine neue Bestwelle zählt als „nicht mehr festhängen“
+      st.beste = Math.max(st.beste || 0, st.welle);
+      api.ereignis("kosmosWelle", { welle: st.welle, mult: kosmosMult(st.welle) });
+      st.welle += 1;
+      welleStellen("teil");
+      return;
+    }
     // Geglätteter Ertrag pro Sekunde, wird für die Offline-Berechnung gebraucht.
     const jetzt = beuteWelle / Math.max(1, seitWelle);
     k().rate = k().rate > 0 ? k().rate * 0.7 + jetzt * 0.3 : jetzt;
@@ -218,6 +298,16 @@ export function kampfSystem(api) {
   }
 
   function niederlage() {
+    if (kosmos) {
+      // Überforderung: zurück um einige Wellen (Vorschlag 5), Hinweis auf Ausrüstung und Tech-Baum.
+      const st = ks();
+      const war = st.welle;
+      st.niederlagen = (st.niederlagen || 0) + 1;
+      st.welle = Math.max(1, war - (kc().zurueckBeiNiederlage ?? 5));
+      api.ereignis("kosmosNiederlage", { welle: war, zurueck: st.welle, mal: st.niederlagen });
+      welleStellen("voll");
+      return;
+    }
     if (bossKampf) api.ereignis("bossNiederlage", gegner[0]);
     k().welle = 1;
     welleStellen("voll");
@@ -395,6 +485,7 @@ export function kampfSystem(api) {
     bossStarten() {
       const boss = api.gegnerDaten().boss;
       if (!boss || bossKampf) return;
+      kosmos = false; // der Zeitalter-Boss beendet den Kosmos
       takt = 0;
       traenkeDabei = Math.min(api.seite().traenke, api.trank().bossMax);
       // Harry 16.11.2026: Der Zeitalter-Boss auf Stufe 100 ist sehr stark (so stark wie Stufe 100, mal lebenFaktor).
@@ -433,6 +524,17 @@ export function kampfSystem(api) {
     // Nur Abfrage, ob gerade ein Boss-Kampf läuft. zustand() verbraucht die Effekte (Schüsse, Hiebe)
     // und darf deshalb nur vom Zeichnen aufgerufen werden, sonst fehlen Pfeile und Schläge.
     istBoss: () => bossKampf,
+    istKosmos: () => kosmos,
+    kosmosStand: () => ({ ...ks(), mult: kosmosMult(ks().welle), naechsteMult: kosmosMult(ks().welle + 1), art: kosmosArt(ks().welle) }),
+    // an = true: Kosmos betreten (ab der gespeicherten Welle), false: zurück zum normalen Kampf.
+    kosmos(an) {
+      an = !!an;
+      if (an === kosmos || (an && bossKampf)) return;
+      kosmos = an;
+      takt = 0;
+      heldX = 0;
+      welleStellen("voll");
+    },
     zustand() {
       if (!gegner.length) welleStellen("voll");
       const max = api.maxLeben();
@@ -440,6 +542,7 @@ export function kampfSystem(api) {
         gegner,
         effekte: effekte.splice(0),
         boss: bossKampf,
+        kosmos: kosmos ? { welle: ks().welle, beste: ks().beste || 0, mult: kosmosMult(ks().welle), art: kosmosArt(ks().welle), lebend: lebende().length, gesamt: gegner.length } : null,
         bossPhase,
         besondere: bossKampf ? "" : besondere(k().stufe, k().welle),
         maxStufe: w().maxStufe || 0,
