@@ -4,9 +4,11 @@
 // Gleiche Schnittstelle wie heldBlatt() in blatt.js.
 
 // Rechenraum der Vorschau ("lokal"): Fußpunkt bei (1000, 1713), Ausschnitt x 480..2420, y -60..1780.
-const AUS = { x0: 480, x1: 2420, y0: -660, y1: 1780 }; // oben 600 mehr Platz: das Schwert holt beim Hieb weit über den Kopf aus
+const AUS = { x0: 480, x1: 4600, y0: -660, y1: 1780 }; // rechts 2200 mehr Platz: Fernwaffen-Geschosse fliegen bis zum Gegner // oben 600 mehr Platz: das Schwert holt beim Hieb weit über den Kopf aus
 const FUSS = { x: 1000, y: 1713 };
 export const HELD_MASS = 0.056; // CSS-Pixel je lokaler Einheit (Held etwa 85 px groß)
+
+import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=101";
 
 let meta = null;
 const teile = {};
@@ -85,7 +87,10 @@ async function ausstattungLaden(a) {
   const T = {};
   nrs.forEach((nr, i) => (T[nr] = tl[i]));
   if (tl.some((x) => !x)) return null;
-  return { k: await koerperBauen(a, N), N, T };
+  // Fernwaffe (Grafik-Chat 2.12.2026): ersetzt in den Zeitaltern mit Fernwaffe Schwert und Schild am Helden.
+  const fw = a.waffe ? fernVon(a.waffe, a.fern) : null;
+  const FB = fw ? await fernBilderLaden(fw, meta.version) : null;
+  return { k: await koerperBauen(a, N), N, T, F: fw && FB ? { w: fw, B: FB } : null };
 }
 
 function teileLaden(nr) {
@@ -191,7 +196,7 @@ function heroAtk(t) {
 }
 
 // Zeichnet den Helden in einer Pose (Ruhe, Block, Hieb). spur(dt): Pose zu einer anderen Zeit (für den Schwungbogen).
-function zeichnenPose(cx, A, a, z, HP, spur) {
+function zeichnenPose(cx, A, a, z, HP, spur, fern) {
   const N = A.N, tz = (p) => (a[p] ? A.T[a[p]] : null), mz = (p) => (a[p] ? meta.teile[a[p]] : null);
   const F = meta.F, t = z.t, R = Math.PI / 180;
   cx.save();
@@ -217,6 +222,16 @@ function zeichnenPose(cx, A, a, z, HP, spur) {
   fuss(S ? S.sV : N.fV, S ? sm.sV : m3.fV, meta.fV, 950, A0, 0.37, GY0);
   cx.translate(0, -115);
   const voll = (img, r, x, y, sc) => cx.drawImage(img, x + (r.x / F) * sc, y + (r.y / F) * sc, (r.w / F) * sc, (r.h / F) * sc);
+  const H = tz("hand"), hm = mz("hand");
+  // Handschuh (oder nackte Hand) als Faust an einer Stelle: vorne 0,18, hinten 0,14 wie beim Schwert.
+  const faust = (vorn, x, y, rot) => {
+    cx.save(); cx.translate(x, y); cx.rotate(rot || 0);
+    if (vorn) voll(H ? H.h : N.f, H ? hm.h : m3.f, -975 * 0.18, -960 * 0.18, 0.18);
+    else voll(H ? H.hh : N.f2, H ? hm.hh : m3.f2, -975 * 0.14, -960 * 0.14, 0.14);
+    cx.restore();
+  };
+  // Fernwaffe: hintere Faust (mit hinterer Waffe) hinter dem Körper
+  if (fern) fern.hinten(cx, faust);
   // Körper mit Gesicht
   cx.save();
   cx.translate(964, 1600); cx.rotate(HP.bodyRot * R); cx.scale(1, HP.bodyScaleY); cx.translate(-964, -1600); cx.translate(HP.bodyX, HP.bodyY);
@@ -227,8 +242,13 @@ function zeichnenPose(cx, A, a, z, HP, spur) {
     cx.drawImage(N["gesicht" + a.gesicht], cxh - 160 * s2, cyh - h / 2, w, h);
   }
   cx.restore();
+  if (fern) {
+    fern.vorn(cx, faust);
+    fern.effekte(cx);
+    cx.restore();
+    return;
+  }
   // Hintere Hand und Schild
-  const H = tz("hand"), hm = mz("hand");
   cx.save(); cx.translate(HP.backHandX, HP.backHandY); cx.rotate(HP.backHandRot * R);
   voll(H ? H.hh : N.f2, H ? hm.hh : m3.f2, -975 * 0.14, -960 * 0.14, 0.14);
   cx.restore();
@@ -391,7 +411,7 @@ export function held2() {
   const dpr = () => Math.min(3, window.devicePixelRatio || 1);
 
   // a = Ausstattung {helm, ruest, hose, hand, schuh, waffe, schild: Zeitalter-Nummer oder 0, gesicht: -1..5}
-  const schl = (a) => ["helm", "ruest", "hose", "hand", "schuh", "waffe", "schild", "gesicht"].map((k) => a[k]).join(",");
+  const schl = (a) => ["helm", "ruest", "hose", "hand", "schuh", "waffe", "schild", "gesicht", "fern"].map((k) => a[k]).join(",");
   function standbildMachen(a, k) {
     ausstattungLaden(a).then((A) => {
       if (!A) return;
@@ -402,14 +422,19 @@ export function held2() {
       // Ausschnitt um den Körper wie beim alten Standbild (Füße unten)
       const s = 260 / 1650;
       g.setTransform(s, 0, 0, s, 100 - 1000 * s, 260 - 1740 * s);
-      zeichnenPose(g, A, a, { t: 0 }, HERO_ANIM(0, "stand"), null);
+      let fern = null;
+      if (A.F) {
+        fern = fernAnim(A.F.w, A.F.B);
+        fern.schritt(0, 0, { kampf: false, vor: 99, abstand: 1 }, 0);
+      }
+      zeichnenPose(g, A, a, { t: 0 }, HERO_ANIM(0, "stand"), null, fern);
       standbilder[k] = `url("${c.toDataURL()}")`;
       for (const cb of bereitCb) cb();
     });
   }
 
   // Kampf-Takt aus dem Spiel: ladung (0..1 bis zum nächsten Schlag) und Abstand zwischen zwei Schlägen.
-  let kampfZ = null, letzterTreffer = 0;
+  let kampfZ = null, letzterTreffer = 0, letzteZeit = 0, fern = null;
   function takt(jetzt) {
     schleife = 0;
     if (!cv || !cv.isConnected || !T) return;
@@ -419,6 +444,28 @@ export function held2() {
     cx.setTransform(1, 0, 0, 1, 0, 0);
     cx.clearRect(0, 0, cv.width, cv.height);
     cx.setTransform(s, 0, 0, s, -AUS.x0 * s, -AUS.y0 * s);
+    const dt = Math.min(0.05, Math.max(0, t - (letzteZeit || t)));
+    letzteZeit = t;
+    if (fern) {
+      // Fernwaffe: Held steht (oder läuft) und schießt im Takt der Angriffs-Uhr; Treffer = Schuss (siehe schuss()).
+      const HP = HERO_ANIM(t, "idle");
+      if (laeuft) {
+        const wu = (t / LAUF_TAKT) % 1, A0 = schritt(wu + 0.05), B = schritt(wu + 0.55);
+        B[1] *= 0.75;
+        HP.frontFootX = 950 + A0[0]; HP.frontFootY = 1713 - A0[1]; HP.frontFootRot = A0[2];
+        HP.rearFootX = 1085 + B[0]; HP.rearFootY = 1701 - B[1]; HP.rearFootRot = B[2];
+        HP.bodyY = Math.cos(4 * Math.PI * wu) * 7; HP.bodyRot = 3;
+      }
+      let vor = 99;
+      const kampf = !!(kampfZ && kampfZ.aktiv && !laeuft);
+      if (kampf) vor = Math.max(0, 1 - Math.min(1, kampfZ.p + (jetzt - kampfZ.at) / 1000 / kampfZ.abstand)) * kampfZ.abstand;
+      const kp = fern.schritt(t, dt, { kampf, vor, abstand: kampfZ ? kampfZ.abstand : 1 }, HP.bodyY);
+      HP.bodyX += kp.x;
+      HP.bodyRot += kp.rot;
+      zeichnenPose(cx, T, aus, { t }, HP, null, fern);
+      schleife = requestAnimationFrame(takt);
+      return;
+    }
     // Hieb hat Vorrang, solange der Held gerade trifft (auch wenn er dabei nachrückt).
     const trifft = kampfZ && kampfZ.aktiv && letzterTreffer > 0 && jetzt - letzterTreffer < Math.max(1200, 2200 * kampfZ.abstand);
     if (laeuft && !halten && !trifft) {
@@ -469,9 +516,11 @@ export function held2() {
       el.append(cv);
       T = null;
       aus = a;
+      fern = null;
       ausstattungLaden(a).then((t) => {
         if (za !== nr || !t) return;
         T = t;
+        fern = t.F ? fernAnim(t.F.w, t.F.B) : null;
         starten();
       });
       if (!standbilder[nr]) standbildMachen(a, nr);
@@ -487,10 +536,15 @@ export function held2() {
       laeuft = an;
     },
     // Ein Treffer des Helden: Hieb-Takt neu ausrichten (Treffer = Aufprall des Schwerts).
-    schlag() {
+    // zielPx: Abstand zum getroffenen Gegner in CSS-Pixeln (für Pfeile, Steine, Bolzen und Funken).
+    schlag(zielPx) {
       letzterTreffer = performance.now();
       if (kampfZ) { kampfZ.p = 0; kampfZ.at = letzterTreffer; }
+      if (fern) fern.schuss(letzterTreffer / 1000, zielPx > 0 ? FUSS.x + zielPx / HELD_MASS : 0);
     },
+    // Welche Fernwaffe der Held gerade trägt (oder null).
+    fernwaffe: () => (fern ? fern.w : null),
+    fernZustand: () => (fern ? fern.zustand() : null),
     // Wird bei jedem Zeichnen des Kampfes aufgerufen: ladung 0..1, abstand = Sekunden zwischen zwei Schlägen.
     kampf(ladung, abstand, aktiv) {
       kampfZ = { p: Math.max(0, Math.min(1, ladung)), abstand: Math.max(0.15, abstand), at: performance.now(), aktiv: !!aktiv };

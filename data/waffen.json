@@ -108,7 +108,7 @@
       "id": "sichel",
       "zeitalter": "muscheln",
       "art": "nah",
-      "name": "Sichel",
+      "name": "Steinschleuder",
       "schaden": 2,
       "leben": 15
     },
@@ -220,7 +220,15 @@
       "id": "xiphos",
       "zeitalter": "muenzen",
       "art": "nah",
-      "name": "Kurzschwert",
+      "name": "Bogen",
+      "schaden": 2,
+      "leben": 15
+    },
+    {
+      "id": "zwille",
+      "zeitalter": "muenzen",
+      "art": "nah",
+      "name": "Zwille",
       "schaden": 2,
       "leben": 15
     },
@@ -452,7 +460,7 @@
       "id": "rom-w0",
       "zeitalter": "rom",
       "art": "nah",
-      "name": "Gladius",
+      "name": "Hand-Balliste",
       "schaden": 2,
       "leben": 15
     },
@@ -628,7 +636,15 @@
       "id": "banken-w0",
       "zeitalter": "banken",
       "art": "nah",
-      "name": "Degen",
+      "name": "Radschloss-Pistolen",
+      "schaden": 2,
+      "leben": 15
+    },
+    {
+      "id": "banken-w1",
+      "zeitalter": "banken",
+      "art": "nah",
+      "name": "Muskete",
       "schaden": 2,
       "leben": 15
     },
@@ -716,7 +732,7 @@
       "id": "entdeckungen-w0",
       "zeitalter": "entdeckungen",
       "art": "nah",
-      "name": "Säbel",
+      "name": "Donnerbüchsen",
       "schaden": 2,
       "leben": 15
     },
@@ -804,7 +820,7 @@
       "id": "aktien-w0",
       "zeitalter": "aktien",
       "art": "nah",
-      "name": "Stockdegen",
+      "name": "Repetiergewehr",
       "schaden": 2,
       "leben": 15
     },
@@ -892,7 +908,7 @@
       "id": "industrie-w0",
       "zeitalter": "industrie",
       "art": "nah",
-      "name": "Schraubenschlüssel",
+      "name": "Gatling",
       "schaden": 2,
       "leben": 15
     },
@@ -980,7 +996,7 @@
       "id": "fiat-w0",
       "zeitalter": "fiat",
       "art": "nah",
-      "name": "Schlagstock",
+      "name": "Sturmgewehr",
       "schaden": 2,
       "leben": 15
     },
@@ -1068,7 +1084,7 @@
       "id": "digital-w0",
       "zeitalter": "digital",
       "art": "nah",
-      "name": "Plasmaklinge",
+      "name": "Plasmagewehr",
       "schaden": 2,
       "leben": 15
     },

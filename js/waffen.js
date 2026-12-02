@@ -161,7 +161,12 @@ export function waffenSystem(api) {
   function neuesStueck(abStufe = 0, art = null) {
     const auswahl = d().waffen.filter((w) => w.zeitalter === api.zeitalterId() && (!art || w.art === art));
     if (!auswahl.length) return null;
-    const vorlage = auswahl[Math.floor(Math.random() * auswahl.length)];
+    // Erst der Platz, dann die Vorlage: Zeitalter 4 und 7 haben zwei Fernwaffen (Bogen/Zwille, Pistolen/Muskete),
+    // dadurch fallen Waffen trotzdem nicht häufiger als andere Plätze.
+    const arten = [...new Set(auswahl.map((w) => w.art))];
+    const art2 = arten[Math.floor(Math.random() * arten.length)];
+    const passend = auswahl.filter((w) => w.art === art2);
+    const vorlage = passend[Math.floor(Math.random() * passend.length)];
     return { id: vorlage.id, seltenheit: wuerfeln(abStufe), sterne: 0 };
   }
 

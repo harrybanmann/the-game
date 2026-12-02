@@ -2,6 +2,8 @@
 // Stil laut Brain: flacher, weicher Cartoon, dicke dunkle Umrisse, runde Formen, wenige Farbflächen.
 // Alles wird aus wenigen Bausteinen erzeugt und mit den Farben des Zeitalters eingefärbt.
 
+import { fernVon } from "./fernwaffen.js?v=101";
+
 const U = "#2e1c12"; // Umriss
 const S = `stroke="${U}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
 const S3 = `stroke="${U}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -385,6 +387,14 @@ export function stueckeMelden(liste) {
 // platz: nah, fern, helm, handschuhe, ruestung, stiefel, ring1, ring2, amulett, guertel. id = Stück (für die Variante).
 // Set-Teile aus den Dungeons: dieselben Formen, aber in den Farben des Sets (set = null: leerer Platz).
 export function setTeilBild(teil, set, q = 0) {
+  // Set-Schild = Munitionsbehälter (Grafik-Chat 2.12.2026): Set-Schilde gibt es erst ab Zeitalter 7. Nur Symbol,
+  // die Qualität wird wie bei den anderen Set-Teilen darübergezeichnet.
+  if (teil === "schild" && set && set.thema) {
+    const kraft = Math.max(0, q);
+    const auflage = alsBild(["muni", set.thema, kraft].join("|"), () => svg(64, 64, veredelung("schild", kraft, set)));
+    const hinten = kraft >= 6 ? ", " + alsBild(["muni-aura"], () => svg(64, 64, aura())) : "";
+    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=101")${hinten}`;
+  }
   const art = teil === "waffe" ? "nah" : teil.startsWith("ring") ? "ring" : teil;
   return alsBild(["setteil", art, set ? set.zeitalter : "-", set ? q : 0].join("|"), () => {
     const m = set ? { frueh: false, metall: set.farbe, akzent: set.rand, gold: set.rand } : { frueh: false, metall: "#b9bec7", akzent: "#a3a8b2", gold: "#b9bec7" };
@@ -429,7 +439,10 @@ export function setWaffeBild(art, set, id) {
 const ITEM_PLAETZE = ["helm", "ruestung", "hose", "handschuhe", "stiefel", "schild", "guertel", "amulett", "ring1", "ring2", "ohrringe"];
 export function stueckBild(platz, zeitalter, id, leer) {
   const datei = ITEM_PLAETZE.includes(platz) ? platz : platz === "ring" ? "ring1" : "waffe";
-  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=100")`;
+  // Fernwaffen (Grafik-Chat 2.12.2026): eigenes Symbol je Waffe
+  const fw = datei === "waffe" && zeitalter ? fernVon(zeitalter.nummer, id) : null;
+  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=101")`;
+  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=101")`;
   const art = platz.startsWith("ring") ? "ring" : platz;
   const v = varianten.get(id) || 0;
   return alsBild(["stueck", art, zeitalter.id, v, leer ? 1 : 0].join("|"), () => {

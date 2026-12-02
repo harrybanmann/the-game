@@ -1,23 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=100";
-import * as speicher from "./speicher.js?v=100";
-import { kampfSystem } from "./kampf.js?v=100";
-import { waffenSystem } from "./waffen.js?v=100";
-import { tierSystem } from "./tiere.js?v=100";
-import { dungeonSystem } from "./dungeons.js?v=100";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=100";
-import { bitcoinSystem } from "./bitcoin.js?v=100";
-import { techSystem } from "./tech.js?v=100";
-import { teileSystem } from "./teile.js?v=100";
-import * as grafik from "./grafik.js?v=100";
-import { haushaltSystem } from "./haushalt.js?v=100";
-import { farmSystem } from "./farm.js?v=100";
-import { reittierSystem } from "./reittiere.js?v=100";
-import { setSystem } from "./sets.js?v=100";
-import { permaSystem } from "./perma.js?v=100";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=100";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=100";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=100";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=100";
+import { zahl, btc, dauer } from "./format.js?v=101";
+import * as speicher from "./speicher.js?v=101";
+import { kampfSystem } from "./kampf.js?v=101";
+import { waffenSystem } from "./waffen.js?v=101";
+import { tierSystem } from "./tiere.js?v=101";
+import { dungeonSystem } from "./dungeons.js?v=101";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=101";
+import { bitcoinSystem } from "./bitcoin.js?v=101";
+import { techSystem } from "./tech.js?v=101";
+import { teileSystem } from "./teile.js?v=101";
+import * as grafik from "./grafik.js?v=101";
+import { haushaltSystem } from "./haushalt.js?v=101";
+import { farmSystem } from "./farm.js?v=101";
+import { reittierSystem } from "./reittiere.js?v=101";
+import { setSystem } from "./sets.js?v=101";
+import { permaSystem } from "./perma.js?v=101";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=101";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=101";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=101";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=101";
 
 const $ = (id) => document.getElementById(id);
 
@@ -378,7 +378,8 @@ function heldAusstattung() {
     const w = waffen.werte(waffen.hole(p), p);
     return w ? zeitalterVon(w.zeitalter).nummer : 0;
   };
-  return { helm: nr("helm"), ruest: nr("ruestung"), hose: nr("hose"), hand: nr("handschuhe"), schuh: nr("stiefel"), waffe: nr("waffe"), schild: nr("schild"), gesicht: stand.gemeinsam.figur.gesicht ?? 0 };
+  const wf = waffen.hole("waffe");
+  return { helm: nr("helm"), ruest: nr("ruestung"), hose: nr("hose"), hand: nr("handschuhe"), schuh: nr("stiefel"), waffe: nr("waffe"), schild: nr("schild"), gesicht: stand.gemeinsam.figur.gesicht ?? 0, fern: wf ? wf.id : "" };
 }
 
 // Die Figur trägt sichtbar, was angelegt ist (Helm, Rüstung, Handschuhe, Stiefel).
@@ -756,9 +757,12 @@ function kampfZeichnen() {
         geschoss(heldOrt + 20, ort(ziel), false, pfeilArt);
       } else if (e.art === "schlag" && ziel) {
         wackeln(spielerFigur, "schlag");
-        puppe.schlag();
+        // Fernwaffe: Abstand zum Gegner, damit Pfeil, Stein oder Bolzen dort ankommt; statt Hieb-Spur ein Treffer-Blitz.
+        const fernZiel = puppe.fernwaffe() && zielBox ? zielBox.getBoundingClientRect().left + zielBox.getBoundingClientRect().width * 0.35 - spielerFigur.getBoundingClientRect().left - spielerFigur.getBoundingClientRect().width / 2 : 0;
+        puppe.schlag(fernZiel);
         wackeln($("held-waffe"), "schwung");
-        hiebSpur(zielBox);
+        if (puppe.fernwaffe()) blitz(zielBox, "treff");
+        else hiebSpur(zielBox);
       } else if (e.art === "mitSchlag" && ziel) hiebSpur(zielBox);
       else if (e.art === "gegnerSchuss" && ziel) {
         const gw = zielBox.querySelector(".gegner-waffe");
@@ -846,7 +850,7 @@ const PLAETZE = [
   ["handschuhe", "Handschuhe", "🧤"],
   ["hose", "Hose", "👖"],
   ["stiefel", "Stiefel", "🥾"],
-  ["waffe", "Schwert", "🗡"],
+  ["waffe", "Waffe", "🗡"],
   ["schild", "Schild", "🛡"],
   ["guertel", "Gürtel", "🎗"],
   ["amulett", "Amulett", "📿"],
@@ -1611,7 +1615,7 @@ function dungeonErgebnis(r) {
   sichern();
 }
 
-const SET_TEIL_NAMEN = { helm: "Helm", ruestung: "Rüstung", handschuhe: "Handschuhe", hose: "Hose", stiefel: "Stiefel", waffe: "Schwert", schild: "Schild", guertel: "Gürtel", amulett: "Amulett", ring1: "Ring rechts", ring2: "Ring links", ohrringe: "Ohrringe" };
+const SET_TEIL_NAMEN = { helm: "Helm", ruestung: "Rüstung", handschuhe: "Handschuhe", hose: "Hose", stiefel: "Stiefel", waffe: "Waffe", schild: "Schild", guertel: "Gürtel", amulett: "Amulett", ring1: "Ring rechts", ring2: "Ring links", ohrringe: "Ohrringe" };
 const offeneDungeons = () => daten.dungeons.sets.filter((x) => zeitalterVon(x.zeitalter).nummer <= zeitalter().nummer && daten.zeitalter.some((z) => z.id === x.zeitalter));
 
 // Ein Dungeon je Zeitalter (bis zum aktuellen), darunter das getragene Set und die Sammlung.
@@ -3330,10 +3334,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("100");
-    await blattDatenLaden("100");
-    await held2Laden("100");
-    await gegner2Laden("100");
+    weltVersion("101");
+    await blattDatenLaden("101");
+    await held2Laden("101");
+    await gegner2Laden("101");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
