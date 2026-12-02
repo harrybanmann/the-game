@@ -42,6 +42,8 @@
       "_hinweis": "Abstand 1 = rechter Rand, 0 = Startplatz des Helden. tempo = Strecke pro Sekunde. Vorschlag.",
       "tempo": 0.45,
       "startAbstand": 0.42,
+      "nurFernkampf": true,
+      "_hinweisFern": "Harry 2.12.2026: nur noch Fernkampf. Der Held läuft nicht mehr, er schießt vom Startplatz auf jeden sichtbaren Gegner; alle Gegner laufen auf ihn zu (Anführer und Boss auch).",
       "nahHalt": 0.04,
       "nahAbstand": 0.42,
       "fernHalt": 0.55,

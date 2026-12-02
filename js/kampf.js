@@ -388,9 +388,12 @@ export function kampfSystem(api) {
     // Nah und fern zugleich (Stil "Egal"): erst aus der Ferne schießen, kommt der nächste Gegner nah, läuft der Held ihm entgegen.
     // Harry 18.11.2026: der Held kämpft immer im Nahkampf, er läuft zum Gegner vor (kein Fernkampf mehr).
     heldArtJetzt = "nah";
+    // Harry 2.12.2026: nur noch Fernkampf. Der Held bleibt am Startplatz stehen und schießt auf jeden sichtbaren Gegner,
+    // alle Gegner (auch Anführer und Boss) laufen auf ihn zu. lauf.nurFernkampf = false holt den alten Nahkampf zurück.
+    const fern = l.nurFernkampf !== false;
     let zielX = 0;
     const reichweite = (g) => (g && (g.boss || g.zwischen) && l.bossReichweite ? l.bossReichweite : l.nahReichweite);
-    if (heldArtJetzt === "nah" && sichtbar) zielX = Math.min(l.heldMax, Math.max(0, vorn.x - reichweite(vorn)));
+    if (!fern && sichtbar) zielX = Math.min(l.heldMax, Math.max(0, vorn.x - reichweite(vorn)));
     const altX = heldX;
     if (heldX < zielX) heldX = Math.min(zielX, heldX + l.heldTempo * dt);
     else if (heldX > zielX && !sichtbar) heldX = Math.max(zielX, heldX - l.heldZurueck * dt);
@@ -404,8 +407,8 @@ export function kampfSystem(api) {
       const halt =
         g.art === "fern"
           ? l.fernHalt + l.fernAbstand * ferneReihe.indexOf(g)
-          : heldX + (g.boss || g.zwischen ? g.halt : l.nahHalt + l.nahAbstand * platz);
-      g.laeuft = !g.steht && g.x > halt + 1e-6;
+          : heldX + (g.boss || g.zwischen ? (fern ? Math.max(g.halt, reichweite(g)) : g.halt) : (fern ? l.nahReichweite : l.nahHalt) + l.nahAbstand * platz);
+      g.laeuft = (fern || !g.steht) && g.x > halt + 1e-6;
       if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt);
     }
     if (bossKampf && gegner[0] && gegner[0].leben > 0) bossZug(dt);
@@ -433,7 +436,7 @@ export function kampfSystem(api) {
     // Held: Reittier und Ausrüstung machen ihn schneller. Die Uhr läuft immer, zugeschlagen wird nur in Reichweite.
     const abstand = schlag / (1 + api.tempo());
     const ziel = naechster();
-    const inReichweite = heldArtJetzt === "nah" ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= 1.02;
+    const inReichweite = !fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= 1.02;
     spielerUhr = Math.min(abstand, spielerUhr + dt);
     if (spielerUhr >= abstand && inReichweite) {
       spielerUhr = 0;

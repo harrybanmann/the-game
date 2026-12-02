@@ -4,11 +4,11 @@
 // Gleiche Schnittstelle wie heldBlatt() in blatt.js.
 
 // Rechenraum der Vorschau ("lokal"): Fußpunkt bei (1000, 1713), Ausschnitt x 480..2420, y -60..1780.
-const AUS = { x0: 480, x1: 4600, y0: -660, y1: 1780 }; // rechts 2200 mehr Platz: Fernwaffen-Geschosse fliegen bis zum Gegner // oben 600 mehr Platz: das Schwert holt beim Hieb weit über den Kopf aus
+const AUS = { x0: 480, x1: 7600, y0: -660, y1: 1780 }; // rechts viel Platz: Fernwaffen-Geschosse fliegen bis zum Gegner (bis ~370 CSS-Pixel) // oben 600 mehr Platz: das Schwert holt beim Hieb weit über den Kopf aus
 const FUSS = { x: 1000, y: 1713 };
 export const HELD_MASS = 0.056; // CSS-Pixel je lokaler Einheit (Held etwa 85 px groß)
 
-import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=101";
+import { fernVon, fernAnim, fernBilderLaden } from "./fernwaffen.js?v=102";
 
 let meta = null;
 const teile = {};
@@ -88,7 +88,8 @@ async function ausstattungLaden(a) {
   nrs.forEach((nr, i) => (T[nr] = tl[i]));
   if (tl.some((x) => !x)) return null;
   // Fernwaffe (Grafik-Chat 2.12.2026): ersetzt in den Zeitaltern mit Fernwaffe Schwert und Schild am Helden.
-  const fw = a.waffe ? fernVon(a.waffe, a.fern) : null;
+  // Ohne Waffe schießt der Held mit der Schleuder aus Zeitalter 1 (Harry 2.12.2026: kein Nahkampf mehr).
+  const fw = fernVon(a.waffe || 1, a.fern);
   const FB = fw ? await fernBilderLaden(fw, meta.version) : null;
   return { k: await koerperBauen(a, N), N, T, F: fw && FB ? { w: fw, B: FB } : null };
 }

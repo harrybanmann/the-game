@@ -100,7 +100,7 @@
       "id": "keule",
       "zeitalter": "steinzeit",
       "art": "nah",
-      "name": "Keule",
+      "name": "Wurfschleuder",
       "schaden": 2,
       "leben": 15
     },
@@ -180,7 +180,7 @@
       "id": "bronzeschwert",
       "zeitalter": "bronzezeit",
       "art": "nah",
-      "name": "Bronzeschwert",
+      "name": "Kurzbogen",
       "schaden": 2,
       "leben": 15
     },
@@ -548,7 +548,7 @@
       "id": "mittelalter-w0",
       "zeitalter": "mittelalter",
       "art": "nah",
-      "name": "Langschwert",
+      "name": "Armbrust",
       "schaden": 2,
       "leben": 15
     },

@@ -27,6 +27,14 @@ const ORIG = {
 
 // Je Zeitalter die Fernwaffe(n). Bei zwei Waffen (Zeitalter 4 und 7) entscheidet die Vorlage des Stücks (item in data/waffen.json).
 export const FERN = {
+  // Zeitalter 1, 3 und 6: Platzhalter mit den Bildern der Nachbar-Zeitalter, bis die Gemini-Bilder
+  // (Speerschleuder, Kompositbogen, Armbrust) da sind (Harry 2.12.2026: nur noch Fernkampf).
+  1: [{ id: "z1-schleuder", name: "Wurfschleuder", typ: "schleuder", icon: "icon-z2", bilder: ["z2-haengend", "z2-gestreckt", "z2-stein"] }],
+  3: [{ id: "z3-bogen", name: "Kurzbogen", typ: "bogen", icon: "icon-z4-bogen", bilder: ["z4-bogen-ruhe", "z4-bogen-gespannt", "z4-pfeil"],
+    griff: H(440, 420), hoehe: 200 * ST, ruhe: { g: [137, 487], n: [12, 487] }, gespannt: { g: [494, 475], n: [6, 475] }, pfeilNocke: [6, 46], tempo: 1500 * ST }],
+  6: [{ id: "z6-armbrust", name: "Armbrust", typ: "gewehr", icon: "icon-z5", bilder: ["z5-gespannt", "z5-entspannt", "z5-bolzen"],
+    faust: H(322, 464), griff: [270, 309], stuetze: [650, 350], muendung: [1173, 250], laenge: 150 * ST,
+    bolzen: { auf: [451, 234], laenge: 120 * ST, tempo: 1250 * ST, nachladen: 0.9 }, kick: 10 * ST, neigung: 0.05, abklingen: 6, blitz: 0 }],
   2: [{ id: "schleuder", name: "Steinschleuder", typ: "schleuder", icon: "icon-z2", bilder: ["z2-haengend", "z2-gestreckt", "z2-stein"] }],
   4: [
     { id: "bogen", item: "xiphos", name: "Bogen", typ: "bogen", icon: "icon-z4-bogen", bilder: ["z4-bogen-ruhe", "z4-bogen-gespannt", "z4-pfeil"],
