@@ -43,7 +43,13 @@ export function kampfSystem(api) {
 
   // Harry 2.12.2026: alle Gegner laufen gleichzeitig los (nicht nacheinander). Wer in der Reihe weiter hinten steht,
   // startet gleich an seinem Platz (außerhalb des Bildes) und rückt nach, wenn vorne einer fällt.
-  const startOrt = (l, i) => (l.gleichzeitig ? Math.max(l.nahReichweite + l.nahAbstand * i, 1.02 + 0.03 * i) : 1 + l.startAbstand * i);
+  // Harry 2.12.2026 (zweite Fassung): als Gruppe nebeneinander und hintereinander, in l.reihen Spuren (vorne/hinten im Bild).
+  const spuren = (l) => Math.max(1, l.reihen || 1);
+  const startOrt = (l, i) => {
+    if (!l.gleichzeitig) return 1 + l.startAbstand * i;
+    const spalte = Math.floor(i / spuren(l)), spur = i % spuren(l);
+    return Math.max(l.nahReichweite + l.nahAbstand * spalte, 1.02 + 0.05 * spalte) + spur * (l.spurVersatz || 0);
+  };
   function machGegner(vorlage, typ, faktor, beuteFaktor, boss, art, x, halt) {
     // Harry 2.12.2026: Gegner haben mehr Leben und machen mehr Schaden (Faktoren in einstellungen.kampf, Vorschlag ×2 / ×1,5).
     const ek = (api.einstellungen && api.einstellungen().kampf) || {};
@@ -120,6 +126,7 @@ export function kampfSystem(api) {
       const halt = art0 === "zwischen" ? l.bossHalt : l.nahHalt + l.nahAbstand * nahe++;
       const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, "nah", startOrt(l, i), halt);
       g.sorte = i;
+      g.spur = i % spuren(l);
       g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
       g.kosmos = true;
       if (anteil < 1) {
@@ -187,6 +194,7 @@ export function kampfSystem(api) {
       const startX = steht ? l.stehenAb + (l.bossExtra || 0) : startOrt(l, i);
       const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, art, startX, halt);
       g.sorte = i; // welches Gegner-Bild (Version 51: 5 Bilder je Zeitalter)
+      g.spur = art0 === "zwischen" ? 0 : i % spuren(l);
       g.steht = steht;
       // Harry 29.11.2026: In Zeitalter n kommen Gegner aus den Zeitaltern 1 bis n (nur das Bild, die Stärke ist die von n).
       g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
@@ -409,11 +417,13 @@ export function kampfSystem(api) {
     const naheReihe = lebende().filter((g) => g.art !== "fern").sort((a, b) => a.x - b.x);
     const ferneReihe = lebende().filter((g) => g.art === "fern").sort((a, b) => a.x - b.x);
     for (const g of lebende()) {
-      const platz = naheReihe.indexOf(g);
+      // Gruppe: jede Spur ist eine eigene Reihe; der Platz zählt nur innerhalb der Spur.
+      const platz = fern && l.gleichzeitig ? naheReihe.filter((x) => (x.spur || 0) === (g.spur || 0)).indexOf(g) : naheReihe.indexOf(g);
+      const versatz = fern && l.gleichzeitig ? (g.spur || 0) * (l.spurVersatz || 0) : 0;
       const halt =
         g.art === "fern"
           ? l.fernHalt + l.fernAbstand * ferneReihe.indexOf(g)
-          : heldX + (g.boss || g.zwischen ? (fern ? Math.max(g.halt, reichweite(g)) : g.halt) : (fern ? l.nahReichweite : l.nahHalt) + l.nahAbstand * platz);
+          : heldX + (g.boss || g.zwischen ? (fern ? Math.max(g.halt, reichweite(g)) : g.halt) : (fern ? l.nahReichweite : l.nahHalt) + l.nahAbstand * platz + versatz);
       g.laeuft = (fern || !g.steht) && g.x > halt + 1e-6;
       if (g.laeuft) g.x = Math.max(halt, g.x - l.tempo * dt);
     }
