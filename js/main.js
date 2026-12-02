@@ -1,23 +1,23 @@
-import { zahl, btc, dauer } from "./format.js?v=105";
-import * as speicher from "./speicher.js?v=105";
-import { kampfSystem } from "./kampf.js?v=105";
-import { waffenSystem } from "./waffen.js?v=105";
-import { tierSystem } from "./tiere.js?v=105";
-import { dungeonSystem } from "./dungeons.js?v=105";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=105";
-import { bitcoinSystem } from "./bitcoin.js?v=105";
-import { techSystem } from "./tech.js?v=105";
-import { teileSystem } from "./teile.js?v=105";
-import * as grafik from "./grafik.js?v=105";
-import { haushaltSystem } from "./haushalt.js?v=105";
-import { farmSystem } from "./farm.js?v=105";
-import { reittierSystem } from "./reittiere.js?v=105";
-import { setSystem } from "./sets.js?v=105";
-import { permaSystem } from "./perma.js?v=105";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=105";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=105";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=105";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=105";
+import { zahl, btc, dauer } from "./format.js?v=106";
+import * as speicher from "./speicher.js?v=106";
+import { kampfSystem } from "./kampf.js?v=106";
+import { waffenSystem } from "./waffen.js?v=106";
+import { tierSystem } from "./tiere.js?v=106";
+import { dungeonSystem } from "./dungeons.js?v=106";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=106";
+import { bitcoinSystem } from "./bitcoin.js?v=106";
+import { techSystem } from "./tech.js?v=106";
+import { teileSystem } from "./teile.js?v=106";
+import * as grafik from "./grafik.js?v=106";
+import { haushaltSystem } from "./haushalt.js?v=106";
+import { farmSystem } from "./farm.js?v=106";
+import { reittierSystem } from "./reittiere.js?v=106";
+import { setSystem } from "./sets.js?v=106";
+import { permaSystem } from "./perma.js?v=106";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=106";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=106";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=106";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=106";
 
 const $ = (id) => document.getElementById(id);
 
@@ -608,10 +608,10 @@ function hiebSpur(box, farbe) {
   setTimeout(() => spur.remove(), 260);
 }
 
-// Größen (Harry 2.12.2026): normaler Gegner 2×, Elite 3×, Boss 4× so groß wie der Held (Held etwa 86 px hoch).
-// Maß 0,141 ergab 215 px Standhöhe, also 0,0656 je Held-Höhe.
-const G2_MASS = { normal: 0.1312, elite: 0.1968, boss: 0.2624 };
-const G2_HOEHE = { normal: 164, elite: 246, boss: 328 };
+// Größen (Harry 2.12.2026, zweite Fassung): normaler Gegner kleiner als der Held (Vorschlag 0,75×), Elite so groß wie
+// der Held, Boss 2× (Held etwa 86 px hoch). Maß 0,141 ergab 215 px Standhöhe, also 0,0656 je Held-Höhe.
+const G2_MASS = { normal: 0.0492, elite: 0.0656, boss: 0.1312 };
+const G2_HOEHE = { normal: 61, elite: 82, boss: 164 };
 const G2_TON = { normal: "", elite: "rgba(170,20,30,.30)", boss: "rgba(60,10,110,.30)" };
 
 // Harry 2.12.2026: Gegner sollen sich flüssiger bewegen. Das Spiel rechnet alle 150 ms; dazwischen gleitet jeder
@@ -3368,10 +3368,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("105");
-    await blattDatenLaden("105");
-    await held2Laden("105");
-    await gegner2Laden("105");
+    weltVersion("106");
+    await blattDatenLaden("106");
+    await held2Laden("106");
+    await gegner2Laden("106");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

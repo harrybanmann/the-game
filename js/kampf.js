@@ -41,6 +41,9 @@ export function kampfSystem(api) {
   const k = () => api.seite().kampf;
   const w = () => api.wellen();
 
+  // Harry 2.12.2026: alle Gegner laufen gleichzeitig los (nicht nacheinander). Wer in der Reihe weiter hinten steht,
+  // startet gleich an seinem Platz (außerhalb des Bildes) und rückt nach, wenn vorne einer fällt.
+  const startOrt = (l, i) => (l.gleichzeitig ? Math.max(l.nahReichweite + l.nahAbstand * i, 1.02 + 0.03 * i) : 1 + l.startAbstand * i);
   function machGegner(vorlage, typ, faktor, beuteFaktor, boss, art, x, halt) {
     // Harry 2.12.2026: Gegner haben mehr Leben und machen mehr Schaden (Faktoren in einstellungen.kampf, Vorschlag ×2 / ×1,5).
     const ek = (api.einstellungen && api.einstellungen().kampf) || {};
@@ -115,7 +118,7 @@ export function kampfSystem(api) {
     for (let i = 0; i < n; i++) {
       const typ = art0 ? "elite" : i % 2 ? "normal" : "schwach";
       const halt = art0 === "zwischen" ? l.bossHalt : l.nahHalt + l.nahAbstand * nahe++;
-      const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, "nah", 1 + l.startAbstand * i, halt);
+      const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, "nah", startOrt(l, i), halt);
       g.sorte = i;
       g.bild = 1 + Math.floor(Math.random() * zeitalterNr);
       g.kosmos = true;
@@ -181,7 +184,7 @@ export function kampfSystem(api) {
       const steht = Number.isFinite(l.stehenAb) && art0 === "zwischen";
       const art = "nah";
       const halt = art0 === "zwischen" ? l.bossHalt : l.nahHalt + l.nahAbstand * nahe++;
-      const startX = steht ? l.stehenAb + (l.bossExtra || 0) : 1 + l.startAbstand * i;
+      const startX = steht ? l.stehenAb + (l.bossExtra || 0) : startOrt(l, i);
       const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, art, startX, halt);
       g.sorte = i; // welches Gegner-Bild (Version 51: 5 Bilder je Zeitalter)
       g.steht = steht;
