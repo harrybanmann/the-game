@@ -12,9 +12,9 @@
     "alleSekunden": 10
   },
   "kampf": {
-    "gegnerLebenFaktor": 2,
-    "gegnerSchadenFaktor": 1.5,
-    "_hinweisGegnerFaktor": "Harry 2.12.2026: Gegner mehr Leben und mehr Schaden (gilt für alle Gegner, Bosse und Kosmos). Zahlen sind Vorschläge des Bau-Chats.",
+    "gegnerLebenFaktor": 6,
+    "gegnerSchadenFaktor": 2.5,
+    "_hinweisGegnerFaktor": "Harry 2.12.2026: Gegner mehr Leben und mehr Schaden (gilt für alle Gegner, Bosse und Kosmos). Erst x2/x1,5, dann (Harry: immer noch One-Hit) x6/x2,5 und Wachstum je Zeitalter x10 statt x3 (staerkeFaktor). Zahlen sind Vorschläge des Bau-Chats.",
     "grundSchaden": 2,
     "grundLeben": 20,
     "sekundenProSchlag": 1,
@@ -25,7 +25,7 @@
       "maxGegner": 10,
       "hordeMax": 100,
       "_hinweisHorde": "Harry 29.11.2026: Je näher Stufe 100, desto mehr Gegner: Stufe × Ebene / 10, höchstens hordeMax (Stufe 100 Ebene 10 = 100). Die Horde hat zusammen so viel Leben wie die alte Ebene, Beute je Gegner bleibt. Angreifen dürfen nur so viele vorne wie früher auf der Ebene. Zahlen sind Vorschläge.",
-      "staerkeFaktor": 1.01116,
+      "staerkeFaktor": 1.0235,
       "beuteFaktor": 1.02353,
       "eliteAlleStufen": 5,
       "heilungZwischen": 0.25,
