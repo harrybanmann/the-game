@@ -2,8 +2,8 @@
 // Stil laut Brain: flacher, weicher Cartoon, dicke dunkle Umrisse, runde Formen, wenige Farbflächen.
 // Alles wird aus wenigen Bausteinen erzeugt und mit den Farben des Zeitalters eingefärbt.
 
-import { fernVon } from "./fernwaffen.js?v=111";
-import { G, TIER_DATEI, REITTIER_DATEI, FAEHIGKEIT_DATEI } from "./gemini.js?v=111";
+import { fernVon } from "./fernwaffen.js?v=112";
+import { G, TIER_DATEI, REITTIER_DATEI, FAEHIGKEIT_DATEI } from "./gemini.js?v=112";
 
 const U = "#2e1c12"; // Umriss
 const S = `stroke="${U}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -401,7 +401,7 @@ export function setTeilBild(teil, set, q = 0) {
     const kraft = Math.max(0, q);
     const auflage = alsBild(["muni", set.thema, kraft].join("|"), () => svg(64, 64, veredelung("schild", kraft, set)));
     const hinten = kraft >= 6 ? ", " + alsBild(["muni-aura"], () => svg(64, 64, aura())) : "";
-    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=111")${hinten}`;
+    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=112")${hinten}`;
   }
   // Gemini-Set-Teile (3.12.2026) für Berserker, Bollwerk, Sturm und Plünderer, je Gut und Böse; Set-Waffe = Minigun.
   if (set && ["berserker", "bollwerk", "sturm", "pluenderer"].includes(set.thema) && teil !== "schild") {
@@ -452,6 +452,7 @@ export function setWaffeBild(art, set, id) {
 }
 
 // Harry 29.11.2026 (Grafik V70): Item-Symbole aus den Bildern je Zeitalter (bilder/items/z{nr}/{platz}.webp).
+const MUNITION = ["steinbeutel", "kieselbeutel", "pfeilkoecher", "lederkoecher", "bolzenkiste", "bolzenkoecher", "pulverhorn", "kugelbeutel", "patronentasche", "munitionskiste", "magazintasche", "energiezelle"];
 const ITEM_PLAETZE = ["helm", "ruestung", "hose", "handschuhe", "stiefel", "schild", "guertel", "amulett", "ring1", "ring2", "ohrringe"];
 // Leere Plätze: helle Gemini-Umrisse (Grafik-Chat 3.12.2026, Ordner lager-plaetze); Schild-Platz = Munition.
 export function leerPlatzBild(platz) {
@@ -463,14 +464,10 @@ export function stueckBild(platz, zeitalter, id, leer) {
   const datei = ITEM_PLAETZE.includes(platz) ? platz : platz === "ring" ? "ring1" : "waffe";
   // Fernwaffen (Grafik-Chat 2.12.2026): eigenes Symbol je Waffe
   const fw = datei === "waffe" && zeitalter ? fernVon(zeitalter.nummer, id) : null;
-  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=111")`;
-  // Harry 3.12.2026: der Schild-Platz ist der Munitionsbehälter (eigene Zeichnung, bis die Gemini-Bilder kommen)
-  if (platz === "schild" && zeitalter)
-    return alsBild(["muni-stueck", zeitalter.id, leer ? 1 : 0].join("|"), () => {
-      const m = leer ? { frueh: false, metall: "#b9bec7", akzent: "#a3a8b2", gold: "#b9bec7" } : material(zeitalter);
-      return svg(64, 64, `<g opacity="${leer ? 0.55 : 1}">${stueck(zeitalter.nummer <= 6 ? "muni-frueh" : "schild", 0, m)}</g>`);
-    });
-  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=111")`;
+  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=112")`;
+  // Harry 3.12.2026: der Schild-Platz ist der Munitionsbehälter, Gemini-Bild je Zeitalter (Ordner munition)
+  if (platz === "schild" && zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return G("munition/" + MUNITION[zeitalter.nummer - 1]);
+  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=112")`;
   const art = platz.startsWith("ring") ? "ring" : platz;
   const v = varianten.get(id) || 0;
   return alsBild(["stueck", art, zeitalter.id, v, leer ? 1 : 0].join("|"), () => {
@@ -935,7 +932,7 @@ let eiWeiss = null;
 function eiFaerben(farbe) {
   if (eiLaeuft[farbe]) return;
   eiLaeuft[farbe] = true;
-  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=111"; });
+  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=112"; });
   eiWeiss.then((i) => {
     if (!i) return;
     const c = document.createElement("canvas");

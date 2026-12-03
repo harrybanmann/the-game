@@ -29,20 +29,20 @@ const ORIG = {
 export const FERN = {
   // Zeitalter 1, 3 und 6: Platzhalter mit den Bildern der Nachbar-Zeitalter, bis die Gemini-Bilder
   // (Speerschleuder, Kompositbogen, Armbrust) da sind (Harry 2.12.2026: nur noch Fernkampf).
-  1: [{ id: "z1-schleuder", name: "Wurfschleuder", typ: "schleuder", icon: "icon-z2", bilder: ["z2-haengend", "z2-gestreckt", "z2-stein"] }],
-  3: [{ id: "z3-bogen", name: "Kurzbogen", typ: "bogen", icon: "icon-z4-bogen", bilder: ["z4-bogen-ruhe", "z4-bogen-gespannt", "z4-pfeil"],
+  1: [{ id: "z1-schleuder", name: "Wurfschleuder", typ: "schleuder", icon: "z2-gestreckt", bilder: ["z2-haengend", "z2-gestreckt", "z2-stein"] }],
+  3: [{ id: "z3-bogen", name: "Kurzbogen", typ: "bogen", icon: "z4-bogen-ruhe", bilder: ["z4-bogen-ruhe", "z4-bogen-gespannt", "z4-pfeil"],
     griff: H(440, 420), hoehe: 200 * ST, ruhe: { g: [137, 487], n: [12, 487] }, gespannt: { g: [494, 475], n: [6, 475] }, pfeilNocke: [6, 46], tempo: 1500 * ST }],
-  6: [{ id: "z6-armbrust", name: "Armbrust", typ: "gewehr", icon: "icon-z5", bilder: ["z5-gespannt", "z5-entspannt", "z5-bolzen"],
+  6: [{ id: "z6-armbrust", name: "Armbrust", typ: "gewehr", icon: "z5-gespannt", bilder: ["z5-gespannt", "z5-entspannt", "z5-bolzen"],
     faust: H(322, 464), griff: [270, 309], stuetze: [650, 350], muendung: [1173, 250], laenge: 150 * ST,
     bolzen: { auf: [451, 234], laenge: 120 * ST, tempo: 1250 * ST, nachladen: 0.9 }, kick: 10 * ST, neigung: 0.05, abklingen: 6, blitz: 0 }],
-  2: [{ id: "schleuder", name: "Steinschleuder", typ: "schleuder", icon: "icon-z2", bilder: ["z2-haengend", "z2-gestreckt", "z2-stein"] }],
+  2: [{ id: "schleuder", name: "Steinschleuder", typ: "schleuder", icon: "z2-gestreckt", bilder: ["z2-haengend", "z2-gestreckt", "z2-stein"] }],
   4: [
-    { id: "bogen", item: "xiphos", name: "Bogen", typ: "bogen", icon: "icon-z4-bogen", bilder: ["z4-bogen-ruhe", "z4-bogen-gespannt", "z4-pfeil"],
+    { id: "bogen", item: "xiphos", name: "Bogen", typ: "bogen", icon: "z4-bogen-ruhe", bilder: ["z4-bogen-ruhe", "z4-bogen-gespannt", "z4-pfeil"],
       griff: H(440, 420), hoehe: 200 * ST, ruhe: { g: [137, 487], n: [12, 487] }, gespannt: { g: [494, 475], n: [6, 475] }, pfeilNocke: [6, 46], tempo: 1500 * ST },
-    { id: "zwille", item: "zwille", name: "Zwille", typ: "zwille", icon: "icon-z4-zwille", bilder: ["z4-zwille-ruhe", "z4-zwille-gespannt", "z4-stein"],
+    { id: "zwille", item: "zwille", name: "Zwille", typ: "zwille", icon: "z4-zwille-ruhe", bilder: ["z4-zwille-ruhe", "z4-zwille-gespannt", "z4-stein"],
       griff: H(430, 470), hoehe: 115 * ST, ruhe: { g: [350, 600], n: [110, 550] }, gespannt: { g: [680, 600], n: [110, 436] }, stein: 17 * ST, tempo: 1100 * ST },
   ],
-  5: [{ id: "balliste", name: "Hand-Balliste", typ: "gewehr", icon: "icon-z5", bilder: ["z5-gespannt", "z5-entspannt", "z5-bolzen"],
+  5: [{ id: "balliste", name: "Hand-Balliste", typ: "gewehr", icon: "z5-gespannt", bilder: ["z5-gespannt", "z5-entspannt", "z5-bolzen"],
     faust: H(322, 464), griff: [270, 309], stuetze: [650, 350], muendung: [1173, 250], laenge: 150 * ST,
     bolzen: { auf: [451, 234], laenge: 120 * ST, tempo: 1250 * ST, nachladen: 0.9 }, kick: 10 * ST, neigung: 0.05, abklingen: 6, blitz: 0 }],
   7: [
@@ -60,10 +60,10 @@ export const FERN = {
   10: [{ id: "gatling", name: "Gatling", typ: "gatling", icon: "icon-z10", bilder: ["z10-gatling", "z10-dreibein"],
     faust: H(322, 464), griff: [110, 530], kurbel: [470, 690], muendung: [1808, 493], laeufe: [995, 365, 1780, 603], halter: [820, 470],
     auswurf: [640, 650], laenge: 290 * ST, dreibein: { oben: [653, 212], fuss: 1140 } }],
-  11: [{ id: "sturmgewehr", name: "Sturmgewehr", typ: "gewehr", icon: "icon-z11", bilder: ["z11-sturmgewehr", "z11-huelse"],
+  11: [{ id: "sturmgewehr", name: "Sturmgewehr", typ: "gewehr", icon: "z11-sturmgewehr", bilder: ["z11-sturmgewehr", "z11-huelse"],
     faust: H(322, 464), griff: [681, 348], stuetze: [1483, 215], muendung: [2301, 154], laenge: 165 * ST,
     kick: 8 * ST, neigung: 0.03, abklingen: 14, blitz: 0.06, rauch: 4, stoss: { n: 6, abstand: 0.09 }, leuchtspur: true, huelse: { an: [1109, 96], nach: 0, bild: "z11-huelse" } }],
-  12: [{ id: "plasmagewehr", name: "Plasmagewehr", typ: "gewehr", icon: "icon-z12", bilder: ["z12-plasmagewehr"],
+  12: [{ id: "plasmagewehr", name: "Plasmagewehr", typ: "gewehr", icon: "z12-plasmagewehr", bilder: ["z12-plasmagewehr"],
     faust: H(322, 464), griff: [383, 380], stuetze: [975, 545], muendung: [1465, 150], laenge: 150 * ST,
     kick: 12 * ST, neigung: 0.04, abklingen: 6, blitz: 0.14, plasma: { laden: 0.35, zelle: [203, 161] } }],
 };

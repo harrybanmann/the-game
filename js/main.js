@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=111";
-import * as speicher from "./speicher.js?v=111";
-import { kampfSystem } from "./kampf.js?v=111";
-import { waffenSystem } from "./waffen.js?v=111";
-import { tierSystem } from "./tiere.js?v=111";
-import { dungeonSystem } from "./dungeons.js?v=111";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=111";
-import { bitcoinSystem } from "./bitcoin.js?v=111";
-import { techSystem } from "./tech.js?v=111";
-import { teileSystem } from "./teile.js?v=111";
-import * as grafik from "./grafik.js?v=111";
-import { haushaltSystem } from "./haushalt.js?v=111";
-import { farmSystem } from "./farm.js?v=111";
-import { reittierSystem } from "./reittiere.js?v=111";
-import { setSystem } from "./sets.js?v=111";
-import { permaSystem } from "./perma.js?v=111";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=111";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=111";
-import { G } from "./gemini.js?v=111";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=111";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=111";
+import { zahl, btc, dauer } from "./format.js?v=112";
+import * as speicher from "./speicher.js?v=112";
+import { kampfSystem } from "./kampf.js?v=112";
+import { waffenSystem } from "./waffen.js?v=112";
+import { tierSystem } from "./tiere.js?v=112";
+import { dungeonSystem } from "./dungeons.js?v=112";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=112";
+import { bitcoinSystem } from "./bitcoin.js?v=112";
+import { techSystem } from "./tech.js?v=112";
+import { teileSystem } from "./teile.js?v=112";
+import * as grafik from "./grafik.js?v=112";
+import { haushaltSystem } from "./haushalt.js?v=112";
+import { farmSystem } from "./farm.js?v=112";
+import { reittierSystem } from "./reittiere.js?v=112";
+import { setSystem } from "./sets.js?v=112";
+import { permaSystem } from "./perma.js?v=112";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=112";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=112";
+import { G } from "./gemini.js?v=112";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=112";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=112";
 
 const $ = (id) => document.getElementById(id);
 
@@ -604,7 +604,7 @@ function wortZeigen(box, text, farbe) {
 // Gemini-Effekte (3.12.2026): Bildfolgen als waagerechte Streifen (6 Bilder, Zustände 8) in bilder/gemini/<pfad>.webp.
 function effekt(box, pfad, o = {}) {
   if (!box || document.hidden) return null;
-  const n = pfad.startsWith("effekte-gegner-zustand") ? 8 : 6;
+  const n = pfad.startsWith("effekte-gegner-zustand") ? 8 : pfad.startsWith("effekte-gegner-neu") ? 4 : 6;
   const e = el("span", "effekt" + (o.klasse ? " " + o.klasse : ""));
   e.style.backgroundImage = G(pfad);
   e.style.backgroundSize = n * 100 + "% 100%";
@@ -614,6 +614,16 @@ function effekt(box, pfad, o = {}) {
   const a = e.animate([{ backgroundPositionX: "0%" }, { backgroundPositionX: "100%" }], { duration: o.dauer || 420, easing: `steps(${n - 1}, jump-none)`, iterations: o.schleife ? Infinity : 1, fill: "forwards" });
   if (!o.schleife) a.onfinish = () => e.remove();
   return e;
+}
+
+// Gegner-Effekte (Grafik-Chat 3.12.2026, Vorschlag): mit Feuer-, Gift- oder Kälte-Munition aus dem Fernkampf-Ast
+// zeigt ein Treffer kurz Brennen, Gift oder Eis am Gegner (je Treffer eine der geskillten Arten, höchstens 1 je 0,6 s).
+function elementZeigen(box) {
+  if (!box || document.hidden || (box._elementBis || 0) > Date.now()) return;
+  const arten = [["feuer", "brennen"], ["gift", "gift"], ["kaelte", "eis"]].filter(([t]) => tech.wert(t) > 0);
+  if (!arten.length) return;
+  box._elementBis = Date.now() + 600;
+  effekt(box, "effekte-gegner-neu/" + arten[Math.floor(Math.random() * arten.length)][1], { klasse: "element", dauer: 480 });
 }
 
 function blitz(box, klasse) {
@@ -685,20 +695,25 @@ function gleitSchritt(jetzt) {
 // Füße bei y 892. Normalhaltung 619 hoch = 0,75 × Held (64 px). Das Bild schaut nach rechts, wird gespiegelt.
 const ZAUBER_LAGE = [[58, 273, 409, 619], [36, 196, 430, 696], [3, 97, 464, 795], [12, 271, 455, 620], [0, 273, 466, 619], [7, 273, 397, 618]];
 const ZAUBER_MASS = 64 / 619;
-function zaubererFigur(figur) {
+// Farben (Grafik-Chat 3.12.2026, Vorschlag): jeder Zauberer bekommt nach seiner Sorte eine von 5 Farben
+// (Grundfarbe, Feuer, Eis, Gift, Licht); Geschoss-Einschlag in derselben Farbe.
+const ZAUBER_FARBEN = ["", "feuer", "eis", "gift", "licht"];
+const zauberPfad = (farbe, n) => (farbe ? "zauberer-farben/" + farbe + "/" : "gegner-zauberer-animation/") + n;
+function zaubererFigur(figur, farbe) {
   const sc = ZAUBER_MASS, d = el("div", "zauberer");
   d.style.width = 470 * sc + "px";
   d.style.height = 892 * sc + "px";
   figur.append(d);
   const zeig = (i) => {
     const [x, y, w, h] = ZAUBER_LAGE[i];
-    d.style.backgroundImage = G("gegner-zauberer-animation/zaubern-" + (i + 1));
+    d.style.backgroundImage = G(zauberPfad(farbe, "zaubern-" + (i + 1)));
     d.style.backgroundSize = `${w * sc}px ${h * sc}px`;
     d.style.backgroundPosition = `${x * sc}px ${y * sc}px`;
   };
   zeig(0);
   let tot = false, uhr = 0;
   return {
+    farbe,
     kampf() {}, laufen() {}, schlag() {},
     zaubern() {
       if (tot) return;
@@ -717,13 +732,13 @@ function zaubererFigur(figur) {
     },
   };
 }
-for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/gegner-zauberer-animation/zaubern-" + i + ".webp?v=111";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=112";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
-function einschlag(box) {
+function einschlag(box, farbe) {
   if (!box || document.hidden) return;
   const e = el("span", "effekt einschlag");
   box.append(e);
-  [1, 2, 3].forEach((n, i) => setTimeout(() => (e.style.backgroundImage = G("gegner-zauberer-animation/einschlag-" + n)), i * 90));
+  [1, 2, 3].forEach((n, i) => setTimeout(() => (e.style.backgroundImage = G(zauberPfad(farbe, "einschlag-" + n))), i * 90));
   setTimeout(() => e.remove(), 300);
 }
 
@@ -788,7 +803,7 @@ function kampfZeichnen() {
         figur.classList.add("blatt-figur", "zauberer-figur");
         box.classList.add("g2-box", "g2-normal");
         figur.style.height = Math.round(892 * ZAUBER_MASS) + "px";
-        box._g2 = zaubererFigur(figur);
+        box._g2 = zaubererFigur(figur, ZAUBER_FARBEN[(g.sorte || i) % ZAUBER_FARBEN.length]);
       } else if (neu) {
         figur.classList.add("blatt-figur", "g2-figur", "g2-" + g2Art);
         box.classList.add("g2-box", "g2-" + g2Art);
@@ -899,6 +914,7 @@ function kampfZeichnen() {
         if (puppe.fernwaffe()) {
           blitz(zielBox, "treff");
           effekt(zielBox, krit.has(e.i) ? "effekte-treffer/kritisch" : "effekte-treffer/treffer", { dauer: 360 });
+          elementZeigen(zielBox);
         }
         else hiebSpur(zielBox);
       } else if (e.art === "mitSchlag" && ziel) {
@@ -912,7 +928,8 @@ function kampfZeichnen() {
           // Zauberer: Stab schwingen, dann fliegt das Zauber-Geschoss des Zeitalters, Einschlag beim Helden.
           zielBox._g2.zaubern();
           setTimeout(() => geschoss(ort(ziel), heldOrt + 14, true, G("zauber-geschosse/" + zeitalter().id)), 260);
-          setTimeout(() => einschlag(spielerBox), 620);
+          const fb = zielBox._g2.farbe;
+          setTimeout(() => einschlag(spielerBox, fb), 620);
         } else geschoss(ort(ziel), heldOrt + 14, true, zeitalter().nummer >= 10 ? "kugel" : "pfeil");
       } else if (e.art === "gegnerSchlag" && ziel) {
         const gw = zielBox.querySelector(".gegner-waffe");
@@ -1045,7 +1062,12 @@ function bildKachel(o) {
   const k = el("button", "kachel" + (o.leer ? " leer" : "") + (o.rund ? " rund" : "") + (o.gewaehlt ? " gewaehlt" : "") + (o.glanz ? " glanz" : ""));
   k.type = "button";
   if (o.titel) k.title = o.titel;
-  if (o.farbe && !o.leer) k.style.background = o.farbe;
+  if (o.farbe && !o.leer) {
+    // Gemini-Kachel je Seltenheit (Grafik-Chat 3.12.2026), sonst die Farbe
+    const sel = daten.waffen.seltenheiten.find((s) => s.farbe === o.farbe);
+    k.style.background = sel ? `${G("lager-kacheln/" + sel.id)} center / 100% 100% no-repeat` : o.farbe;
+    if (sel) k.classList.add("gemini-kachel");
+  }
   // Harry 17.11.2026: jede Qualitätsstufe leuchtet, je höher, desto kräftiger.
   if (o.leucht && o.leucht.q > 0) {
     k.classList.add("leucht");
@@ -1417,6 +1439,8 @@ function teileZeichnen(gruppe) {
   k.disabled = !teile.mergbar();
 }
 
+// Gemini-Symbole der unteren Leiste (Grafik-Chat 3.12.2026)
+const LEISTE_BILD = { kampf: "kampf", held: "held", fortschritt: "tech", geld: "geld", zeitreise: "zeitreise" };
 function leisteZeichnen() {
   const leiste = $("leiste");
   leiste.replaceChildren();
@@ -1427,7 +1451,7 @@ function leisteZeichnen() {
       const k = el("button", "rund gesperrt");
       k.type = "button";
       const r = el("span", "rund-symbol");
-      r.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG.zeitreise}</svg>`;
+      r.style.setProperty("--bild", G("untere-leiste/zeitreise"));
       k.append(r, el("span", "rund-name", g.name));
       k.addEventListener("click", () => kurzMeldung("Die Zeitreise öffnet sich in Zeitalter 10."));
       leiste.append(k);
@@ -1438,7 +1462,8 @@ function leisteZeichnen() {
     const knopf = el("button", "rund" + (an ? " an" : ""));
     knopf.type = "button";
     const rund = el("span", "rund-symbol");
-    rund.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG[g.id] || ""}</svg>`;
+    if (LEISTE_BILD[g.id]) rund.style.setProperty("--bild", G("untere-leiste/" + LEISTE_BILD[g.id]));
+    else rund.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${NAV_SVG[g.id] || ""}</svg>`;
     knopf.append(rund, el("span", "rund-name", g.name));
     knopf.addEventListener("click", () => (an ? seiteSchliessen() : seiteOeffnen(g.id, g.id === "kampf" ? (kampf.istKosmos() ? "kosmos-buehne" : "arena") : undefined)));
     leiste.append(knopf);
@@ -2647,13 +2672,11 @@ function weltBeute(gegner) {
   // Harry 1.12.2026: Zeitmaschinen-Teile (ab Zeitalter 10) und Mining-Zubehör (ab Zeitalter 12) fallen in der Welt.
   for (const f of teile.drop(typ === "boss" ? "boss" : typ === "elite" ? "elite" : typ === "schwach" ? "schwach" : "normal", zeitalter().nummer, !!seite().endbossBesiegt, teile.bonus("teileDrop") + setExtra("drop"))) {
     beuteZeigen(gegner, G(teilBildDatei(f.typ)));
-    kurzMeldung("Gefunden: " + f.name + " (" + daten.waffen.seltenheiten[f.q].name + ")");
   }
   // Harry 16.11.2026: Reittiere fallen selten auch bei Gegnern.
   if (frei("reittiere") && b.reittier && wurf("reittier", perma.wert("reittierChance"))) {
     const neu = reittiere.geben(zeitalter().id);
     beuteZeigen(gegner, grafik.reittierBild(neu.id));
-    kurzMeldung("Neues Reittier: " + neu.seltenheit.name + " – " + neu.name);
     reittierAnzeigen();
     if (!$("reittiere-fenster").hidden) reittiereZeichnen();
   }
@@ -2690,14 +2713,7 @@ function sprungBeute(n, stufe) {
     if (waffen.beute("normal")) sum.items += 1;
   }
   if (sum.items) { rasterZeichnen(); if (!$("waffen-fenster").hidden) waffenZeichnen(); }
-  const teile = [];
-  if (sum.items) teile.push("+" + sum.items + " Ausrüstung");
-  if (sum.fpunkte) teile.push("+" + sum.fpunkte + " ★");
-  if (sum.tech) teile.push("+" + sum.tech + " Tech");
-  if (sum.schluessel) teile.push("+" + sum.schluessel + " Schlüssel");
-  if (sum.eier) teile.push("+" + sum.eier + " Eier");
-  if (sum.reittiere) teile.push("+" + sum.reittiere + " Reittiere");
-  if (teile.length) kurzMeldung("Sprung-Beute: " + teile.join(" · "));
+  // Harry 3.12.2026: keine Drop-Meldungen oben mehr, die Beute fliegt nur als Bild.
   reittierAnzeigen();
   if (!$("tiere-fenster").hidden) tiereZeichnen();
   if (!$("reittiere-fenster").hidden) reittiereZeichnen();
@@ -2710,12 +2726,10 @@ function kampfEreignis(name, gegner) {
     weltBeute(gegner);
     if (gegner.boss && frei("tiere") && Math.random() < tech.wert("bossEi")) {
       const extra = tiere.eiGeben(2.5, 0);
-      kurzMeldung("Zweites Boss-Ei: " + extra.name);
     }
     const ei = tiere.eiWurf(gegner.typ);
     if (ei) {
       eiZeigen(gegner, ei.seltenheit.farbe);
-      kurzMeldung("Ei gefunden: " + ei.seltenheit.name);
       if (!$("tiere-fenster").hidden) tiereZeichnen();
     }
     return;
@@ -2743,7 +2757,6 @@ function itemBeute(gegner) {
   const r = waffen.beute(art);
   if (!r) return;
   beuteZeigen(gegner, grafik.stueckBild(r.neu.art, zeitalterVon(r.neu.zeitalter), r.neu.id, false));
-  if (r.besser || r.neu.seltenheit !== daten.waffen.seltenheiten[0]) kurzMeldung(r.neu.seltenheit.name + ": " + r.neu.name + (r.besser ? " – angelegt!" : " – ins Lager."));
   if (r.besser) rasterZeichnen();
   if (!$("waffen-fenster").hidden) waffenZeichnen();
 }
@@ -3573,10 +3586,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("111");
-    await blattDatenLaden("111");
-    await held2Laden("111");
-    await gegner2Laden("111");
+    weltVersion("112");
+    await blattDatenLaden("112");
+    await held2Laden("112");
+    await gegner2Laden("112");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
