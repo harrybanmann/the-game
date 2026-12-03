@@ -1,6 +1,8 @@
 {
   "_hinweis": "Harry: BTC ist Hauptwährung; Upgrades mit BTC dauerhaft, 100 Stufen, Waffe UND Ausrüstung; bei verschiedenen Händlern je Zeitalter; Händler geben BTC langsam zurück, indem sie Güter abkaufen; 21 Mio. feste Grenze; 1 Feuerstein = 1 Satoshi, jede Währung ×10. Händler-Namen, Preise und Bonus sind Vorschläge.",
   "maxBtc": 21000000,
+  "knappheit": { "hoch": 3, "mindestens": 0.001 },
+  "_hinweisKnappheit": "Fehlerliste BAL-007 (Harry 3.12.2026): spät zu schnell zu viel BTC. Kurs × (1 − verteilt/21 Mio.)^3: bei 3 Mio. ×0,63, bei 9 Mio. ×0,19, bei 15 Mio. ×0,02. Gilt fürs Kaufen; Mining bremst schon. Vorschlag Bau-Chat.",
   "upgrade": {
     "maxStufe": 10,
     "grundPreis": 5e-07,
@@ -20,7 +22,7 @@
         "gut": "Schmied",
         "boese": "Hehler"
       },
-      "text": "Verbessert Schwert, Schild und Set-Teile dauerhaft (bis Stufe 10 × Zeitalter).",
+      "text": "Verbessert Waffe, Munitionsbehälter und Set-Teile dauerhaft (bis Stufe 10 × Zeitalter).",
       "plaetze": [
         "waffe",
         "schild",

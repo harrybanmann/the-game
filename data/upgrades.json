@@ -8,7 +8,7 @@
       "bronzezeit": "Bessere Gussform",
       "muenzen": "Bessere Prägung"
     },
-    "text": "+10 {w} pro Tippen",
+    "text": "+10 {w} (Tippen gibt es nicht mehr)",
     "wirkung": "klick",
     "wertProStufe": 10,
     "grundKosten": 25,
@@ -29,10 +29,10 @@
     "id": "keule",
     "name": "Stärkere Waffe",
     "namen": {
-      "steinzeit": "Stärkere Keule",
-      "muscheln": "Stärkerer Speer",
-      "bronzezeit": "Schärfere Klinge",
-      "muenzen": "Schärfere Klinge"
+      "steinzeit": "Stärkere Schleuder",
+      "muscheln": "Straffere Schleuder",
+      "bronzezeit": "Schärfere Pfeile",
+      "muenzen": "Bessere Sehne"
     },
     "text": "+10 Schaden im Kampf",
     "wirkung": "schaden",

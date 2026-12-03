@@ -25,7 +25,7 @@
         {
           "id": "produktion",
           "name": "Mehr Güter",
-          "text": "+10 % Güter pro Sekunde und pro Tippen",
+          "text": "+10 % Güter pro Sekunde",
           "wert": 0.1
         },
         {
@@ -57,6 +57,80 @@
           "name": "Schnellere Forschung",
           "text": "+4 % Forschungs-Tempo",
           "wert": 0.04
+        }
+      ]
+    },
+    {
+      "id": "fernkampf",
+      "name": "Fernkampf",
+      "offen": "immer",
+      "_hinweis": "Fehlerliste BAL-003/BAL-011 (Harry 3.12.2026). Wirkungen und Zahlen sind Vorschläge des Bau-Chats.",
+      "effekte": [
+        {
+          "id": "nachladen",
+          "name": "Schneller nachladen",
+          "text": "−3 % Nachladezeit (höchstens −60 %)",
+          "wert": 0.03
+        },
+        {
+          "id": "magazin",
+          "name": "Größere Kiste",
+          "text": "+1 Schuss je Munitionskiste",
+          "wert": 1
+        },
+        {
+          "id": "feuerrate",
+          "name": "Feuerrate",
+          "text": "+1 % Angriffstempo",
+          "wert": 0.01
+        },
+        {
+          "id": "mehrfachschuss",
+          "name": "Mehrfachschuss",
+          "text": "+2 % Chance auf einen zweiten Schuss",
+          "wert": 0.02
+        },
+        {
+          "id": "feuer",
+          "name": "Feuer-Munition",
+          "text": "+1 % Feuerschaden je Schuss",
+          "wert": 0.01
+        },
+        {
+          "id": "gift",
+          "name": "Gift-Munition",
+          "text": "+1 % Giftschaden je Schuss",
+          "wert": 0.01
+        },
+        {
+          "id": "kaelte",
+          "name": "Kälte-Munition",
+          "text": "Gegner schlagen 1 % langsamer (höchstens −40 %)",
+          "wert": 0.01
+        },
+        {
+          "id": "durchschlag",
+          "name": "Durchschlag",
+          "text": "+3 % Schaden am Gegner dahinter",
+          "wert": 0.03
+        },
+        {
+          "id": "fernKrit",
+          "name": "Krit-Chance",
+          "text": "+0,5 % Chance auf kritischen Treffer",
+          "wert": 0.005
+        },
+        {
+          "id": "abpraller",
+          "name": "Abpraller",
+          "text": "+2 % Chance: Schuss springt zu einem anderen Gegner (50 % Schaden)",
+          "wert": 0.02
+        },
+        {
+          "id": "explosiv",
+          "name": "Explosiv",
+          "text": "+1 % Flächenschaden an allen Gegnern",
+          "wert": 0.01
         }
       ]
     },

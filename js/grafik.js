@@ -2,8 +2,8 @@
 // Stil laut Brain: flacher, weicher Cartoon, dicke dunkle Umrisse, runde Formen, wenige Farbflächen.
 // Alles wird aus wenigen Bausteinen erzeugt und mit den Farben des Zeitalters eingefärbt.
 
-import { fernVon } from "./fernwaffen.js?v=109";
-import { G, TIER_DATEI, REITTIER_DATEI, FAEHIGKEIT_DATEI } from "./gemini.js?v=109";
+import { fernVon } from "./fernwaffen.js?v=110";
+import { G, TIER_DATEI, REITTIER_DATEI, FAEHIGKEIT_DATEI } from "./gemini.js?v=110";
 
 const U = "#2e1c12"; // Umriss
 const S = `stroke="${U}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -330,7 +330,13 @@ function stueck(art, variante, m) {
     case "umhang":
       return `<path d="M16,8 H48 L57,58 Q32,50 7,58 Z" fill="${m.metall}" ${S3}/><path d="M16,8 Q32,19 48,8" fill="none" stroke="${m.akzent}" stroke-width="4"/><circle cx="32" cy="16" r="4.5" fill="${m.akzent}" ${S3}/>`;
     // Version 51 (Harry 25.11.2026): neue Plätze Schild, Hose, Ohrringe.
+    case "muni-frueh":
+      // Munitionsbehälter (3.12.2026) bis Zeitalter 6: Beutel/Köcher mit Steinen, Pfeilen oder Bolzen
+      return `<path d="M20,20 Q16,40 22,58 H42 Q48,40 44,20 Z" fill="${m.metall}" ${S3}/>${SCH("M32,20 H44 Q48,40 42,58 H32 Z", 0.16)}<path d="M18,20 H46" stroke="${m.akzent}" stroke-width="5" stroke-linecap="round"/><path d="M25,18 L22,6 M32,18 V4 M39,18 L42,6" stroke="${U}" stroke-width="3.5" stroke-linecap="round"/><path d="M22,6 l-3,-1 l2,4 Z M32,4 l-3,1 l3,-4 l3,4 Z M42,6 l3,-1 l-2,4 Z" fill="${m.gold}" ${S3}/><path d="M24,34 H40" stroke="${m.akzent}" stroke-width="3" opacity="0.8"/>${GL("M24,26 Q21,40 25,52", 2.4, 0.55)}`;
     case "schild":
+      // Munitionsbehälter ab Zeitalter 7: Munitionskiste mit Patronen
+      return `<rect x="8" y="24" width="48" height="32" rx="4" fill="${m.metall}" ${S3}/>${SCH("M32,24 H56 V56 H32 Z", 0.15)}<path d="M8,33 H56" stroke="${m.akzent}" stroke-width="4"/><rect x="26" y="38" width="12" height="8" rx="2" fill="${m.gold}" ${S3}/><path d="M16,24 V12 M24,24 V10 M32,24 V12 M40,24 V10 M48,24 V12" stroke="${m.gold}" stroke-width="5.5" stroke-linecap="round"/><path d="M16,24 V12 M24,24 V10 M32,24 V12 M40,24 V10 M48,24 V12" stroke="${U}" stroke-width="1.2" opacity="0.5"/>${GL("M12,30 V50", 2.4, 0.5)}`;
+    case "schild-alt":
       return `<path d="M32,4 L54,11 V30 Q54,50 32,60 Q10,50 10,30 V11 Z" fill="${m.metall}" ${S3}/>${SCH("M32,5 L53,11.5 V30 Q53,49 32,59 Z", 0.16)}${GL("M16,16 V30 Q16,40 24,47", 2.6, 0.6)}<path d="M32,12 L46,16.5 V30 Q46,43 32,51 Q18,43 18,30 V16.5 Z" fill="none" stroke="${m.akzent}" stroke-width="4"/><circle cx="32" cy="30" r="6.5" fill="${m.gold}" ${S3}/>${GL("M29.5,27.5 L31,26", 1.8, 0.85)}`;
     case "hose":
       return `<path d="M15,6 H49 L54,56 H37 L32,24 L27,56 H10 Z" fill="${m.metall}" ${S3}/>${SCH("M32,24 L37,56 H54 L50,30 Q42,28 32,24 Z", 0.15)}${GL("M18,14 L14.5,50", 2.6, 0.55)}<path d="M32,10 V24" stroke="${U}" stroke-width="2" opacity="0.4"/><rect x="13" y="4" width="38" height="8" rx="3" fill="${m.akzent}" ${S3}/><path d="M11,49 H26 M38,49 H53" stroke="${m.akzent}" stroke-width="3.5" stroke-linecap="round"/>`;
@@ -394,7 +400,7 @@ export function setTeilBild(teil, set, q = 0) {
     const kraft = Math.max(0, q);
     const auflage = alsBild(["muni", set.thema, kraft].join("|"), () => svg(64, 64, veredelung("schild", kraft, set)));
     const hinten = kraft >= 6 ? ", " + alsBild(["muni-aura"], () => svg(64, 64, aura())) : "";
-    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=109")${hinten}`;
+    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=110")${hinten}`;
   }
   // Gemini-Set-Teile (3.12.2026) für Berserker und Bollwerk, je Gut und Böse; Set-Waffe = Minigun.
   if (set && (set.thema === "berserker" || set.thema === "bollwerk") && teil !== "schild") {
@@ -450,8 +456,14 @@ export function stueckBild(platz, zeitalter, id, leer) {
   const datei = ITEM_PLAETZE.includes(platz) ? platz : platz === "ring" ? "ring1" : "waffe";
   // Fernwaffen (Grafik-Chat 2.12.2026): eigenes Symbol je Waffe
   const fw = datei === "waffe" && zeitalter ? fernVon(zeitalter.nummer, id) : null;
-  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=109")`;
-  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=109")`;
+  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=110")`;
+  // Harry 3.12.2026: der Schild-Platz ist der Munitionsbehälter (eigene Zeichnung, bis die Gemini-Bilder kommen)
+  if (platz === "schild" && zeitalter)
+    return alsBild(["muni-stueck", zeitalter.id, leer ? 1 : 0].join("|"), () => {
+      const m = leer ? { frueh: false, metall: "#b9bec7", akzent: "#a3a8b2", gold: "#b9bec7" } : material(zeitalter);
+      return svg(64, 64, `<g opacity="${leer ? 0.55 : 1}">${stueck(zeitalter.nummer <= 6 ? "muni-frueh" : "schild", 0, m)}</g>`);
+    });
+  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=110")`;
   const art = platz.startsWith("ring") ? "ring" : platz;
   const v = varianten.get(id) || 0;
   return alsBild(["stueck", art, zeitalter.id, v, leer ? 1 : 0].join("|"), () => {
@@ -840,6 +852,9 @@ const TECH_BILD = {
   schaden: "schwert", leben: "herz", tickets: "ticket", fpunkte: "stern", techpunkte: "tech", bossEi: "krone", schluepfen: "ei", eier: "ei", supporter: "tiere",
   tradingGewinn: "farm", rechenleistung: "geld", farmRabatt: "upgrades", offlineMining: "uhr", energie: "stern",
   gehalt: "beutel", schuldenBremse: "schloss", rechnungen: "muenze", aussehen: "held", sparzins: "plus",
+  // Fernkampf-Ast (3.12.2026), Platzhalter bis zu den Gemini-Symbolen
+  nachladen: "uhr", magazin: "beutel", feuerrate: "blitz", mehrfachschuss: "ziel", feuer: "stern", gift: "tropfen", kaelte: "feder",
+  durchschlag: "schwert", fernKrit: "ziel", abpraller: "blitz", explosiv: "stern",
 };
 export const techBild = (effektId) => symbolBild(TECH_BILD[effektId] || "tech");
 const UPGRADE_BILD = {
@@ -909,7 +924,7 @@ let eiWeiss = null;
 function eiFaerben(farbe) {
   if (eiLaeuft[farbe]) return;
   eiLaeuft[farbe] = true;
-  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=109"; });
+  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=110"; });
   eiWeiss.then((i) => {
     if (!i) return;
     const c = document.createElement("canvas");

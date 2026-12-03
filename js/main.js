@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=109";
-import * as speicher from "./speicher.js?v=109";
-import { kampfSystem } from "./kampf.js?v=109";
-import { waffenSystem } from "./waffen.js?v=109";
-import { tierSystem } from "./tiere.js?v=109";
-import { dungeonSystem } from "./dungeons.js?v=109";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=109";
-import { bitcoinSystem } from "./bitcoin.js?v=109";
-import { techSystem } from "./tech.js?v=109";
-import { teileSystem } from "./teile.js?v=109";
-import * as grafik from "./grafik.js?v=109";
-import { haushaltSystem } from "./haushalt.js?v=109";
-import { farmSystem } from "./farm.js?v=109";
-import { reittierSystem } from "./reittiere.js?v=109";
-import { setSystem } from "./sets.js?v=109";
-import { permaSystem } from "./perma.js?v=109";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=109";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=109";
-import { G } from "./gemini.js?v=109";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=109";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=109";
+import { zahl, btc, dauer } from "./format.js?v=110";
+import * as speicher from "./speicher.js?v=110";
+import { kampfSystem } from "./kampf.js?v=110";
+import { waffenSystem } from "./waffen.js?v=110";
+import { tierSystem } from "./tiere.js?v=110";
+import { dungeonSystem } from "./dungeons.js?v=110";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=110";
+import { bitcoinSystem } from "./bitcoin.js?v=110";
+import { techSystem } from "./tech.js?v=110";
+import { teileSystem } from "./teile.js?v=110";
+import * as grafik from "./grafik.js?v=110";
+import { haushaltSystem } from "./haushalt.js?v=110";
+import { farmSystem } from "./farm.js?v=110";
+import { reittierSystem } from "./reittiere.js?v=110";
+import { setSystem } from "./sets.js?v=110";
+import { permaSystem } from "./perma.js?v=110";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=110";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=110";
+import { G } from "./gemini.js?v=110";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=110";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=110";
 
 const $ = (id) => document.getElementById(id);
 
@@ -114,11 +114,22 @@ const stufe = (u) => seite().upgrades[u.id] || 0;
 // Die Kosten beginnen mit jedem Zeitalter wieder von vorn (neue Währung), jede Stufe zählt mit dem Wert ihres Zeitalters.
 const capOf = (u) => (u.zeitalter ? u.maxStufe : u.maxStufe * Math.max(1, zeitalter().nummer - (u.abZeitalter || 1) + 1));
 const bandVon = (u, st) => (u.zeitalter ? 0 : Math.floor(st / u.maxStufe));
+// Fehlerliste BAL-006 (Harry 3.12.2026): Die Kosten fielen bei jedem 10er-Schritt auf den Grundpreis zurück.
+// Jetzt läuft die Kurve durch: Stufen aus früheren Zeitaltern kosten weniger, das aktuelle Zeitalter bleibt wie bisher.
+const bandStart = (u) => (u.zeitalter ? 0 : Math.max(0, zeitalter().nummer - (u.abZeitalter || 1)) * u.maxStufe);
 const kosten = (u) =>
-  Math.ceil(u.grundKosten * Math.pow(u.kostenFaktor, stufe(u) - bandVon(u, stufe(u)) * u.maxStufe) * (1 - Math.min(0.6, tech ? tech.wert("rabatt") : 0)));
+  Math.ceil(u.grundKosten * Math.pow(u.kostenFaktor, stufe(u) - bandStart(u)) * (1 - Math.min(0.6, tech ? tech.wert("rabatt") : 0)));
 const guthaben = () => seite().waehrungen[waehrung().id] || 0;
 // Kurs der Zeitalter-Währung in ₿: wird BTC mehr wert, gibt es weniger ₿ pro Einheit.
-const btcKurs = () => waehrung().btcProStueck / (farm ? farm.marktFaktor() : 1);
+// Fehlerliste BAL-007 (Harry 3.12.2026): spät gab es zu schnell Millionen BTC. Je mehr der 21 Mio. schon verteilt sind,
+// desto weniger ₿ gibt es pro Einheit (Knappheit). bitcoin.knappheit.hoch = wie stark (Vorschlag 3).
+const btcKnappheit = () => {
+  const b = seite().btc;
+  const k = daten.bitcoin.knappheit || {};
+  if (!b || !k.hoch) return 1;
+  return Math.max(k.mindestens || 0.001, Math.pow(Math.max(0, 1 - (b.menge + b.kasse) / daten.bitcoin.maxBtc), k.hoch));
+};
+const btcKurs = () => (waehrung().btcProStueck / (farm ? farm.marktFaktor() : 1)) * btcKnappheit();
 
 // Inhalte kommen nach und nach (Harry 16.11.2026): je System ein Zeitalter oder Level, ab dem es offen ist.
 // Harry 1.12.2026 (Balancing-Dokument): Reittiere sind aus dem Spiel. Dungeons öffnen sich erst nach der ersten
@@ -196,7 +207,9 @@ function schaden() {
   const b = waffen.bonus();
   const tb = tiere.bonus();
   const grund = daten.einstellungen.kampf.grundSchaden + summe("schaden") + b.schaden + tb.schaden;
-  return grund * (1 + tb.schadenProzent) * (1 + b.schmuckSet) * (1 + tech.wert("schaden")) * (1 + setBonus().schaden) * fruehFaktor();
+  // Fernkampf-Ast (3.12.2026): Feuer- und Gift-Munition machen jeden Schuss stärker.
+  const element = 1 + tech.wert("feuer") + tech.wert("gift");
+  return grund * (1 + tb.schadenProzent) * (1 + b.schmuckSet) * (1 + tech.wert("schaden")) * (1 + setBonus().schaden) * fruehFaktor() * element;
 }
 function setBonus() {
   if (!sets || !frei("dungeons")) return { schaden: 0, leben: 0, setTeile: 0, setBonus: 0, extra: {}, zaehler: {}, stufen: {}, dominant: null };
@@ -227,10 +240,18 @@ function kampfWerte() {
     kombi: false,
     hand: b.hand,
     block: wert("block"),
-    krit: wert("krit"),
+    krit: wert("krit") + tech.wert("fernKrit"),
     raub: wert("raub"),
     ausweichen: wert("ausweichen"),
-    tempo: wert("tempo"),
+    tempo: wert("tempo") + tech.wert("feuerrate"),
+    // Munitionskiste und Fernkampf-Ast (Fehlerliste BAL-003/BAL-011, Harry 3.12.2026)
+    magazin: Math.max(1, Math.round((daten.einstellungen.kampf.munition || { schuss: 1e9 }).schuss + tech.wert("magazin"))),
+    nachladen: ((daten.einstellungen.kampf.munition || { nachladenSek: 0 }).nachladenSek || 0) * (1 - Math.min(0.6, tech.wert("nachladen"))),
+    mehrfach: Math.min(1, tech.wert("mehrfachschuss")),
+    durchschlag: tech.wert("durchschlag"),
+    abpraller: Math.min(1, tech.wert("abpraller")),
+    explosiv: tech.wert("explosiv"),
+    kaelte: Math.min(0.4, tech.wert("kaelte")),
     kritSchaden: summe("kritSchaden") + setExtra("kritSchaden"),
     regeneration: summe("regeneration") + setExtra("regeneration") + reittierBonus("heilung"),
     zweihandReichweite: daten.waffen.zweihandReichweite,
@@ -545,6 +566,9 @@ function blut(box) {
 function treffer(box, menge, farbe, gross) {
   if (document.hidden) return;
   wackeln(box.querySelector(".figur"), "getroffen");
+  // Fehlerliste SPR-004 (Harry 3.12.2026): deutliches Treffer-Gefühl – Gegner blitzt weiß auf und wird kurz zurückgestoßen.
+  const st = box.querySelector(".gegner-stapel");
+  if (st) wackeln(st, gross ? "rueckstoss-krit" : "rueckstoss");
   blut(box);
   if (box.querySelectorAll(".schadenszahl").length >= 3) return;
   const zahlEl = el("span", "schadenszahl" + (gross ? " krit" : ""), "-" + zahl(Math.max(1, Math.round(menge))));
@@ -693,7 +717,7 @@ function zaubererFigur(figur) {
     },
   };
 }
-for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/gegner-zauberer-animation/zaubern-" + i + ".webp?v=109";
+for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/gegner-zauberer-animation/zaubern-" + i + ".webp?v=110";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box) {
   if (!box || document.hidden) return;
@@ -836,6 +860,8 @@ function kampfZeichnen() {
     box.querySelector(".fuellung").style.width = (100 * Math.max(0, g.leben)) / g.maxLeben + "%";
     const weniger = lebenVorher[i] - g.leben;
     if (weniger > 0.001) treffer(box, weniger, krit.has(i) ? "#ffd54a" : "#fff", krit.has(i));
+    // Fehlerliste BAL-011: kritischer Treffer, der tötet = „Head Shot“
+    if (weniger > 0.001 && krit.has(i) && g.leben <= 0 && lebenVorher[i] > 0) wortZeigen(box, "Head Shot!", "#ffd54a");
     lebenVorher[i] = g.leben;
   });
   const spielerBox = $("spieler-box");
@@ -874,7 +900,10 @@ function kampfZeichnen() {
           effekt(zielBox, krit.has(e.i) ? "effekte-treffer/kritisch" : "effekte-treffer/treffer", { dauer: 360 });
         }
         else hiebSpur(zielBox);
-      } else if (e.art === "mitSchlag" && ziel) hiebSpur(zielBox);
+      } else if (e.art === "mitSchlag" && ziel) {
+        if (puppe.fernwaffe()) blitz(zielBox, e.was === "explosiv" ? "feuer" : "treff");
+        else hiebSpur(zielBox);
+      }
       else if (e.art === "gegnerSchuss" && ziel) {
         const gw = zielBox.querySelector(".gegner-waffe");
         if (gw) wackeln(gw, "los");
@@ -897,6 +926,12 @@ function kampfZeichnen() {
         puppe.block();
       }
       else if (e.art === "ausweichen") wortZeigen(spielerBox, "Daneben!", "#d8f0c0");
+      else if (e.art === "heldTod") {
+        // Fehlerliste SPR-008: Held kippt nach hinten um, Staub, dann steht er wieder auf (neue Welle).
+        wackeln(spielerBox, "held-tot");
+        effekt(spielerBox, "effekte-treffer/staub", { klasse: "boden", dauer: 600 });
+        wortZeigen(spielerBox, "Besiegt!", "#ff6b5e");
+      }
       else if (e.art === "zauber" && ziel) {
         // Fähigkeit mit Schaden: Stein und Feuerball fliegen, der Doppelschlag ist ein zweiter, gelber Hieb.
         if (e.was === "doppelschlag" || e.was === "feuerball") effekt(zielBox, "effekte-faehigkeiten/" + e.was, { groesse: "110px", dauer: 500 });
@@ -913,6 +948,7 @@ function kampfZeichnen() {
       }
     }
   }
+  muniZeichnen(z);
   if (spielerLebenVorher - z.spielerLeben > 0.001 && spielerLebenVorher <= z.maxLeben) treffer(spielerBox, spielerLebenVorher - z.spielerLeben, "#ff6b5e");
   spielerLebenVorher = z.spielerLeben;
 
@@ -927,6 +963,29 @@ function kampfZeichnen() {
     $("boss-text").textContent = z.boss ? "läuft" : "Boss";
     knopf.classList.toggle("bereit", bereit);
   }
+}
+
+// Munitionskiste (Fehlerliste BAL-011, Harry 3.12.2026): Kugeln über dem Helden; beim Nachladen ist die Kiste
+// ausgeblendet und ein Balken füllt sich.
+function muniZeichnen(z) {
+  const box = $("muni-anzeige");
+  if (!box || z.magazin === undefined) return;
+  const laden = z.nachladen > 0;
+  box.classList.toggle("laedt", laden);
+  const kiste = box.querySelector(".muni-kiste");
+  const bildK = grafik.stueckBild("schild", zeitalter(), (waffen.hole("schild") || {}).id, false);
+  if (kiste._b !== bildK) kiste.style.backgroundImage = kiste._b = bildK;
+  const reihe = box.querySelector(".muni-reihe");
+  const zeigen = Math.min(10, z.magazin);
+  const voll = Math.ceil((z.muni / z.magazin) * zeigen - 1e-9);
+  const k = zeigen + "|" + voll + "|" + (z.magazin > 10 ? z.muni : "");
+  if (reihe.dataset.k !== k) {
+    reihe.dataset.k = k;
+    reihe.replaceChildren();
+    for (let i = 0; i < zeigen; i++) reihe.append(el("span", "muni-kugel" + (i < voll ? "" : " leer")));
+    if (z.magazin > 10) reihe.append(el("span", "muni-zahl", String(z.muni)));
+  }
+  box.querySelector(".muni-fuellung").style.width = Math.round(z.nachladen * 100) + "%";
 }
 
 function bossTippen() {
@@ -972,7 +1031,7 @@ const PLAETZE = [
   ["hose", "Hose", "👖"],
   ["stiefel", "Stiefel", "🥾"],
   ["waffe", "Waffe", "🗡"],
-  ["schild", "Schild", "🛡"],
+  ["schild", "Munition", "🧰"], // Harry 3.12.2026: der Schild-Platz ist jetzt der Munitionsbehälter
   ["guertel", "Gürtel", "🎗"],
   ["amulett", "Amulett", "📿"],
   ["ring1", "Ring rechts", "💍"],
@@ -1624,9 +1683,10 @@ function waffenZeichnen() {
 
 // ---------- Tiere und Eier ----------
 
-function tierKachel(w, marke) {
+function tierKachel(w, marke, anzahl) {
   if (!w) return bildKachel({ leer: true, marke });
   return bildKachel({
+    anzahl: anzahl > 1 ? anzahl : undefined,
     titel: w.name,
     farbe: w.seltenheit.farbe,
     glanz: w.seltenheit.glanz,
@@ -1730,7 +1790,15 @@ function tiereZeichnen() {
   $("sammlung-titel").textContent = "Sammlung (" + alle.length + ")";
   $("tier-mergen").disabled = !alle.some((w) => tiere.mergbar(w.nr));
   const sammlung = $("tier-sammlung");
-  sammlung.replaceChildren(...alle.map((w) => tierKachel(w, "")));
+  // Fehlerliste UI-003 (Harry 3.12.2026): gleiche Haustiere als ein Stapel mit Anzahl (z. B. ×12).
+  const stapel = new Map();
+  for (const w of alle) {
+    const k = w.id + "|" + w.rang + "|" + w.sterne + "|" + bitcoin.stufe("tier-" + w.nr);
+    const s = stapel.get(k);
+    if (s) s.n += 1;
+    else stapel.set(k, { w, n: 1 });
+  }
+  sammlung.replaceChildren(...[...stapel.values()].map((s) => tierKachel(s.w, "", s.n)));
   if (!alle.length) sammlung.append(el("p", "hinweis", "Noch kein Tier."));
 }
 
@@ -1751,7 +1819,7 @@ function dungeonErgebnis(r) {
   sichern();
 }
 
-const SET_TEIL_NAMEN = { helm: "Helm", ruestung: "Rüstung", handschuhe: "Handschuhe", hose: "Hose", stiefel: "Stiefel", waffe: "Waffe", schild: "Schild", guertel: "Gürtel", amulett: "Amulett", ring1: "Ring rechts", ring2: "Ring links", ohrringe: "Ohrringe" };
+const SET_TEIL_NAMEN = { helm: "Helm", ruestung: "Rüstung", handschuhe: "Handschuhe", hose: "Hose", stiefel: "Stiefel", waffe: "Waffe", schild: "Munitionsbehälter", guertel: "Gürtel", amulett: "Amulett", ring1: "Ring rechts", ring2: "Ring links", ohrringe: "Ohrringe" };
 const offeneDungeons = () => daten.dungeons.sets.filter((x) => zeitalterVon(x.zeitalter).nummer <= zeitalter().nummer && daten.zeitalter.some((z) => z.id === x.zeitalter));
 
 // Ein Dungeon je Zeitalter (bis zum aktuellen), darunter das getragene Set und die Sammlung.
@@ -2165,7 +2233,7 @@ function techZeichnen() {
     const k = el("button", "ast-knopf" + (a.id === techAst ? " an" : "") + (offen ? "" : " zu"));
     k.type = "button";
     k.title = a.name;
-    k.style.backgroundImage = offen ? G("tech-aeste/" + (a.id === "sets" ? "dungeons" : a.id)) : grafik.symbolBild("schloss"); // Gemini (3.12.2026)
+    k.style.backgroundImage = !offen ? grafik.symbolBild("schloss") : a.id === "fernkampf" ? grafik.symbolBild("ziel") : G("tech-aeste/" + (a.id === "sets" ? "dungeons" : a.id)); // Fernkampf: Platzhalter, bis die Gemini-Symbole (Ordner 44) da sind // Gemini (3.12.2026)
     k.addEventListener("click", () => {
       techAst = a.id;
       techZeichnen();
@@ -3503,10 +3571,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("109");
-    await blattDatenLaden("109");
-    await held2Laden("109");
-    await gegner2Laden("109");
+    weltVersion("110");
+    await blattDatenLaden("110");
+    await held2Laden("110");
+    await gegner2Laden("110");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
@@ -3607,7 +3675,13 @@ async function start() {
   waffen = waffenSystem({
     platzFaktor: (art) => bitcoin.faktor(art),
     seltenBonus: () => (perma ? perma.wert("schmiedeSelten") : 0), // Perma-Knoten „Qualitäts-Glück“ (alter Name schmiedeSelten)
-    dropBonus: () => setExtra("drop"),
+    // Fehlerliste BAL-010 (Harry 3.12.2026): spät fallen mehr Items – Kampfstufe (wie bei Eiern und Punkten) und Zeitalter zählen mit.
+    dropBonus: () => {
+      const ib = daten.waffen.beute.spaeter || {};
+      const stufe = 1 + (ib.jeStufe || 0) * (seite().kampf.stufe - 1);
+      const za = 1 + (ib.jeZeitalter || 0) * (zeitalter().nummer - 1);
+      return (1 + setExtra("drop")) * stufe * za - 1;
+    },
     daten: () => daten.waffen,
     seite,
     seitenName: () => stand.aktiveSeite,

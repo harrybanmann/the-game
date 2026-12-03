@@ -200,7 +200,7 @@ export function faehigkeitenSystem(api) {
       for (const key of f().ausgeruestet.slice(0, plaetze())) {
         const e = finde(key);
         const v = e ? vorlage(e.id) : null;
-        if (e && v && v.art === "flaeche" && v.kampfArt === kampfArt) summe += v.wert * staerke(e);
+        if (e && v && v.art === "flaeche") summe += v.wert * staerke(e); // Harry 2.12.2026: nur Fernkampf, beide Flächen-Fähigkeiten gelten für jeden Schuss
       }
       return Math.min(1, summe);
     },

@@ -15,6 +15,8 @@
     "gegnerLebenFaktor": 6,
     "gegnerSchadenFaktor": 2.5,
     "_hinweisGegnerFaktor": "Harry 2.12.2026: Gegner mehr Leben und mehr Schaden (gilt für alle Gegner, Bosse und Kosmos). Erst x2/x1,5, dann (Harry: immer noch One-Hit) x6/x2,5 und Wachstum je Zeitalter x10 statt x3 (staerkeFaktor). Zahlen sind Vorschläge des Bau-Chats.",
+    "munition": { "schuss": 10, "nachladenSek": 1.2 },
+    "_hinweisMunition": "Fehlerliste BAL-011 (Harry 3.12.2026): Munitionskiste mit Nachladen. 10 Schuss, dann 1,2 Sek. nachladen (kostet etwa 11 % Schaden). Mehr Schuss, schnelleres Nachladen und mehr im Fernkampf-Ast des Tech-Baums. Zahlen sind Vorschläge.",
     "grundSchaden": 2,
     "grundLeben": 20,
     "sekundenProSchlag": 1,

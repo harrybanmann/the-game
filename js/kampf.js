@@ -113,7 +113,7 @@ export function kampfSystem(api) {
     const n = art0 === "zwischen" ? 1 : art0 === "elite" ? Math.min(c.eliteMax || 10, (c.eliteAnzahl || 5) + Math.floor(wl / 20)) : normalN;
     const voll = K.angreiferMax || 10;
     const anteil = art0 ? 1 : Math.min(1, voll / n);
-    angreiferMax = art0 === "elite" ? n : Math.min(n, voll);
+    angreiferMax = n; // BAL-004: die ganze Gruppe greift an (vorher höchstens 'voll')
     const faktor = Math.pow(c.staerkeFaktor, basis - 1) * Math.pow(K.staerkeJeWelle || 1.05, wl - 1);
     const beuteFaktor = Math.pow(c.beuteFaktor, basis - 1) * kosmosMult(wl);
     const zeitalterNr = api.zeitalterNummer ? api.zeitalterNummer() : 1;
@@ -132,6 +132,7 @@ export function kampfSystem(api) {
       if (anteil < 1) {
         g.leben *= anteil;
         g.maxLeben *= anteil;
+        g.schaden *= anteil; // Fehlerliste BAL-004 (3.12.2026): alle greifen zugleich an, dafür teilt sich auch der Schaden
       }
       if (art0 === "zwischen") {
         const z = c.zwischenBoss || { leben: 6, schaden: 1.5, beute: 10 };
@@ -174,7 +175,7 @@ export function kampfSystem(api) {
     const n = art0 === "elite" ? eliteN : art0 || !w().hordeMax ? alt : horde(s, nr, alt);
     // Die Horde hat zusammen so viel Leben wie die alte Ebene; Beute je Gegner bleibt. Elite nicht geteilt.
     const anteil = art0 === "elite" ? 1 : alt / n;
-    angreiferMax = art0 === "elite" ? n : alt;
+    angreiferMax = n; // Fehlerliste BAL-004 (Harry 3.12.2026): die ganze Gruppe greift gemeinsam an
     const zeitalterNr = api.zeitalterNummer ? api.zeitalterNummer() : 1;
     const faktor = Math.pow(c.staerkeFaktor, s - 1);
     const beuteFaktor = Math.pow(c.beuteFaktor, s - 1);
@@ -203,6 +204,7 @@ export function kampfSystem(api) {
       if (anteil < 1) {
         g.leben *= anteil;
         g.maxLeben *= anteil;
+        g.schaden *= anteil; // Fehlerliste BAL-004 (3.12.2026): alle greifen zugleich an, dafür teilt sich auch der Schaden
       }
       if (art0 === "zwischen") {
         // Zwischen-Boss: ein Anführer, viel mehr Leben und Schaden, mehr Beute.
@@ -313,7 +315,11 @@ export function kampfSystem(api) {
     }
   }
 
+  // Fehlerliste SPR-008 (Harry 3.12.2026): Der Held stirbt sichtbar. Kurze Pause, dann geht es weiter.
+  let todPause = 0;
   function niederlage() {
+    todPause = 1.4;
+    heldTod();
     if (kosmos) {
       // Überforderung: zurück um einige Wellen (Vorschlag 5), Hinweis auf Ausrüstung und Tech-Baum.
       const st = ks();
@@ -322,11 +328,17 @@ export function kampfSystem(api) {
       st.welle = Math.max(1, war - (kc().zurueckBeiNiederlage ?? 5));
       api.ereignis("kosmosNiederlage", { welle: war, zurueck: st.welle, mal: st.niederlagen });
       welleStellen("voll");
+      heldTod();
       return;
     }
     if (bossKampf) api.ereignis("bossNiederlage", gegner[0]);
     k().welle = 1;
     welleStellen("voll");
+    heldTod();
+  }
+  // nach welleStellen erneut merken, falls die Welle die Effekte geleert hat
+  function heldTod() {
+    if (!effekte.some((e) => e.art === "heldTod")) effekte.push({ art: "heldTod" });
   }
 
   const naechster = () => lebende().reduce((a, g) => (!a || g.x < a.x ? g : a), null);
@@ -357,8 +369,20 @@ export function kampfSystem(api) {
       const anteil = n === 0 ? 1 : w.zweihandNebenschaden;
       gemacht += treffen(api.schaden() * faktor * anteil * (krit ? 2 + (w.kritSchaden || 0) : 1), n === 0 ? (art === "nah" ? "schlag" : "schuss") : "mitSchlag", ziel, krit ? "krit" : "");
     });
+    // Fernkampf-Ast (3.12.2026): Durchschlag, Abpraller, Mehrfachschuss und Explosiv.
+    const kf = krit ? 2 + (w.kritSchaden || 0) : 1;
+    const andere = () => lebende().filter((g) => !ziele.includes(g)).sort((a, b) => a.x - b.x);
+    if (w.durchschlag > 0 && andere()[0]) gemacht += treffen(api.schaden() * faktor * w.durchschlag * kf, "mitSchlag", andere()[0], "durchschlag");
+    if (w.abpraller > 0 && Math.random() < w.abpraller) {
+      const rest = andere();
+      if (rest.length) gemacht += treffen(api.schaden() * faktor * 0.5 * kf, "mitSchlag", rest[Math.floor(Math.random() * rest.length)], "abpraller");
+    }
+    if (w.mehrfach > 0 && Math.random() < w.mehrfach) {
+      const z2 = andere()[0] || naechster();
+      if (z2) gemacht += treffen(api.schaden() * faktor * kf, "mitSchlag", z2, "mehrfach");
+    }
     // Passiver Flächenschaden: alle anderen Gegner bekommen einen Teil des Schadens, egal ob nah oder fern.
-    const flaeche = api.faehigkeiten().flaeche(art);
+    const flaeche = Math.min(1, api.faehigkeiten().flaeche(art) + (w.explosiv || 0));
     if (flaeche > 0)
       for (const g of lebende().slice())
         if (!ziele.includes(g)) gemacht += treffen(api.schaden() * faktor * flaeche * (krit ? 2 + (w.kritSchaden || 0) : 1), "mitSchlag", g);
@@ -393,7 +417,10 @@ export function kampfSystem(api) {
 
   // Ein kleiner Zeitschritt. Gibt true zurück, wenn die Welle gewechselt hat.
   let heldArtJetzt = null;
+  let muni = null; // Schüsse in der Munitionskiste
+  let nachladen = 0; // Sekunden, bis die Kiste wieder voll ist
   function zeitschritt(dt) {
+    if (todPause > 0) return void (todPause -= dt), false;
     const schlag = api.schlagZeit();
     const l = api.lauf();
     kampfZeit += dt;
@@ -455,11 +482,29 @@ export function kampfSystem(api) {
     const abstand = schlag / (1 + api.tempo());
     const ziel = naechster();
     const inReichweite = !fern ? ziel.x - heldX <= reichweite(ziel) + 0.005 : ziel.x <= 1.02;
-    spielerUhr = Math.min(abstand, spielerUhr + dt);
-    if (spielerUhr >= abstand && inReichweite) {
+    // Munitionskiste (Fehlerliste BAL-011, Harry 3.12.2026): nach dem letzten Schuss wird nachgeladen.
+    if (muni === null || muni > w.magazin) muni = w.magazin;
+    if (nachladen > 0) {
+      nachladen -= dt;
       spielerUhr = 0;
-      if (aussetzen > 0) aussetzen -= 1;
-      else heldAngriff(heldArtJetzt, fae.schadenFaktor() * schild());
+      if (nachladen <= 0) {
+        nachladen = 0;
+        muni = w.magazin;
+      }
+    } else {
+      spielerUhr = Math.min(abstand, spielerUhr + dt);
+      if (spielerUhr >= abstand && inReichweite) {
+        spielerUhr = 0;
+        if (aussetzen > 0) aussetzen -= 1;
+        else {
+          heldAngriff(heldArtJetzt, fae.schadenFaktor() * schild());
+          muni -= 1;
+          if (muni <= 0 && w.nachladen > 0) {
+            nachladen = w.nachladen;
+            merken({ art: "nachladen" });
+          } else if (muni <= 0) muni = w.magazin;
+        }
+      }
     }
     if (!lebende().length) return welleGeschafft(), true;
     const wut = kampfZeit < bossWutBis ? 1 + (gegner[0].faehigkeiten.find((f) => f.art === "wut") || { wert: 0 }).wert : 1;
@@ -467,7 +512,7 @@ export function kampfSystem(api) {
     const vorne = lebende().sort((a, b) => a.x - b.x).slice(0, angreiferMax);
     for (const g of vorne) {
       if (g.laeuft || g.x > 1.02) continue; // noch unterwegs oder außerhalb des Bildes
-      g.uhr += dt;
+      g.uhr += dt * (1 - (w.kaelte || 0)); // Kälte-Munition: Gegner schlagen langsamer
       if (g.uhr < schlag) continue;
       g.uhr -= schlag;
       g.schlaege = (g.schlaege || 0) + 1; // für die Bewegung: Treffer wechseln zwischen vorderer und hinterer Kralle
@@ -577,6 +622,9 @@ export function kampfSystem(api) {
         spielerLeben: Math.min(max, Math.max(0, spielerLeben)),
         maxLeben: max,
         traenkeDabei: bossKampf ? traenkeDabei : null,
+        muni: muni === null ? api.kampfWerte().magazin : muni,
+        magazin: api.kampfWerte().magazin,
+        nachladen: nachladen > 0 ? 1 - nachladen / Math.max(0.01, api.kampfWerte().nachladen) : 0,
       };
     },
   };

@@ -292,7 +292,7 @@
       "id": "steinzeit-schild",
       "zeitalter": "steinzeit",
       "art": "schild",
-      "name": "Fellschild",
+      "name": "Steinbeutel",
       "schaden": 0,
       "leben": 14
     },
@@ -340,7 +340,7 @@
       "id": "muscheln-schild",
       "zeitalter": "muscheln",
       "art": "schild",
-      "name": "Flechtschild",
+      "name": "Kieselbeutel",
       "schaden": 0,
       "leben": 14
     },
@@ -388,7 +388,7 @@
       "id": "bronzezeit-schild",
       "zeitalter": "bronzezeit",
       "art": "schild",
-      "name": "Bronzeschild",
+      "name": "Pfeilköcher",
       "schaden": 0,
       "leben": 14
     },
@@ -436,7 +436,7 @@
       "id": "muenzen-schild",
       "zeitalter": "muenzen",
       "art": "schild",
-      "name": "Hoplon",
+      "name": "Lederköcher",
       "schaden": 0,
       "leben": 14
     },
@@ -524,7 +524,7 @@
       "id": "rom-schild",
       "zeitalter": "rom",
       "art": "schild",
-      "name": "Scutum",
+      "name": "Bolzenkiste",
       "schaden": 0,
       "leben": 14
     },
@@ -612,7 +612,7 @@
       "id": "mittelalter-schild",
       "zeitalter": "mittelalter",
       "art": "schild",
-      "name": "Wappenschild",
+      "name": "Bolzenköcher",
       "schaden": 0,
       "leben": 14
     },
@@ -708,7 +708,7 @@
       "id": "banken-schild",
       "zeitalter": "banken",
       "art": "schild",
-      "name": "Tartsche",
+      "name": "Pulverhorn",
       "schaden": 0,
       "leben": 14
     },
@@ -796,7 +796,7 @@
       "id": "entdeckungen-schild",
       "zeitalter": "entdeckungen",
       "art": "schild",
-      "name": "Rodela",
+      "name": "Kugelbeutel",
       "schaden": 0,
       "leben": 14
     },
@@ -884,7 +884,7 @@
       "id": "aktien-schild",
       "zeitalter": "aktien",
       "art": "schild",
-      "name": "Messingschild",
+      "name": "Patronentasche",
       "schaden": 0,
       "leben": 14
     },
@@ -972,7 +972,7 @@
       "id": "industrie-schild",
       "zeitalter": "industrie",
       "art": "schild",
-      "name": "Stahlplatten-Schild",
+      "name": "Munitionskiste",
       "schaden": 0,
       "leben": 14
     },
@@ -1060,7 +1060,7 @@
       "id": "fiat-schild",
       "zeitalter": "fiat",
       "art": "schild",
-      "name": "Kreditkarten-Schild",
+      "name": "Magazintasche",
       "schaden": 0,
       "leben": 14
     },
@@ -1148,7 +1148,7 @@
       "id": "digital-schild",
       "zeitalter": "digital",
       "art": "schild",
-      "name": "Bitcoin-Schild",
+      "name": "Energiezelle",
       "schaden": 0,
       "leben": 14
     },
@@ -1257,6 +1257,8 @@
       "boss": 1
     },
     "ratio": 3,
-    "bossQualitaet": 1
+    "bossQualitaet": 1,
+    "spaeter": { "jeStufe": 0.01, "jeZeitalter": 0.15 },
+    "_hinweisSpaeter": "Fehlerliste BAL-010 (Harry 3.12.2026): spät fallen zu wenig Items. Vorschlag Bau-Chat: +1 % je Kampfstufe (Stufe 100 = ×2) und +15 % je Zeitalter (Zeitalter 12 = ×2,65)."
   }
 }
