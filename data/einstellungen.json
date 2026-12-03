@@ -12,6 +12,8 @@
     "alleSekunden": 10
   },
   "kampf": {
+    "ueberschuss": true,
+    "_hinweisUeberschuss": "Balancing-Bericht Testlauf 2 (3.12.2026, Auftrag über die Schaltzentrale): Schaden, der beim Töten übrig bleibt, geht auf den nächsten Gegner über (gegen die Horde-Wand bei Stufe 71). Nicht bei Bossen.",
     "gegnerLebenFaktor": 1,
     "gegnerSchadenFaktor": 1,
     "gegnerJeZeitalter": {

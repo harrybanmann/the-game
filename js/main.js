@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=113";
-import * as speicher from "./speicher.js?v=113";
-import { kampfSystem } from "./kampf.js?v=113";
-import { waffenSystem } from "./waffen.js?v=113";
-import { tierSystem } from "./tiere.js?v=113";
-import { dungeonSystem } from "./dungeons.js?v=113";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=113";
-import { bitcoinSystem } from "./bitcoin.js?v=113";
-import { techSystem } from "./tech.js?v=113";
-import { teileSystem } from "./teile.js?v=113";
-import * as grafik from "./grafik.js?v=113";
-import { haushaltSystem } from "./haushalt.js?v=113";
-import { farmSystem } from "./farm.js?v=113";
-import { reittierSystem } from "./reittiere.js?v=113";
-import { setSystem } from "./sets.js?v=113";
-import { permaSystem } from "./perma.js?v=113";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=113";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=113";
-import { G } from "./gemini.js?v=113";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=113";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=113";
+import { zahl, btc, dauer } from "./format.js?v=114";
+import * as speicher from "./speicher.js?v=114";
+import { kampfSystem } from "./kampf.js?v=114";
+import { waffenSystem } from "./waffen.js?v=114";
+import { tierSystem } from "./tiere.js?v=114";
+import { dungeonSystem } from "./dungeons.js?v=114";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=114";
+import { bitcoinSystem } from "./bitcoin.js?v=114";
+import { techSystem } from "./tech.js?v=114";
+import { teileSystem } from "./teile.js?v=114";
+import * as grafik from "./grafik.js?v=114";
+import { haushaltSystem } from "./haushalt.js?v=114";
+import { farmSystem } from "./farm.js?v=114";
+import { reittierSystem } from "./reittiere.js?v=114";
+import { setSystem } from "./sets.js?v=114";
+import { permaSystem } from "./perma.js?v=114";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=114";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=114";
+import { G } from "./gemini.js?v=114";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=114";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=114";
 
 const $ = (id) => document.getElementById(id);
 
@@ -758,7 +758,7 @@ function zaubererFigur(figur, farbe) {
     },
   };
 }
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=113";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=114";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box, farbe) {
   if (!box || document.hidden) return;
@@ -1610,10 +1610,14 @@ function waffenGeaendert() {
   sichern();
 }
 
-function lagerZeichnen() {
-  const liste = waffen.lagerListe();
+// Balancing Testlauf 2 (3.12.2026): Lager-Zähler und „Alles mergen“ auch bei geschlossenem Fenster aktuell halten.
+function lagerKopf(liste = waffen.lagerListe()) {
   $("lager-titel").textContent = "Lager (" + liste.reduce((n, e) => n + e.anzahl, 0) + ")";
   $("alles-mergen").disabled = !liste.some((e) => e.mergbar);
+}
+function lagerZeichnen() {
+  const liste = waffen.lagerListe();
+  lagerKopf(liste);
   const box = $("lager");
   box.replaceChildren();
   if (!liste.length) return box.append(el("p", "hinweis", "Leer. Was nicht besser ist, landet hier."));
@@ -2738,7 +2742,7 @@ function sprungBeute(n, stufe) {
     // Harry 2.12.2026 („finde keine Items“): auch übersprungene Gegner lassen Ausrüstung fallen.
     if (waffen.beute("normal")) sum.items += 1;
   }
-  if (sum.items) { rasterZeichnen(); if (!$("waffen-fenster").hidden) waffenZeichnen(); }
+  if (sum.items) { rasterZeichnen(); if (!$("waffen-fenster").hidden) waffenZeichnen(); else lagerKopf(); }
   // Harry 3.12.2026: keine Drop-Meldungen oben mehr, die Beute fliegt nur als Bild.
   reittierAnzeigen();
   if (!$("tiere-fenster").hidden) tiereZeichnen();
@@ -2786,6 +2790,7 @@ function itemBeute(gegner) {
   beuteZeigen(gegner, grafik.stueckBild(r.neu.art, zeitalterVon(r.neu.zeitalter), r.neu.id, false));
   if (r.besser) rasterZeichnen();
   if (!$("waffen-fenster").hidden) waffenZeichnen();
+  else lagerKopf();
 }
 
 // Ein Ei fällt sichtbar beim besiegten Gegner auf den Weg und hüpft dann nach unten zum Helden-Knopf.
@@ -3790,10 +3795,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("113");
-    await blattDatenLaden("113");
-    await held2Laden("113");
-    await gegner2Laden("113");
+    weltVersion("114");
+    await blattDatenLaden("114");
+    await held2Laden("114");
+    await gegner2Laden("114");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

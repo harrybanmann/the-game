@@ -356,6 +356,13 @@ export function kampfSystem(api) {
     ziel.leben -= menge;
     if (wie) merken({ art: wie, i: gegner.indexOf(ziel), was });
     if (ziel.leben <= 0) besiegt(ziel);
+    // Balancing Testlauf 2 (3.12.2026): Überschuss-Schaden geht auf den nächsten Gegner über (Horde), nicht bei Bossen.
+    const rest = menge - vorher;
+    const ek = (api.einstellungen && api.einstellungen().kampf) || {};
+    if (rest > 0 && ek.ueberschuss && !bossKampf && !ziel.boss) {
+      const weiter = lebende().sort((a, b) => a.x - b.x)[0];
+      if (weiter) return vorher + treffen(rest, wie ? "mitSchlag" : "", weiter, "ueberschuss");
+    }
     return Math.min(vorher, menge);
   }
 
