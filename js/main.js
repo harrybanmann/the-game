@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=110";
-import * as speicher from "./speicher.js?v=110";
-import { kampfSystem } from "./kampf.js?v=110";
-import { waffenSystem } from "./waffen.js?v=110";
-import { tierSystem } from "./tiere.js?v=110";
-import { dungeonSystem } from "./dungeons.js?v=110";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=110";
-import { bitcoinSystem } from "./bitcoin.js?v=110";
-import { techSystem } from "./tech.js?v=110";
-import { teileSystem } from "./teile.js?v=110";
-import * as grafik from "./grafik.js?v=110";
-import { haushaltSystem } from "./haushalt.js?v=110";
-import { farmSystem } from "./farm.js?v=110";
-import { reittierSystem } from "./reittiere.js?v=110";
-import { setSystem } from "./sets.js?v=110";
-import { permaSystem } from "./perma.js?v=110";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=110";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=110";
-import { G } from "./gemini.js?v=110";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=110";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=110";
+import { zahl, btc, dauer } from "./format.js?v=111";
+import * as speicher from "./speicher.js?v=111";
+import { kampfSystem } from "./kampf.js?v=111";
+import { waffenSystem } from "./waffen.js?v=111";
+import { tierSystem } from "./tiere.js?v=111";
+import { dungeonSystem } from "./dungeons.js?v=111";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=111";
+import { bitcoinSystem } from "./bitcoin.js?v=111";
+import { techSystem } from "./tech.js?v=111";
+import { teileSystem } from "./teile.js?v=111";
+import * as grafik from "./grafik.js?v=111";
+import { haushaltSystem } from "./haushalt.js?v=111";
+import { farmSystem } from "./farm.js?v=111";
+import { reittierSystem } from "./reittiere.js?v=111";
+import { setSystem } from "./sets.js?v=111";
+import { permaSystem } from "./perma.js?v=111";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=111";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=111";
+import { G } from "./gemini.js?v=111";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=111";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=111";
 
 const $ = (id) => document.getElementById(id);
 
@@ -462,7 +462,7 @@ function anzeigeAktualisieren() {
   if (btcDa) $("zaehler-btc").textContent = "₿ " + btc(s.btc.menge) + (farm.imCrash() ? " 📉" : "");
   $("chip-staerke").textContent = "⚔ " + zahl(staerke());
   $("chip-level").textContent = "Lv " + s.level;
-  $("energie-chip").textContent = "⚡ " + stand.gemeinsam.energie.wert;
+  $("energie-chip").textContent = stand.gemeinsam.energie.wert; // Blitz steckt im Gemini-Bild (3.12.2026)
   const f = upgradeFortschritt();
   $("aufstieg-fuellung").style.width = (f.max ? (100 * f.hat) / f.max : 0) + "%";
   $("aufstieg-balken").title = "Aufstieg: Upgrades " + f.voll + "/" + f.anzahl + " auf Höchststufe";
@@ -717,7 +717,7 @@ function zaubererFigur(figur) {
     },
   };
 }
-for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/gegner-zauberer-animation/zaubern-" + i + ".webp?v=110";
+for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/gegner-zauberer-animation/zaubern-" + i + ".webp?v=111";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box) {
   if (!box || document.hidden) return;
@@ -736,9 +736,10 @@ function kampfZeichnen() {
   $("stufe-text").textContent = z.boss
     ? "Boss · Phase " + z.bossPhase
     : ko
-      ? "Kosmos " + ko.welle + (ko.art === "zwischen" ? " · Wächter" : ko.art === "elite" ? " · Elite" : "") + " · ×" + ko.mult.toFixed(2).replace(".", ",")
+      ? "Stockwerk " + ko.welle + (ko.art === "zwischen" ? " · Turm-Wächter" : ko.art === "elite" ? " · Elite" : "") + " · ×" + ko.mult.toFixed(2).replace(".", ",")
       : "Stufe " + z.stufe + "-" + z.welle + (z.besondere === "zwischen" ? " · Anführer" : z.besondere === "elite" ? " · Elite" : "");
-  document.body.classList.toggle("im-kosmos", !!ko);
+  document.body.classList.toggle("im-kosmos", !!ko); // Kosmos heißt seit 3.12.2026 „Endlos-Turm“ (Harry), Kennungen bleiben
+  $("stufe-text").classList.toggle("turm-waechter", !!ko && ko.art === "zwischen");
   // Punkte für die Wellen der Stufe: geschaffte sind gefüllt, die laufende ist größer.
   // Im Kosmos: 10 Punkte je Zehner-Block (die 10. Welle ist der Wächter), die beste Welle ist markiert.
   const punkte = $("wellen-punkte");
@@ -959,7 +960,7 @@ function kampfZeichnen() {
   const knopf = $("boss-knopf");
   if (knopf.dataset.k !== kb) {
     knopf.dataset.k = kb;
-    $("boss-bild").style.backgroundImage = grafik.symbolBild(bereit || z.boss ? "krone" : "schloss");
+    $("boss-bild").style.backgroundImage = G("obere-leiste/" + (bereit || z.boss ? "boss" : "boss-gesperrt")); // Gemini (3.12.2026)
     $("boss-text").textContent = z.boss ? "läuft" : "Boss";
     knopf.classList.toggle("bereit", bereit);
   }
@@ -1259,7 +1260,7 @@ const GRUPPEN = [
     reiter: [
       ["arena", "Kampf", () => kosmosUmschalten(false)],
       // Kosmos (kein Fenster): dieselbe Bühne, aber endlose Wellen (von Anfang an spielbar).
-      ["kosmos-buehne", "Kosmos", () => kosmosUmschalten(true)],
+      ["kosmos-buehne", "Endlos-Turm", () => kosmosUmschalten(true)],
       ["dungeon-fenster", "Dungeons", () => (($("dungeon-ergebnis").textContent = ""), dungeonsZeichnen()), "dungeons"],
     ],
   },
@@ -1320,7 +1321,7 @@ function kosmosUmschalten(an) {
   if (an && kampf.istBoss()) return kurzMeldung("Erst den Boss-Kampf beenden.");
   kampf.kosmos(an);
   const st = kampf.kosmosStand();
-  if (an) kurzMeldung("Kosmos: Welle " + st.welle + " · Geld ×" + st.mult.toFixed(2).replace(".", ",") + (st.beste ? " · Beste Welle " + st.beste : ""));
+  if (an) kurzMeldung("Endlos-Turm: Stockwerk " + st.welle + " · Geld ×" + st.mult.toFixed(2).replace(".", ",") + (st.beste ? " · Bestes Stockwerk " + st.beste : ""));
   kampfZeichnen();
 }
 
@@ -1347,6 +1348,7 @@ function seiteOeffnen(gruppeId, fensterId) {
   for (const rr of offene) {
     const k = el("button", "reiter-knopf" + (rr[0] === r[0] ? " an" : ""), rr[1]);
     k.type = "button";
+    k.dataset.reiter = rr[0];
     k.addEventListener("click", () => seiteOeffnen(g.id, rr[0]));
     leiste.append(k);
   }
@@ -2233,7 +2235,7 @@ function techZeichnen() {
     const k = el("button", "ast-knopf" + (a.id === techAst ? " an" : "") + (offen ? "" : " zu"));
     k.type = "button";
     k.title = a.name;
-    k.style.backgroundImage = !offen ? grafik.symbolBild("schloss") : a.id === "fernkampf" ? grafik.symbolBild("ziel") : G("tech-aeste/" + (a.id === "sets" ? "dungeons" : a.id)); // Fernkampf: Platzhalter, bis die Gemini-Symbole (Ordner 44) da sind // Gemini (3.12.2026)
+    k.style.backgroundImage = !offen ? grafik.symbolBild("schloss") : G("tech-aeste/" + (a.id === "sets" ? "dungeons" : a.id)); // Gemini (3.12.2026), Fernkampf-Ast seit Ordner 44
     k.addEventListener("click", () => {
       techAst = a.id;
       techZeichnen();
@@ -2719,13 +2721,13 @@ function kampfEreignis(name, gegner) {
     return;
   }
   if (name === "kosmosWelle") {
-    if (gegner.welle % 10 === 0) kurzMeldung("Kosmos: Welle " + gegner.welle + " geschafft! Geld jetzt ×" + Math.min(2, gegner.mult + (daten.einstellungen.kosmos?.multJeWelle || 0.02)).toFixed(2).replace(".", ","));
+    if (gegner.welle % 10 === 0) kurzMeldung("Endlos-Turm: Stockwerk " + gegner.welle + " geschafft! Geld jetzt ×" + Math.min(2, gegner.mult + (daten.einstellungen.kosmos?.multJeWelle || 0.02)).toFixed(2).replace(".", ","));
     return;
   }
   if (name === "kosmosNiederlage") {
     // Klare Rückmeldung bei Überforderung (Harry 1.12.2026)
     const rat = gegner.mal >= 3 ? " Du hängst hier fest: Ausrüstung verbessern, Upgrades kaufen oder den Tech-Baum ausbauen." : " Rüste auf: Ausrüstung, Upgrades oder Tech-Baum.";
-    kurzMeldung("Zu schwach für Kosmos-Welle " + gegner.welle + ". Zurück zu Welle " + gegner.zurueck + "." + rat);
+    kurzMeldung("Zu schwach für Stockwerk " + gegner.welle + ". Zurück zu Stockwerk " + gegner.zurueck + "." + rat);
     return;
   }
   if (name === "bossNiederlage") {
@@ -3571,10 +3573,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("110");
-    await blattDatenLaden("110");
-    await held2Laden("110");
-    await gegner2Laden("110");
+    weltVersion("111");
+    await blattDatenLaden("111");
+    await held2Laden("111");
+    await gegner2Laden("111");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

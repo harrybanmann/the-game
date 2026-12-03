@@ -137,7 +137,7 @@ export function kampfSystem(api) {
       if (art0 === "zwischen") {
         const z = c.zwischenBoss || { leben: 6, schaden: 1.5, beute: 10 };
         g.zwischen = true;
-        g.name = "Kosmos-Wächter";
+        g.name = "Turm-Wächter";
         g.leben *= z.leben;
         g.maxLeben *= z.leben;
         g.schaden *= z.schaden;

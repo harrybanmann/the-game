@@ -2,8 +2,8 @@
 // Stil laut Brain: flacher, weicher Cartoon, dicke dunkle Umrisse, runde Formen, wenige Farbflächen.
 // Alles wird aus wenigen Bausteinen erzeugt und mit den Farben des Zeitalters eingefärbt.
 
-import { fernVon } from "./fernwaffen.js?v=110";
-import { G, TIER_DATEI, REITTIER_DATEI, FAEHIGKEIT_DATEI } from "./gemini.js?v=110";
+import { fernVon } from "./fernwaffen.js?v=111";
+import { G, TIER_DATEI, REITTIER_DATEI, FAEHIGKEIT_DATEI } from "./gemini.js?v=111";
 
 const U = "#2e1c12"; // Umriss
 const S = `stroke="${U}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -394,16 +394,17 @@ export function stueckeMelden(liste) {
 // platz: nah, fern, helm, handschuhe, ruestung, stiefel, ring1, ring2, amulett, guertel. id = Stück (für die Variante).
 // Set-Teile aus den Dungeons: dieselben Formen, aber in den Farben des Sets (set = null: leerer Platz).
 export function setTeilBild(teil, set, q = 0) {
+  if (!set) return leerPlatzBild(teil); // Gemini-Umriss für leere Plätze (3.12.2026)
   // Set-Schild = Munitionsbehälter (Grafik-Chat 2.12.2026): Set-Schilde gibt es erst ab Zeitalter 7. Nur Symbol,
   // die Qualität wird wie bei den anderen Set-Teilen darübergezeichnet.
   if (teil === "schild" && set && set.thema) {
     const kraft = Math.max(0, q);
     const auflage = alsBild(["muni", set.thema, kraft].join("|"), () => svg(64, 64, veredelung("schild", kraft, set)));
     const hinten = kraft >= 6 ? ", " + alsBild(["muni-aura"], () => svg(64, 64, aura())) : "";
-    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=110")${hinten}`;
+    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=111")${hinten}`;
   }
-  // Gemini-Set-Teile (3.12.2026) für Berserker und Bollwerk, je Gut und Böse; Set-Waffe = Minigun.
-  if (set && (set.thema === "berserker" || set.thema === "bollwerk") && teil !== "schild") {
+  // Gemini-Set-Teile (3.12.2026) für Berserker, Bollwerk, Sturm und Plünderer, je Gut und Böse; Set-Waffe = Minigun.
+  if (set && ["berserker", "bollwerk", "sturm", "pluenderer"].includes(set.thema) && teil !== "schild") {
     const kraft = Math.max(0, q);
     const datei = `dungeon-sets/${set.thema}-${set.seite || "gut"}/${teil === "waffe" ? "waffe-minigun" : teil}`;
     const auflage = alsBild(["setG", set.thema, kraft].join("|"), () => svg(64, 64, veredelung(teil === "waffe" ? "nah" : teil, kraft, set)));
@@ -452,18 +453,24 @@ export function setWaffeBild(art, set, id) {
 
 // Harry 29.11.2026 (Grafik V70): Item-Symbole aus den Bildern je Zeitalter (bilder/items/z{nr}/{platz}.webp).
 const ITEM_PLAETZE = ["helm", "ruestung", "hose", "handschuhe", "stiefel", "schild", "guertel", "amulett", "ring1", "ring2", "ohrringe"];
+// Leere Plätze: helle Gemini-Umrisse (Grafik-Chat 3.12.2026, Ordner lager-plaetze); Schild-Platz = Munition.
+export function leerPlatzBild(platz) {
+  const n = platz === "schild" ? "munition" : platz === "ring" ? "ring1" : ["nah", "fern"].includes(platz) ? "waffe" : platz;
+  return G("lager-plaetze/" + n);
+}
 export function stueckBild(platz, zeitalter, id, leer) {
+  if (leer) return leerPlatzBild(platz);
   const datei = ITEM_PLAETZE.includes(platz) ? platz : platz === "ring" ? "ring1" : "waffe";
   // Fernwaffen (Grafik-Chat 2.12.2026): eigenes Symbol je Waffe
   const fw = datei === "waffe" && zeitalter ? fernVon(zeitalter.nummer, id) : null;
-  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=110")`;
+  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=111")`;
   // Harry 3.12.2026: der Schild-Platz ist der Munitionsbehälter (eigene Zeichnung, bis die Gemini-Bilder kommen)
   if (platz === "schild" && zeitalter)
     return alsBild(["muni-stueck", zeitalter.id, leer ? 1 : 0].join("|"), () => {
       const m = leer ? { frueh: false, metall: "#b9bec7", akzent: "#a3a8b2", gold: "#b9bec7" } : material(zeitalter);
       return svg(64, 64, `<g opacity="${leer ? 0.55 : 1}">${stueck(zeitalter.nummer <= 6 ? "muni-frueh" : "schild", 0, m)}</g>`);
     });
-  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=110")`;
+  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=111")`;
   const art = platz.startsWith("ring") ? "ring" : platz;
   const v = varianten.get(id) || 0;
   return alsBild(["stueck", art, zeitalter.id, v, leer ? 1 : 0].join("|"), () => {
@@ -856,7 +863,11 @@ const TECH_BILD = {
   nachladen: "uhr", magazin: "beutel", feuerrate: "blitz", mehrfachschuss: "ziel", feuer: "stern", gift: "tropfen", kaelte: "feder",
   durchschlag: "schwert", fernKrit: "ziel", abpraller: "blitz", explosiv: "stern",
 };
-export const techBild = (effektId) => symbolBild(TECH_BILD[effektId] || "tech");
+// Gemini-Symbole (Grafik-Chat 3.12.2026): tech-symbole/<id> und tech-fernkampf/<id>; sonst das alte Symbol.
+const TECH_FERN = ["nachladen", "magazin", "feuerrate", "mehrfachschuss", "feuer", "gift", "kaelte", "durchschlag", "fernKrit", "abpraller", "explosiv"];
+const TECH_GEMINI = ["produktion", "beute", "offline", "rabatt", "brutplatz", "tempo", "schaden", "leben", "tickets", "fpunkte", "techpunkte", "bossEi", "schluepfen", "eier", "supporter", "tradingGewinn", "rechenleistung", "farmRabatt", "offlineMining", "energie", "gehalt", "schuldenBremse", "rechnungen", "aussehen", "sparzins", "schluesselPlatz", "setSelten", "setStaerke", "traenkePlatz", "offlineBeute"];
+export const techBild = (effektId) =>
+  TECH_FERN.includes(effektId) ? G("tech-fernkampf/" + effektId) : TECH_GEMINI.includes(effektId) ? G("tech-symbole/" + effektId) : symbolBild(TECH_BILD[effektId] || "tech");
 const UPGRADE_BILD = {
   klick: "tippen", proSekunde: "beutel", schaden: "schwert", leben: "herz",
   tempo: "uhr", krit: "blitz", kritSchaden: "ziel", block: "schild", ausweichen: "feder", raub: "tropfen", regeneration: "plus", beute: "muenze",
@@ -924,7 +935,7 @@ let eiWeiss = null;
 function eiFaerben(farbe) {
   if (eiLaeuft[farbe]) return;
   eiLaeuft[farbe] = true;
-  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=110"; });
+  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=111"; });
   eiWeiss.then((i) => {
     if (!i) return;
     const c = document.createElement("canvas");
