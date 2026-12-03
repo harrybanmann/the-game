@@ -189,7 +189,9 @@ export function kampfSystem(api) {
       // Harry 25.11.2026 (FINAL Nr. 10): Kein Fernkampf mehr.
       // Harry 29.11.2026: Gegner laufen wieder von rechts auf den Helden zu; nur der Anführer steht (wie der Boss).
       const steht = Number.isFinite(l.stehenAb) && art0 === "zwischen";
-      const art = "nah";
+      // Zauberer (Gemini 3.12.2026): ab Stufe zaubererAb jeder zaubererAlle-te Gegner bleibt auf Abstand und zaubert.
+      const zauberer = !art0 && l.zaubererAlle > 0 && s >= (l.zaubererAb || 1) && i % l.zaubererAlle === l.zaubererAlle - 1;
+      const art = zauberer ? "fern" : "nah";
       const halt = art0 === "zwischen" ? l.bossHalt : l.nahHalt + l.nahAbstand * nahe++;
       const startX = steht ? l.stehenAb + (l.bossExtra || 0) : startOrt(l, i);
       const g = machGegner(d.typen[typ], typ, faktor, beuteFaktor, false, art, startX, halt);

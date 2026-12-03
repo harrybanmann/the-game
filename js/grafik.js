@@ -2,7 +2,8 @@
 // Stil laut Brain: flacher, weicher Cartoon, dicke dunkle Umrisse, runde Formen, wenige Farbflächen.
 // Alles wird aus wenigen Bausteinen erzeugt und mit den Farben des Zeitalters eingefärbt.
 
-import { fernVon } from "./fernwaffen.js?v=107";
+import { fernVon } from "./fernwaffen.js?v=109";
+import { G, TIER_DATEI, REITTIER_DATEI, FAEHIGKEIT_DATEI } from "./gemini.js?v=109";
 
 const U = "#2e1c12"; // Umriss
 const S = `stroke="${U}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -393,7 +394,15 @@ export function setTeilBild(teil, set, q = 0) {
     const kraft = Math.max(0, q);
     const auflage = alsBild(["muni", set.thema, kraft].join("|"), () => svg(64, 64, veredelung("schild", kraft, set)));
     const hinten = kraft >= 6 ? ", " + alsBild(["muni-aura"], () => svg(64, 64, aura())) : "";
-    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=107")${hinten}`;
+    return `${auflage}, url("bilder/fern/muni-${set.thema}.webp?v=109")${hinten}`;
+  }
+  // Gemini-Set-Teile (3.12.2026) für Berserker und Bollwerk, je Gut und Böse; Set-Waffe = Minigun.
+  if (set && (set.thema === "berserker" || set.thema === "bollwerk") && teil !== "schild") {
+    const kraft = Math.max(0, q);
+    const datei = `dungeon-sets/${set.thema}-${set.seite || "gut"}/${teil === "waffe" ? "waffe-minigun" : teil}`;
+    const auflage = alsBild(["setG", set.thema, kraft].join("|"), () => svg(64, 64, veredelung(teil === "waffe" ? "nah" : teil, kraft, set)));
+    const hinten = kraft >= 6 ? ", " + alsBild(["muni-aura"], () => svg(64, 64, aura())) : "";
+    return `${auflage}, ${G(datei)}${hinten}`;
   }
   const art = teil === "waffe" ? "nah" : teil.startsWith("ring") ? "ring" : teil;
   return alsBild(["setteil", art, set ? set.zeitalter : "-", set ? q : 0].join("|"), () => {
@@ -441,8 +450,8 @@ export function stueckBild(platz, zeitalter, id, leer) {
   const datei = ITEM_PLAETZE.includes(platz) ? platz : platz === "ring" ? "ring1" : "waffe";
   // Fernwaffen (Grafik-Chat 2.12.2026): eigenes Symbol je Waffe
   const fw = datei === "waffe" && zeitalter ? fernVon(zeitalter.nummer, id) : null;
-  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=107")`;
-  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=107")`;
+  if (fw) return `url("bilder/fern/${fw.icon}.webp?v=109")`;
+  if (zeitalter && zeitalter.nummer >= 1 && zeitalter.nummer <= 12) return `url("bilder/items/z${zeitalter.nummer}/${datei}.webp?v=109")`;
   const art = platz.startsWith("ring") ? "ring" : platz;
   const v = varianten.get(id) || 0;
   return alsBild(["stueck", art, zeitalter.id, v, leer ? 1 : 0].join("|"), () => {
@@ -754,6 +763,7 @@ const TIERE = {
 };
 
 export function tierBild(id) {
+  if (TIER_DATEI[id]) return G("haustiere/" + TIER_DATEI[id]); // Gemini-Bild (3.12.2026)
   return alsBild("tier|" + id, () => {
     const t = TIERE[id] || T(vier, { c: "#b9a892", ohren: "rund" });
     return svg(104, 100, `<g transform="translate(2,4)">${t.form(t)}</g>`);
@@ -782,6 +792,7 @@ const GELD = {
   digital: () => muenze("#1fe3e3", "$", "#a24bff"),
 };
 export function waehrungBild(zeitalter) {
+  if (zeitalter && GELD[zeitalter.id]) return G("waehrungen/" + zeitalter.id); // Gemini-Bild (3.12.2026)
   return alsBild("geld|" + zeitalter.id, () => svg(64, 64, (GELD[zeitalter.id] || GELD.muenzen)()));
 }
 
@@ -873,6 +884,7 @@ const REITTIERE = {
   hoverwolf: R({ c: "#1b1f4a", ohren: "spitz", schnauze: "lang", maul: "#3a3f7a", robo: true, neon: NEON, schwanz: "busch", sattel: "#1fe3e3" }),
 };
 export function reittierBild(id) {
+  if (REITTIER_DATEI[id]) return G("reittiere/" + REITTIER_DATEI[id]); // Gemini-Bild (3.12.2026)
   return alsBild("reittier|" + id, () => {
     const t = REITTIERE[id] || R({ c: "#b9a892", ohren: "rund" });
     return svg(104, 100, `<g transform="translate(2,4)">${t.form(t)}</g>`);
@@ -887,10 +899,31 @@ const FAEHIGKEIT = {
   flaeche: `<circle cx="32" cy="32" r="8" fill="#ffd54a" ${S3}/><path d="M32,24 V6 M32,40 V58 M24,32 H6 M40,32 H58 M26,26 L12,12 M38,38 L52,52 M38,26 L52,12 M26,38 L12,52" fill="none" stroke="#e8672a" stroke-width="5" stroke-linecap="round"/>`,
   schutz: `<path d="M12,8 H52 V30 Q52,50 32,58 Q12,50 12,30 Z" fill="#6f9ad0" ${S}/><path d="M32,16 V48 M20,30 H44" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
 };
-export function faehigkeitBild(art) {
+export function faehigkeitBild(art, id) {
+  if (id && FAEHIGKEIT_DATEI[id]) return G("faehigkeiten/" + FAEHIGKEIT_DATEI[id]); // Gemini-Bild (3.12.2026)
   return alsBild("faehigkeit|" + art, () => svg(64, 64, FAEHIGKEIT[art] || FAEHIGKEIT.schaden));
 }
+// Gemini-Ei ist weiß: einmal je Seltenheits-Farbe eingefärbt (Farbe multipliziert, Umriss bleibt). Bis es fertig ist, das alte Ei.
+const eiFertig = {}, eiLaeuft = {};
+let eiWeiss = null;
+function eiFaerben(farbe) {
+  if (eiLaeuft[farbe]) return;
+  eiLaeuft[farbe] = true;
+  if (!eiWeiss) eiWeiss = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "bilder/gemini/eier/ei.webp?v=109"; });
+  eiWeiss.then((i) => {
+    if (!i) return;
+    const c = document.createElement("canvas");
+    c.width = i.naturalWidth; c.height = i.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(i, 0, 0);
+    g.globalCompositeOperation = "multiply"; g.fillStyle = farbe; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "destination-in"; g.drawImage(i, 0, 0);
+    eiFertig[farbe] = `url("${c.toDataURL("image/webp")}")`;
+  });
+}
 export function eiBild(farbe) {
+  if (eiFertig[farbe]) return eiFertig[farbe];
+  eiFaerben(farbe);
   return alsBild("ei|" + farbe, () =>
     svg(64, 64, `<path d="M32,6 Q52,6 54,36 Q54,58 32,58 Q10,58 10,36 Q12,6 32,6 Z" fill="${farbe}" ${S}/><path d="M20,24 q4,-10 12,-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7"/><circle cx="40" cy="38" r="5" fill="#fff" opacity="0.35"/><circle cx="26" cy="44" r="3.5" fill="#fff" opacity="0.35"/>`)
   );

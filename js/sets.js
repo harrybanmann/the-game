@@ -12,7 +12,7 @@ export function setSystem(api) {
   const hoechste = () => api.seltenheiten().length - 1;
   const farben = (th) => (api.seitenName && api.seitenName() === "boese" ? th.boese : th.gut);
   // Das „Set“-Objekt für Anzeige und Bilder: Name, Farben der Seite, id als „zeitalter“-Schlüssel für Bild-Zwischenspeicher.
-  const setObjekt = (th) => ({ zeitalter: th.id, thema: th.id, name: th.name, text: th.thema, farbe: farben(th)[0], rand: farben(th)[1] });
+  const setObjekt = (th) => ({ zeitalter: th.id, thema: th.id, name: th.name, text: th.thema, farbe: farben(th)[0], rand: farben(th)[1], seite: api.seitenName && api.seitenName() === "boese" ? "boese" : "gut" });
   // Harry 17.11.2026: Qualität nach Zeitalter – Zeitalter 1 nur grau, jedes weitere Zeitalter schaltet eine Qualität frei.
   const maxQ = () => Math.min(hoechste(), (api.zeitalterNummer ? api.zeitalterNummer() : 99) - 1);
   function wuerfeln(ratio) {
