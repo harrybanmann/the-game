@@ -1260,3 +1260,9 @@ body #kopf #zaehler-btc.chip.btc { height: 24px; line-height: 1; align-items: ce
 .muni-kugel, .muni-kugel.leer { width: 9px; height: 7px; border-radius: 0; box-shadow: none; background: url("../bilder/gemini/munition/kugel.webp?v=112") center / contain no-repeat; }
 .muni-kugel.leer { opacity: 0.3; filter: grayscale(1); }
 .effekt.element { --groesse: 56px; bottom: 30%; background-size: 400% 100%; }
+
+/* Echter Test mit Zeitraffer (Test-Werkzeug, 3.12.2026) */
+#raffer-band { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translateX(-50%); z-index: 50; background: #c0392b; color: #fff; font: 700 11px/1 var(--font-sans, sans-serif); padding: 3px 8px; border-radius: 0 0 8px 8px; pointer-events: none; }
+.raffer-reihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+[data-raffer].an { outline: 3px solid #ffd54a; }
+#raffer-messung { max-height: 240px; overflow: auto; font-size: 10px; background: rgba(0,0,0,.35); color: #e9edf5; padding: 6px; border-radius: 8px; white-space: pre-wrap; }

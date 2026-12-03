@@ -122,6 +122,26 @@
         <button class="knopf klein" type="button" data-test="level">Level +10</button>
         <button class="knopf klein" type="button" data-test="boss">Boss freischalten (Level, Stufe 100)</button>
       </div>
+      <h3>Echter Test mit Zeitraffer (Balancing)</h3>
+      <p class="hinweis">Spielt mit echten Kosten und schneller Uhr. Dein echter Spielstand wird vorher gesichert und kommt beim Beenden zurück. Messwerte: window.theGameMessung.</p>
+      <div id="raffer-aus">
+        <label class="hinweis"><input id="raffer-auffuellen" type="checkbox"> Vorräte auffüllen (wie Test-Modus)</label>
+        <button id="raffer-start" class="knopf klein" type="button">Echter Test ab jetzigem Stand</button>
+        <button id="raffer-neu" class="knopf klein" type="button">Echter Test ganz neu (Steinzeit)</button>
+      </div>
+      <div id="raffer-an" hidden>
+        <p id="raffer-status" class="hinweis"></p>
+        <div class="raffer-reihe">
+          <button class="knopf klein" type="button" data-raffer="1">×1</button>
+          <button class="knopf klein" type="button" data-raffer="10">×10</button>
+          <button class="knopf klein" type="button" data-raffer="20">×20</button>
+          <button class="knopf klein" type="button" data-raffer="50">×50</button>
+        </div>
+        <button id="raffer-messung-knopf" class="knopf klein" type="button">Messung anzeigen</button>
+        <pre id="raffer-messung" hidden></pre>
+        <button id="raffer-protokoll" class="knopf klein" type="button">Protokoll als Datei sichern</button>
+        <button id="raffer-ende" class="knopf rot" type="button">Echten Test beenden (echter Stand zurück)</button>
+      </div>
       <button class="knopf rot" type="button" data-schliessen="menue">Zurück</button>
     </div>
   </div>
