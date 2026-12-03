@@ -808,7 +808,7 @@ function kampfZeichnen() {
         figur.classList.add("blatt-figur", "g2-figur", "g2-" + g2Art);
         box.classList.add("g2-box", "g2-" + g2Art);
         figur.style.height = G2_HOEHE[g2Art] + "px";
-        box._g2 = gegner2Figur(figur, g2Art !== "normal" ? zeitalter().nummer : g.bild || zeitalter().nummer, G2_MASS[g2Art], G2_TON[g2Art]);
+        box._g2 = gegner2Figur(figur, g2Art !== "normal" ? zeitalter().nummer : g.bild || zeitalter().nummer, G2_MASS[g2Art], G2_TON[g2Art], !!g.boss);
       } else if (blatt) {
         const m = g.boss ? MASS.boss : g.zwischen ? MASS.anfuehrer : MASS.gegner;
         figur.classList.add("blatt-figur");

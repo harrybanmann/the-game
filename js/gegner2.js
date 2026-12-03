@@ -55,10 +55,15 @@ function takt() {
 
 // Baut die Figur in das Element "figur" (Fußpunkt = Mitte der Unterkante). nr = Zeitalter des Bildes (1–12).
 // toenung: Farbe mit Deckkraft (z. B. "rgba(170,20,30,.3)") oder leer.
-export function gegner2Figur(figur, nr, mass, toenung) {
+// boss: eigene Boss-Streifen aus den Gemini-Boss-Teilen (Grafik-Chat 3.12.2026), falls für das Zeitalter vorhanden.
+export function gegner2Figur(figur, nr, mass, toenung, boss) {
+  const eigen = !!(boss && meta.boss && meta.boss.zeitalter.includes(nr));
+  const M = eigen ? { ...meta, ...meta.boss } : meta;
+  const datei = (eigen ? "boss-z" : "z") + nr;
+  if (eigen) toenung = "";
   const s = (mass || GEGNER2_MASS) / meta.pxJeLokal; // CSS-Pixel je Bild-Pixel
-  const w = meta.fw * s;
-  const h = meta.fh * s;
+  const w = M.fw * s;
+  const h = M.fh * s;
   const d = document.createElement("div");
   d.className = "g2";
   const stellen = (fw, fh, fx, fy) => {
@@ -68,11 +73,11 @@ export function gegner2Figur(figur, nr, mass, toenung) {
     d.style.left = `calc(50% - ${(1 - fx) * fw}px)`;
     d.style.bottom = -(1 - fy) * fh + "px";
   };
-  stellen(w, h, meta.fussX, meta.fussY);
-  d.style.backgroundImage = `url("bilder/gegner2/z${nr}.webp?v=${meta.version}")`;
-  d.style.backgroundSize = `${meta.fw * meta.spalten * s}px ${meta.fh * 3 * s}px`;
+  stellen(w, h, M.fussX, M.fussY);
+  d.style.backgroundImage = `url("bilder/gegner2/${datei}.webp?v=${meta.version}")`;
+  d.style.backgroundSize = `${M.fw * M.spalten * s}px ${M.fh * 3 * s}px`;
   figur.append(d);
-  if (toenung) getoentesBild("z" + nr, toenung).then((u) => u && !tot && (d.style.backgroundImage = u));
+  if (toenung) getoentesBild(datei, toenung).then((u) => u && !tot && (d.style.backgroundImage = u));
 
   let anim = null;
   let art = "";
@@ -131,12 +136,12 @@ export function gegner2Figur(figur, nr, mass, toenung) {
       tot = true;
       kampfAus();
       if (anim) anim.cancel();
-      const T = meta.tod;
+      const T = M.tod;
       const tw = T.fw * s, th = T.fh * s;
       stellen(tw, th, T.fussX, T.fussY);
-      d.style.backgroundImage = `url("bilder/gegner2/z${nr}-tod.webp?v=${meta.version}")`;
+      d.style.backgroundImage = `url("bilder/gegner2/${datei}-tod.webp?v=${meta.version}")`;
       d.style.backgroundSize = `${T.fw * T.n * s}px ${th}px`;
-      if (toenung) getoentesBild("z" + nr + "-tod", toenung).then((u) => u && (d.style.backgroundImage = u));
+      if (toenung) getoentesBild(datei + "-tod", toenung).then((u) => u && (d.style.backgroundImage = u));
       anim = d.animate([{ backgroundPosition: "0px 0px" }, { backgroundPosition: `${-T.n * tw}px 0px` }], {
         duration: T.sek * 1000,
         iterations: 1,
@@ -162,4 +167,5 @@ export function gegner2TodVorladen(nr) {
   if (!meta) return;
   const i = new Image();
   i.src = `bilder/gegner2/z${nr}-tod.webp?v=${meta.version}`;
+  if (meta.boss && meta.boss.zeitalter.includes(nr)) new Image().src = `bilder/gegner2/boss-z${nr}-tod.webp?v=${meta.version}`;
 }
