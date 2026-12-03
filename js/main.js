@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=112";
-import * as speicher from "./speicher.js?v=112";
-import { kampfSystem } from "./kampf.js?v=112";
-import { waffenSystem } from "./waffen.js?v=112";
-import { tierSystem } from "./tiere.js?v=112";
-import { dungeonSystem } from "./dungeons.js?v=112";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=112";
-import { bitcoinSystem } from "./bitcoin.js?v=112";
-import { techSystem } from "./tech.js?v=112";
-import { teileSystem } from "./teile.js?v=112";
-import * as grafik from "./grafik.js?v=112";
-import { haushaltSystem } from "./haushalt.js?v=112";
-import { farmSystem } from "./farm.js?v=112";
-import { reittierSystem } from "./reittiere.js?v=112";
-import { setSystem } from "./sets.js?v=112";
-import { permaSystem } from "./perma.js?v=112";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=112";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=112";
-import { G } from "./gemini.js?v=112";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=112";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=112";
+import { zahl, btc, dauer } from "./format.js?v=113";
+import * as speicher from "./speicher.js?v=113";
+import { kampfSystem } from "./kampf.js?v=113";
+import { waffenSystem } from "./waffen.js?v=113";
+import { tierSystem } from "./tiere.js?v=113";
+import { dungeonSystem } from "./dungeons.js?v=113";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=113";
+import { bitcoinSystem } from "./bitcoin.js?v=113";
+import { techSystem } from "./tech.js?v=113";
+import { teileSystem } from "./teile.js?v=113";
+import * as grafik from "./grafik.js?v=113";
+import { haushaltSystem } from "./haushalt.js?v=113";
+import { farmSystem } from "./farm.js?v=113";
+import { reittierSystem } from "./reittiere.js?v=113";
+import { setSystem } from "./sets.js?v=113";
+import { permaSystem } from "./perma.js?v=113";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=113";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=113";
+import { G } from "./gemini.js?v=113";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=113";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=113";
 
 const $ = (id) => document.getElementById(id);
 
@@ -758,7 +758,7 @@ function zaubererFigur(figur, farbe) {
     },
   };
 }
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=112";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=113";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box, farbe) {
   if (!box || document.hidden) return;
@@ -3790,10 +3790,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("112");
-    await blattDatenLaden("112");
-    await held2Laden("112");
-    await gegner2Laden("112");
+    weltVersion("113");
+    await blattDatenLaden("113");
+    await held2Laden("113");
+    await gegner2Laden("113");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
