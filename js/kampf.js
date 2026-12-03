@@ -53,7 +53,9 @@ export function kampfSystem(api) {
   function machGegner(vorlage, typ, faktor, beuteFaktor, boss, art, x, halt) {
     // Harry 2.12.2026: Gegner haben mehr Leben und machen mehr Schaden (Faktoren in einstellungen.kampf, Vorschlag ×2 / ×1,5).
     const ek = (api.einstellungen && api.einstellungen().kampf) || {};
-    const mL = ek.gegnerLebenFaktor || 1, mS = ek.gegnerSchadenFaktor || 1;
+    // Balancing-Bericht 3.12.2026: zusätzlich eine Staffel je Zeitalter (einstellungen.kampf.gegnerJeZeitalter).
+    const st = ek.gegnerJeZeitalter, za = Math.max(1, Math.min(12, api.zeitalterNummer ? api.zeitalterNummer() : 1)) - 1;
+    const mL = (ek.gegnerLebenFaktor || 1) * ((st && st.leben && st.leben[za]) || 1), mS = (ek.gegnerSchadenFaktor || 1) * ((st && st.schaden && st.schaden[za]) || 1);
     return {
       boss,
       typ,

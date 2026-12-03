@@ -18,9 +18,9 @@
   {
     "id": "sammler",
     "name": "Sammler",
-    "text": "+5 {w} pro Sekunde",
+    "text": "+1 {w} pro Sekunde",
     "wirkung": "proSekunde",
-    "wertProStufe": 5.0,
+    "wertProStufe": 1.0,
     "grundKosten": 15,
     "kostenFaktor": 1.63,
     "maxStufe": 10
