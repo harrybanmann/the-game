@@ -57,7 +57,7 @@
           "wert": 0.5,
           "alle": 8,
           "dauer": 3,
-          "text": "Prometheus schleudert Feuer: mehr Schaden!"
+          "text": "Der Alpha-Schamane schleudert Feuer: mehr Schaden!"
         }
       ]
     }
@@ -119,7 +119,7 @@
           "wert": 0.5,
           "alle": 8,
           "dauer": 3,
-          "text": "Hermes weicht flink aus: halber Schaden!"
+          "text": "Der Muschel-König weicht flink aus: halber Schaden!"
         }
       ]
     }
@@ -181,7 +181,7 @@
           "wert": 0,
           "alle": 9,
           "dauer": 1,
-          "text": "Hammurabi verkündet ein Gesetz: du setzt einen Schlag aus!"
+          "text": "Der Bronze-Pharao verkündet ein Gesetz: du setzt einen Schlag aus!"
         }
       ]
     }
@@ -243,7 +243,7 @@
           "wert": 0.1,
           "alle": 7,
           "dauer": 0,
-          "text": "Krösus heilt sich mit Gold!"
+          "text": "Der Münz-Tyrann heilt sich mit Gold!"
         }
       ]
     }
@@ -305,7 +305,7 @@
           "wert": 0.6,
           "alle": 8,
           "dauer": 3,
-          "text": "Caesar ruft die Legion: mehr Schaden!"
+          "text": "Der Imperator ruft die Legion: mehr Schaden!"
         },
         {
           "id": "lorbeer",
@@ -313,7 +313,7 @@
           "wert": 0.08,
           "alle": 10,
           "dauer": 0,
-          "text": "Caesar setzt den Lorbeer auf und heilt sich!"
+          "text": "Der Imperator setzt den Lorbeer auf und heilt sich!"
         }
       ]
     }
@@ -375,7 +375,7 @@
           "wert": 0.7,
           "alle": 7,
           "dauer": 3,
-          "text": "Dschingis Khan stürmt an: mehr Schaden!"
+          "text": "Der Raubritter-Fürst stürmt an: mehr Schaden!"
         },
         {
           "id": "pfeilhagel",
@@ -445,7 +445,7 @@
           "wert": 0.1,
           "alle": 8,
           "dauer": 0,
-          "text": "Medici nimmt einen Kredit auf und heilt sich!"
+          "text": "Der Großbankier nimmt einen Kredit auf und heilt sich!"
         },
         {
           "id": "tresor",
@@ -453,7 +453,7 @@
           "wert": 0.5,
           "alle": 10,
           "dauer": 3,
-          "text": "Medici verschanzt sich im Tresor: halber Schaden!"
+          "text": "Der Großbankier verschanzt sich im Tresor: halber Schaden!"
         }
       ]
     }
@@ -515,7 +515,7 @@
           "wert": 0,
           "alle": 7,
           "dauer": 1,
-          "text": "Blackbeard betäubt dich kurz!"
+          "text": "Der Piraten-Admiral betäubt dich kurz!"
         },
         {
           "id": "rum",
@@ -523,7 +523,7 @@
           "wert": 0.08,
           "alle": 10,
           "dauer": 0,
-          "text": "Blackbeard trinkt Rum und heilt sich!"
+          "text": "Der Piraten-Admiral trinkt Rum und heilt sich!"
         }
       ]
     }
@@ -585,7 +585,7 @@
           "wert": 0.8,
           "alle": 8,
           "dauer": 3,
-          "text": "John Law bläht die Blase auf: mehr Schaden!"
+          "text": "Der Börsen-Baron bläht die Blase auf: mehr Schaden!"
         },
         {
           "id": "flucht",
@@ -593,7 +593,7 @@
           "wert": 0.5,
           "alle": 9,
           "dauer": 3,
-          "text": "John Law flieht: halber Schaden!"
+          "text": "Der Börsen-Baron flieht: halber Schaden!"
         }
       ]
     }
@@ -655,7 +655,7 @@
           "wert": 0.5,
           "alle": 8,
           "dauer": 3,
-          "text": "Rockefeller baut ein Monopol: halber Schaden!"
+          "text": "Der Stahl-Magnat baut ein Monopol: halber Schaden!"
         },
         {
           "id": "oel",
@@ -663,7 +663,7 @@
           "wert": 0.1,
           "alle": 9,
           "dauer": 0,
-          "text": "Rockefeller pumpt Öl und heilt sich!"
+          "text": "Der Stahl-Magnat pumpt Öl und heilt sich!"
         }
       ]
     }
@@ -725,7 +725,7 @@
           "wert": 0,
           "alle": 8,
           "dauer": 1,
-          "text": "Nixon-Schock: du setzt einen Schlag aus!"
+          "text": "Geld-Schock: du setzt einen Schlag aus!"
         },
         {
           "id": "druckerpresse",
@@ -733,7 +733,7 @@
           "wert": 0.12,
           "alle": 10,
           "dauer": 0,
-          "text": "Nixon druckt Geld und heilt sich!"
+          "text": "Der Zentralbank-Chef druckt Geld und heilt sich!"
         }
       ]
     }
@@ -796,7 +796,7 @@
           "wert": 0,
           "alle": 7,
           "dauer": 1,
-          "text": "Der Satoshi-Schatten hackt dich: du setzt aus!"
+          "text": "Der Krypto-Overlord hackt dich: du setzt aus!"
         },
         {
           "id": "halving",
@@ -804,7 +804,7 @@
           "wert": 1.0,
           "alle": 9,
           "dauer": 3,
-          "text": "Halving! Der Schatten macht doppelten Schaden!"
+          "text": "Halving! Der Overlord macht doppelten Schaden!"
         },
         {
           "id": "blockchain",
@@ -812,7 +812,7 @@
           "wert": 0.1,
           "alle": 11,
           "dauer": 0,
-          "text": "Der Schatten repariert die Blockchain und heilt sich!"
+          "text": "Der Overlord repariert die Blockchain und heilt sich!"
         }
       ]
     }

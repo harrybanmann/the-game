@@ -19,6 +19,8 @@
     "gegnerJeZeitalter": {
       "leben": [1.1, 4.2, 5.6, 8.4, 12, 17, 24, 33, 45, 61, 80, 105],
       "schaden": [1.15, 1.8, 2.6, 3.7, 5.1, 7.0, 9.6, 13, 18, 25, 35, 51],
+      "bossLeben": [1.1, 2.1, 4.0, 8.4, 12, 17, 24, 33, 45, 61, 80, 105],
+      "_hinweisBoss": "Balancing-Bericht V116 Testlauf 4 (4.12.2026, Harrys Ja über die Schaltzentrale): Zeitalter-Boss eigenes Leben je Zeitalter (Z2 4,2 -> 2,1, Z3 5,6 -> 4,0), sonst wie leben.",
       "_hinweis": "Balancing-Bericht Testlauf 1 (3.12.2026, Harrys Ja über die Schaltzentrale): statt global Leben x6 / Schaden x2,5 eine Staffel je Zeitalter aus der Balancing-Tabelle vom 25.11. (Abschnitt 2). Zeitalter 1 auf den gemessenen Zielwert (Boss etwa 3.300 Leben / 21 Schaden, Kampf 20-30 s). Gilt für alle Gegner, Bosse und den Endlos-Turm. Vorschläge, Testlauf 2 prüft."
     },
     "_hinweisGegnerFaktor": "Harry 2.12.2026: Gegner mehr Leben und mehr Schaden (gilt für alle Gegner, Bosse und Kosmos). Erst x2/x1,5, dann (Harry: immer noch One-Hit) x6/x2,5 und Wachstum je Zeitalter x10 statt x3 (staerkeFaktor). Zahlen sind Vorschläge des Bau-Chats. Seit 3.12.2026 (Balancing-Bericht Testlauf 1): beide wieder 1, dafür Staffel gegnerJeZeitalter und staerkeFaktor zurück auf x3.",
@@ -89,12 +91,12 @@
       "phasen": [
         {
           "ab": 0.66,
-          "schaden": 1.3,
+          "schaden": 1.15,
           "tempo": 1.25
         },
         {
           "ab": 0.33,
-          "schaden": 1.6,
+          "schaden": 1.3,
           "tempo": 1.5
         }
       ],

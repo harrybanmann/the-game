@@ -55,7 +55,7 @@ export function kampfSystem(api) {
     const ek = (api.einstellungen && api.einstellungen().kampf) || {};
     // Balancing-Bericht 3.12.2026: zusätzlich eine Staffel je Zeitalter (einstellungen.kampf.gegnerJeZeitalter).
     const st = ek.gegnerJeZeitalter, za = Math.max(1, Math.min(12, api.zeitalterNummer ? api.zeitalterNummer() : 1)) - 1;
-    const mL = (ek.gegnerLebenFaktor || 1) * ((st && st.leben && st.leben[za]) || 1), mS = (ek.gegnerSchadenFaktor || 1) * ((st && st.schaden && st.schaden[za]) || 1);
+    const mL = (ek.gegnerLebenFaktor || 1) * ((st && (boss && st.bossLeben ? st.bossLeben[za] : st.leben && st.leben[za])) || 1), mS = (ek.gegnerSchadenFaktor || 1) * ((st && st.schaden && st.schaden[za]) || 1);
     return {
       boss,
       typ,

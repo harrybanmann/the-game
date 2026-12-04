@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=116";
-import * as speicher from "./speicher.js?v=116";
-import { kampfSystem } from "./kampf.js?v=116";
-import { waffenSystem } from "./waffen.js?v=116";
-import { tierSystem } from "./tiere.js?v=116";
-import { dungeonSystem } from "./dungeons.js?v=116";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=116";
-import { bitcoinSystem } from "./bitcoin.js?v=116";
-import { techSystem } from "./tech.js?v=116";
-import { teileSystem } from "./teile.js?v=116";
-import * as grafik from "./grafik.js?v=116";
-import { haushaltSystem } from "./haushalt.js?v=116";
-import { farmSystem } from "./farm.js?v=116";
-import { reittierSystem } from "./reittiere.js?v=116";
-import { setSystem } from "./sets.js?v=116";
-import { permaSystem } from "./perma.js?v=116";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=116";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=116";
-import { G } from "./gemini.js?v=116";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=116";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=116";
+import { zahl, btc, dauer } from "./format.js?v=117";
+import * as speicher from "./speicher.js?v=117";
+import { kampfSystem } from "./kampf.js?v=117";
+import { waffenSystem } from "./waffen.js?v=117";
+import { tierSystem } from "./tiere.js?v=117";
+import { dungeonSystem } from "./dungeons.js?v=117";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=117";
+import { bitcoinSystem } from "./bitcoin.js?v=117";
+import { techSystem } from "./tech.js?v=117";
+import { teileSystem } from "./teile.js?v=117";
+import * as grafik from "./grafik.js?v=117";
+import { haushaltSystem } from "./haushalt.js?v=117";
+import { farmSystem } from "./farm.js?v=117";
+import { reittierSystem } from "./reittiere.js?v=117";
+import { setSystem } from "./sets.js?v=117";
+import { permaSystem } from "./perma.js?v=117";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=117";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=117";
+import { G } from "./gemini.js?v=117";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=117";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=117";
 
 const $ = (id) => document.getElementById(id);
 
@@ -758,7 +758,7 @@ function zaubererFigur(figur, farbe) {
     },
   };
 }
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=116";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=117";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box, farbe) {
   if (!box || document.hidden) return;
@@ -3352,7 +3352,8 @@ function sammelbuchZeichnen() {
   };
   const za = (id) => zeitalterVon(id).nummer;
   abschnitt("Haustiere", daten.tiere.tiere.map((t) => ({ name: t.name, bild: grafik.tierBild(t.id), rang: sb.tiere[t.id], za: za(t.zeitalter) })));
-  abschnitt("Reittiere", daten.reittiere.liste.map((t) => ({ name: t.name, bild: grafik.reittierBild(t.id), rang: sb.reittiere[t.id], za: za(t.zeitalter) })));
+  // Reittiere sind pausiert (FINAL Frage 18): im Sammelbuch ausgeblendet (Fehlersuche V116, 4.12.2026).
+  if (false) abschnitt("Reittiere", daten.reittiere.liste.map((t) => ({ name: t.name, bild: grafik.reittierBild(t.id), rang: sb.reittiere[t.id], za: za(t.zeitalter) })));
   const teile = [];
   for (const th of sets.themen())
     for (const teil of daten.dungeons.set.teile)
@@ -3826,10 +3827,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("116");
-    await blattDatenLaden("116");
-    await held2Laden("116");
-    await gegner2Laden("116");
+    weltVersion("117");
+    await blattDatenLaden("117");
+    await held2Laden("117");
+    await gegner2Laden("117");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
