@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=118";
-import * as speicher from "./speicher.js?v=118";
-import { kampfSystem } from "./kampf.js?v=118";
-import { waffenSystem } from "./waffen.js?v=118";
-import { tierSystem } from "./tiere.js?v=118";
-import { dungeonSystem } from "./dungeons.js?v=118";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=118";
-import { bitcoinSystem } from "./bitcoin.js?v=118";
-import { techSystem } from "./tech.js?v=118";
-import { teileSystem } from "./teile.js?v=118";
-import * as grafik from "./grafik.js?v=118";
-import { haushaltSystem } from "./haushalt.js?v=118";
-import { farmSystem } from "./farm.js?v=118";
-import { reittierSystem } from "./reittiere.js?v=118";
-import { setSystem } from "./sets.js?v=118";
-import { permaSystem } from "./perma.js?v=118";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=118";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=118";
-import { G } from "./gemini.js?v=118";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=118";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=118";
+import { zahl, btc, dauer } from "./format.js?v=119";
+import * as speicher from "./speicher.js?v=119";
+import { kampfSystem } from "./kampf.js?v=119";
+import { waffenSystem } from "./waffen.js?v=119";
+import { tierSystem } from "./tiere.js?v=119";
+import { dungeonSystem } from "./dungeons.js?v=119";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=119";
+import { bitcoinSystem } from "./bitcoin.js?v=119";
+import { techSystem } from "./tech.js?v=119";
+import { teileSystem } from "./teile.js?v=119";
+import * as grafik from "./grafik.js?v=119";
+import { haushaltSystem } from "./haushalt.js?v=119";
+import { farmSystem } from "./farm.js?v=119";
+import { reittierSystem } from "./reittiere.js?v=119";
+import { setSystem } from "./sets.js?v=119";
+import { permaSystem } from "./perma.js?v=119";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=119";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=119";
+import { G } from "./gemini.js?v=119";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=119";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=119";
 
 const $ = (id) => document.getElementById(id);
 
@@ -758,7 +758,7 @@ function zaubererFigur(figur, farbe) {
     },
   };
 }
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=118";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=119";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box, farbe) {
   if (!box || document.hidden) return;
@@ -3583,7 +3583,7 @@ function echtTestStarten(neu) {
   sichern();
   try {
     localStorage.setItem(ECHT_SICHERUNG, localStorage.getItem("the-game-spielstand") || "");
-    localStorage.setItem(ECHT_TEST, JSON.stringify({ faktor: 1, auffuellen: $("raffer-auffuellen").checked, start: echtJetzt(), versatz: 0, neu }));
+    localStorage.setItem(ECHT_TEST, JSON.stringify({ faktor: 1, auffuellen: $("raffer-auffuellen").checked, start: echtJetzt(), echtStart: echtJetzt(), versatz: 0, neu }));
     localStorage.setItem(ECHT_PROTOKOLL, "[]");
     if (neu) localStorage.removeItem("the-game-spielstand");
   } catch {
@@ -3613,7 +3613,15 @@ function rafferSetzen(f) {
   rafferMerken();
   rafferAnzeige();
 }
+// 1:05:09 oder 12:34 (Minuten:Sekunden), ab einem Tag mit „T“.
+function uhrText(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), t = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sek = s % 60;
+  const zwei = (n) => String(n).padStart(2, "0");
+  return (t ? t + " T " : "") + (h || t ? h + ":" + zwei(m) : m) + ":" + zwei(sek);
+}
 function rafferAnzeige() {
+  $("test-knopf").textContent = raffer ? "⏩ ×" + raffer.faktor : "⏩ Test";
+  $("test-knopf").classList.toggle("an", !!raffer);
   $("raffer-aus").hidden = !!raffer;
   $("raffer-an").hidden = !raffer;
   let band = $("raffer-band");
@@ -3624,7 +3632,10 @@ function rafferAnzeige() {
   }
   if (band) band.hidden = !raffer;
   if (!raffer) return;
-  band.textContent = "ECHTER TEST ×" + raffer.faktor + (raffer.auffuellen ? " · aufgefüllt" : "");
+  // Harry 4.12.2026: Uhr – wie lange läuft der Test in echt, und wie viel Spielzeit ist das.
+  const echtMs = echtJetzt() - (raffer.echtStart || raffer.start), spielMs = Date.now() - raffer.start;
+  band.textContent = "TEST ×" + raffer.faktor + " · echt " + uhrText(echtMs) + " · Spiel " + uhrText(spielMs);
+  $("raffer-uhr").innerHTML = `<div><span>Echte Zeit</span><b>${uhrText(echtMs)}</b></div><div><span>Spielzeit</span><b>${uhrText(spielMs)}</b></div><div><span>Tempo</span><b>×${raffer.faktor}</b></div>`;
   $("raffer-status").textContent = "Läuft seit " + spielMinuten() + " Spiel-Minuten, Zeitraffer ×" + raffer.faktor + (raffer.auffuellen ? ", Vorräte werden aufgefüllt." : ", echte Kosten.");
   for (const b of document.querySelectorAll("[data-raffer]")) b.classList.toggle("an", +b.dataset.raffer === raffer.faktor);
 }
@@ -3768,7 +3779,12 @@ function knoepfeVerbinden() {
   testAnzeige();
   messHaken();
   rafferAnzeige();
-  if (raffer) setInterval(rafferAnzeige, 5000);
+  if (raffer) setInterval(rafferAnzeige, 1000);
+  $("test-knopf").addEventListener("click", () => fensterZeigen("test-fenster"));
+  $("test-menue-knopf").addEventListener("click", () => {
+    fensterSchliessen("menue");
+    fensterZeigen("test-fenster");
+  });
   $("sicherung-knopf").addEventListener("click", sicherungInfo);
   $("energie-chip").addEventListener("click", energieInfo);
   $("aufstieg-balken").addEventListener("click", bossTippen);
@@ -3827,10 +3843,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("118");
-    await blattDatenLaden("118");
-    await held2Laden("118");
-    await gegner2Laden("118");
+    weltVersion("119");
+    await blattDatenLaden("119");
+    await held2Laden("119");
+    await gegner2Laden("119");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
