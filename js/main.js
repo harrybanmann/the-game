@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=119";
-import * as speicher from "./speicher.js?v=119";
-import { kampfSystem } from "./kampf.js?v=119";
-import { waffenSystem } from "./waffen.js?v=119";
-import { tierSystem } from "./tiere.js?v=119";
-import { dungeonSystem } from "./dungeons.js?v=119";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=119";
-import { bitcoinSystem } from "./bitcoin.js?v=119";
-import { techSystem } from "./tech.js?v=119";
-import { teileSystem } from "./teile.js?v=119";
-import * as grafik from "./grafik.js?v=119";
-import { haushaltSystem } from "./haushalt.js?v=119";
-import { farmSystem } from "./farm.js?v=119";
-import { reittierSystem } from "./reittiere.js?v=119";
-import { setSystem } from "./sets.js?v=119";
-import { permaSystem } from "./perma.js?v=119";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=119";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=119";
-import { G } from "./gemini.js?v=119";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=119";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=119";
+import { zahl, btc, dauer } from "./format.js?v=120";
+import * as speicher from "./speicher.js?v=120";
+import { kampfSystem } from "./kampf.js?v=120";
+import { waffenSystem } from "./waffen.js?v=120";
+import { tierSystem } from "./tiere.js?v=120";
+import { dungeonSystem } from "./dungeons.js?v=120";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=120";
+import { bitcoinSystem } from "./bitcoin.js?v=120";
+import { techSystem } from "./tech.js?v=120";
+import { teileSystem } from "./teile.js?v=120";
+import * as grafik from "./grafik.js?v=120";
+import { haushaltSystem } from "./haushalt.js?v=120";
+import { farmSystem } from "./farm.js?v=120";
+import { reittierSystem } from "./reittiere.js?v=120";
+import { setSystem } from "./sets.js?v=120";
+import { permaSystem } from "./perma.js?v=120";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=120";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=120";
+import { G } from "./gemini.js?v=120";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=120";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=120";
 
 const $ = (id) => document.getElementById(id);
 
@@ -758,7 +758,7 @@ function zaubererFigur(figur, farbe) {
     },
   };
 }
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=119";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=120";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box, farbe) {
   if (!box || document.hidden) return;
@@ -2272,7 +2272,8 @@ function btcZeichnen() {
 // ---------- Tech-Baum ----------
 
 function techZeiten() {
-  for (const feld of document.querySelectorAll(".tech-knoten.laeuft .tech-stand")) {
+  // Seit dem Baum-Bild (4.12.2026) heißen die Knöpfe baum-knoten: Restzeit dort anzeigen.
+  for (const feld of document.querySelectorAll(".baum-knoten.laeuft .baum-stand")) {
     const l = tech.laeuft(techAst);
     feld.textContent = l ? dauer(Math.max(0, Math.ceil((l.bis - Date.now()) / 1000))) : "";
   }
@@ -2313,8 +2314,8 @@ function techZeichnen() {
   baum.style.backgroundImage = G("baeume/tech-baum");
   const lauf = tech.laeuft(a.id);
   for (let eb = 1; eb <= tech.ebenen(); eb++) {
-    const offen = astOffen && tech.ebeneOffen(a.id, eb);
     for (let nr = 1; nr <= 3; nr++) {
+      const offen = astOffen && tech.knotenOffen(a.id, eb, nr);
       const k = tech.knoten(a.id, eb, nr);
       const st = tech.stufe(k.id);
       const voll = st >= tech.maxStufe();
@@ -2365,7 +2366,7 @@ function techInfo(astId, eb, nr) {
     const k = tech.knoten(astId, eb, nr);
     const st = tech.stufe(k.id);
     const voll = st >= tech.maxStufe();
-    const offen = tech.ebeneOffen(astId, eb);
+    const offen = tech.knotenOffen(astId, eb, nr);
     const lauf = tech.laeuft(astId);
     const hier = !!lauf && lauf.knoten === k.id;
     return {
@@ -2376,7 +2377,7 @@ function techInfo(astId, eb, nr) {
       zeilen: [
         k.effekt.text + " je Stufe.",
         marken([["Stufe " + st + "/" + tech.maxStufe()], voll ? ["fertig"] : ["⚗ " + tech.kosten(k)], voll ? ["Ebene " + eb] : ["⏱ " + dauer(tech.dauer(k))]]),
-        !offen ? "Gesperrt: erst Zeitalter " + eb + " und jeden Knoten der Ebene davor einmal erforschen." : hier ? "Wird gerade erforscht." : lauf ? "In diesem Ast läuft schon eine Forschung." : "",
+        !offen ? "Gesperrt: erst Zeitalter " + eb + (eb > 2 ? " und den Knoten darunter einmal erforschen." : ".") : hier ? "Wird gerade erforscht." : lauf ? "In diesem Ast läuft schon eine Forschung." : "",
       ],
       knoepfe: [
         {
@@ -3843,10 +3844,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("119");
-    await blattDatenLaden("119");
-    await held2Laden("119");
-    await gegner2Laden("119");
+    weltVersion("120");
+    await blattDatenLaden("120");
+    await held2Laden("120");
+    await gegner2Laden("120");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }

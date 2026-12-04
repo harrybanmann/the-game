@@ -43,6 +43,13 @@ export function techSystem(api) {
     for (let nr = 1; nr <= d().knotenJeEbene; nr++) if (stufe(knotenId(astId, ebene - 1, nr)) < 1) return false;
     return true;
   }
+  // Harry 4.12.2026: „Jeder Ast sollte skillbar sein“. Im Baum-Bild ist jede der 6 Spalten ein eigener Strang:
+  // ein Knoten braucht nur das Zeitalter und den Knoten darunter in derselben Spalte (Ebene − 2, gleiche Nummer).
+  function knotenOffen(astId, ebene, nr) {
+    if (!astOffen(astId) || api.zeitalterNummer() < ebene) return false;
+    if (ebene <= 2) return true;
+    return stufe(knotenId(astId, ebene - 2, nr)) >= 1;
+  }
 
   const kosten = (k) => Math.ceil(d().kosten.grund * Math.pow(d().kosten.ebeneFaktor, k.ebene - 1) * (stufe(k.id) + 1));
   const dauer = (k) =>
@@ -55,6 +62,7 @@ export function techSystem(api) {
     dauer,
     astOffen,
     ebeneOffen,
+    knotenOffen,
     aeste: () => d().aeste,
     ebenen: () => d().ebenen,
     knotenJeEbene: () => d().knotenJeEbene,
@@ -70,7 +78,7 @@ export function techSystem(api) {
     starten(astId, ebene, nr) {
       const k = knoten(astId, ebene, nr);
       if (t().laeuft[astId]) return "In diesem Ast läuft schon eine Forschung.";
-      if (!ebeneOffen(astId, ebene)) return "Diese Ebene ist noch gesperrt.";
+      if (!knotenOffen(astId, ebene, nr)) return "Dieser Knoten ist noch gesperrt.";
       if (stufe(k.id) >= d().maxStufe) return "Schon auf Höchststufe.";
       if (t().punkte < kosten(k)) return "Zu wenig Tech-Punkte. Gegner lassen manchmal welche fallen.";
       t().punkte -= kosten(k);

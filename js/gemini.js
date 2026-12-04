@@ -1,6 +1,6 @@
 // Bilder aus Gemini (Grafik-Chat, 3.12.2026, 426 Bilder; Harry: „Alles einbauen“), verkleinert in bilder/gemini/.
 // Zuordnung Spiel-Kennung -> Dateiname, wo die Namen abweichen.
-export const V = "?v=119";
+export const V = "?v=120";
 // Volle Adresse, damit das Bild auch in CSS-Variablen (z. B. --geld-bild in style.css) richtig gefunden wird.
 const BASIS = typeof document !== "undefined" ? new URL(".", document.baseURI).href : "";
 export const G = (pfad) => `url("${BASIS}bilder/gemini/${pfad}.webp${V}")`;
