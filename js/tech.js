@@ -12,7 +12,9 @@ export function techSystem(api) {
 
   function knoten(astId, ebene, nr) {
     const a = ast(astId);
-    const effekt = a.effekte[(3 * (ebene - 1) + (nr - 1)) % a.effekte.length];
+    // Feste Knoten (Harry 4.12.2026): a.fest["Ebene-Nr"] = Wirkungs-Id, z. B. Beute-Glück und Qualitäts-Funke.
+    const fest = a.fest && a.fest[ebene + "-" + nr];
+    const effekt = (fest && (a.festEffekte || []).find((e) => e.id === fest)) || a.effekte[(3 * (ebene - 1) + (nr - 1)) % a.effekte.length];
     return { id: knotenId(astId, ebene, nr), ast: astId, ebene, nr, effekt };
   }
 
@@ -21,7 +23,7 @@ export function techSystem(api) {
   function wert(effektId) {
     let summe = 0;
     for (const a of d().aeste) {
-      const e = a.effekte.find((x) => x.id === effektId);
+      const e = a.effekte.find((x) => x.id === effektId) || (a.festEffekte || []).find((x) => x.id === effektId);
       if (!e) continue;
       for (let eb = 1; eb <= d().ebenen; eb++)
         for (let nr = 1; nr <= d().knotenJeEbene; nr++) {

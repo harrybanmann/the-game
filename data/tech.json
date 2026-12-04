@@ -58,7 +58,26 @@
           "text": "+4 % Forschungs-Tempo",
           "wert": 0.04
         }
-      ]
+      ],
+      "fest": {
+        "3-2": "beuteGlueck",
+        "6-2": "qualitaetsFunke"
+      },
+      "festEffekte": [
+        {
+          "id": "beuteGlueck",
+          "name": "Beute-Glück",
+          "text": "+2 % Drop-Chance für Items (relativ, höchstens +10 %)",
+          "wert": 0.02
+        },
+        {
+          "id": "qualitaetsFunke",
+          "name": "Qualitäts-Funke",
+          "text": "+2 % Chance, dass ein Item eine Qualität höher startet (höchstens +10 %, nie über die Höchste des Zeitalters)",
+          "wert": 0.02
+        }
+      ],
+      "_hinweisFest": "Harry 4.12.2026 (Schaltzentrale, Beschluss-Beute-Glueck-Qualitaets-Funke-04-12): Beute-Glück auf Ebene 3 Knoten 2, Qualitäts-Funke auf Ebene 6 Knoten 2 (ersetzen die Wiederholungen „Bessere Preise“ und „Brutplatz“). Kosten und Dauer nach der normalen Formel: 99 Punkte / 2,2 Std. und 569 Punkte / 10,6 Std."
     },
     {
       "id": "fernkampf",

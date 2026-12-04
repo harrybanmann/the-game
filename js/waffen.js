@@ -225,6 +225,8 @@ export function waffenSystem(api) {
       if (Math.random() >= (b.chance[art] || 0) * (api.dropBonus ? 1 + api.dropBonus() : 1)) return null;
       const neu = neuesStueck(art === "boss" ? b.bossQualitaet : 0);
       if (!neu) return null;
+      // Qualitäts-Funke (Tech, Harry 4.12.2026): höchstens 1 Stufe höher, nie über die höchste Qualität des Zeitalters.
+      if (api.qualitaetsFunke && neu.seltenheit < maxSelten() && Math.random() < api.qualitaetsFunke()) neu.seltenheit += 1;
       const besser = einsortieren(neu);
       return { neu: werte(neu), besser };
     },
