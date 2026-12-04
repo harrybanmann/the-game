@@ -23,18 +23,24 @@ const ORIG = {
   "z7-pistole": [1569, 818], "z7-muskete": [2373, 508], "z8-donnerbuechse": [1653, 727],
   "z9-repetiergewehr": [1959, 469], "z10-gatling": [1826, 884], "z10-dreibein": [1202, 1145],
   "z11-sturmgewehr": [2311, 715], "z11-huelse": [469, 142], "z12-plasmagewehr": [1469, 612],
+  // Grafik-Chat 4.12.2026: eigene Fernwaffen für Zeitalter 1, 3 und 6
+  "z1-speerschleuder": [1622, 241], "z1-speer": [1995, 213],
+  "z3-kompositbogen-ruhe": [325, 1332], "z3-kompositbogen-gespannt": [558, 1331], "z3-pfeil": [742, 129],
+  "z6-armbrust-gespannt": [1238, 594], "z6-armbrust-entspannt": [1205, 575], "z6-bolzen": [693, 127],
 };
 
 // Je Zeitalter die Fernwaffe(n). Bei zwei Waffen (Zeitalter 4 und 7) entscheidet die Vorlage des Stücks (item in data/waffen.json).
 export const FERN = {
-  // Zeitalter 1, 3 und 6: Platzhalter mit den Bildern der Nachbar-Zeitalter, bis die Gemini-Bilder
-  // (Speerschleuder, Kompositbogen, Armbrust) da sind (Harry 2.12.2026: nur noch Fernkampf).
-  1: [{ id: "z1-schleuder", name: "Wurfschleuder", typ: "schleuder", icon: "z2-gestreckt", bilder: ["z2-haengend", "z2-gestreckt", "z2-stein"] }],
-  3: [{ id: "z3-bogen", name: "Kurzbogen", typ: "bogen", icon: "z4-bogen-ruhe", bilder: ["z4-bogen-ruhe", "z4-bogen-gespannt", "z4-pfeil"],
-    griff: H(440, 420), hoehe: 200 * ST, ruhe: { g: [137, 487], n: [12, 487] }, gespannt: { g: [494, 475], n: [6, 475] }, pfeilNocke: [6, 46], tempo: 1500 * ST }],
-  6: [{ id: "z6-armbrust", name: "Armbrust", typ: "gewehr", icon: "z5-gespannt", bilder: ["z5-gespannt", "z5-entspannt", "z5-bolzen"],
-    faust: H(322, 464), griff: [270, 309], stuetze: [650, 350], muendung: [1173, 250], laenge: 150 * ST,
-    bolzen: { auf: [451, 234], laenge: 120 * ST, tempo: 1250 * ST, nachladen: 0.9 }, kick: 10 * ST, neigung: 0.05, abklingen: 6, blitz: 0 }],
+  // Zeitalter 1, 3 und 6: eigene Gemini-Bilder (Grafik-Chat 4.12.2026). Die Kennungen bleiben, damit Spielstände passen.
+  // Speerschleuder wie die Balliste: der Speer liegt auf und fliegt beim Wurf los.
+  1: [{ id: "z1-schleuder", name: "Speerschleuder", typ: "gewehr", icon: "icon-z1", bilder: ["z1-speerschleuder", "z1-speerschleuder", "z1-speer"],
+    faust: H(322, 464), griff: [250, 135], stuetze: [700, 110], muendung: [1600, 135], laenge: 170 * ST,
+    bolzen: { auf: [380, 92], laenge: 190 * ST, tempo: 1100 * ST, nachladen: 0.9 }, kick: 8 * ST, neigung: 0.05, abklingen: 6, blitz: 0 }],
+  3: [{ id: "z3-bogen", name: "Kompositbogen", typ: "bogen", icon: "icon-z3", bilder: ["z3-kompositbogen-ruhe", "z3-kompositbogen-gespannt", "z3-pfeil"],
+    griff: H(440, 420), hoehe: 200 * ST, ruhe: { g: [240, 665], n: [22, 665] }, gespannt: { g: [470, 665], n: [12, 665] }, pfeilNocke: [8, 64], tempo: 1500 * ST }],
+  6: [{ id: "z6-armbrust", name: "Armbrust", typ: "gewehr", icon: "icon-z6", bilder: ["z6-armbrust-gespannt", "z6-armbrust-entspannt", "z6-bolzen"],
+    faust: H(322, 464), griff: [400, 330], stuetze: [800, 330], muendung: [1120, 245], laenge: 150 * ST,
+    bolzen: { auf: [470, 238], laenge: 110 * ST, tempo: 1250 * ST, nachladen: 0.9 }, kick: 10 * ST, neigung: 0.05, abklingen: 6, blitz: 0 }],
   2: [{ id: "schleuder", name: "Steinschleuder", typ: "schleuder", icon: "z2-gestreckt", bilder: ["z2-haengend", "z2-gestreckt", "z2-stein"] }],
   4: [
     { id: "bogen", item: "xiphos", name: "Bogen", typ: "bogen", icon: "z4-bogen-ruhe", bilder: ["z4-bogen-ruhe", "z4-bogen-gespannt", "z4-pfeil"],
@@ -159,7 +165,7 @@ export function fernAnim(w, B) {
       S.geladen = 0;
       S.nach = w.bolzen.nachladen;
       const a = L.w2(w.bolzen.auf[0], w.bolzen.auf[1]);
-      S.flug.push({ x: a.x, y: a.y, vx: w.bolzen.tempo, vy: -30 * ST, g: 120 * ST, bild: "z5-bolzen", laenge: w.bolzen.laenge });
+      S.flug.push({ x: a.x, y: a.y, vx: w.bolzen.tempo, vy: -30 * ST, g: 120 * ST, bild: w.bilder[2], bolzen: true, laenge: w.bolzen.laenge });
       return;
     }
     if (w.plasma) {
@@ -193,7 +199,7 @@ export function fernAnim(w, B) {
         P2.warte = t + Math.min(0.35, (S.abstand || 1) * 0.45);
       } else if (w.typ === "bogen" || w.typ === "zwille") {
         const n = lage.vollNocke;
-        if (w.typ === "bogen") S.flug.push({ x: n.x, y: n.y, vx: w.tempo, vy: 0, g: 0, bild: "z4-pfeil", pfeil: true });
+        if (w.typ === "bogen") S.flug.push({ x: n.x, y: n.y, vx: w.tempo, vy: 0, g: 0, bild: w.bilder[2], pfeil: true });
         else S.flug.push({ x: n.x, y: n.y, vx: w.tempo, vy: -60 * ST, g: 160 * ST, bild: "z4-stein", stein: w.stein, rot: 0, vr: 14 });
       } else if (w.typ === "schleuder") {
         const p = lage.tasche;
@@ -367,7 +373,7 @@ export function fernAnim(w, B) {
         cx.drawImage(B[n], -w.griff[0] * L.s, -w.griff[1] * L.s, iw * L.s, ih * L.s);
         cx.restore();
         if (w.bolzen && S.geladen) {
-          const p = B["z5-bolzen"], [pw0, ph0] = O("z5-bolzen"), pw = w.bolzen.laenge, ph = (pw * ph0) / pw0, a = L.w2(w.bolzen.auf[0], w.bolzen.auf[1]);
+          const p = B[w.bilder[2]], [pw0, ph0] = O(w.bilder[2]), pw = w.bolzen.laenge, ph = (pw * ph0) / pw0, a = L.w2(w.bolzen.auf[0], w.bolzen.auf[1]);
           cx.save(); cx.translate(a.x, a.y); cx.rotate(L.a); cx.drawImage(p, 0, -ph / 2, pw, ph); cx.restore();
         }
         faust(true, L.fx, L.fy, L.a);
@@ -399,8 +405,8 @@ export function fernAnim(w, B) {
         cx.drawImage(B[n], L.g.x - P.g[0] * L.bs, L.g.y - P.g[1] * L.bs, iw * L.bs, ih * L.bs);
         if (L.aufgelegt) {
           if (w.typ === "bogen") {
-            const [pw, ph] = O("z4-pfeil");
-            cx.drawImage(B["z4-pfeil"], L.nocke.x - w.pfeilNocke[0] * L.bs, L.nocke.y - w.pfeilNocke[1] * L.bs, pw * L.bs, ph * L.bs);
+            const [pw, ph] = O(w.bilder[2]);
+            cx.drawImage(B[w.bilder[2]], L.nocke.x - w.pfeilNocke[0] * L.bs, L.nocke.y - w.pfeilNocke[1] * L.bs, pw * L.bs, ph * L.bs);
           } else cx.drawImage(B["z4-stein"], L.nocke.x + 2 * ST - w.stein / 2, L.nocke.y - w.stein / 2, w.stein, w.stein);
         }
         faust(true, L.nocke.x - 4 * ST, L.nocke.y + 2 * ST, 0);
@@ -433,8 +439,8 @@ export function fernAnim(w, B) {
         cx.restore();
       }
       for (const f of S.flug) {
-        if (f.bild === "z4-pfeil") { const [pw, ph] = O("z4-pfeil"), s = L.bs || 1; cx.drawImage(B["z4-pfeil"], f.x - w.pfeilNocke[0] * s, f.y - w.pfeilNocke[1] * s, pw * s, ph * s); }
-        else if (f.bild === "z5-bolzen") { const [pw0, ph0] = O("z5-bolzen"), pw = f.laenge, ph = (pw * ph0) / pw0; cx.save(); cx.translate(f.x, f.y); cx.rotate(Math.atan2(f.vy, f.vx)); cx.drawImage(B["z5-bolzen"], -pw * 0.2, -ph / 2, pw, ph); cx.restore(); }
+        if (f.pfeil) { const [pw, ph] = O(f.bild), s = L.bs || 1; cx.drawImage(B[f.bild], f.x - w.pfeilNocke[0] * s, f.y - w.pfeilNocke[1] * s, pw * s, ph * s); }
+        else if (f.bolzen) { const [pw0, ph0] = O(f.bild), pw = f.laenge, ph = (pw * ph0) / pw0; cx.save(); cx.translate(f.x, f.y); cx.rotate(Math.atan2(f.vy, f.vx)); cx.drawImage(B[f.bild], -pw * 0.2, -ph / 2, pw, ph); cx.restore(); }
         else if (f.stein) { const [sw, sh] = O(f.bild); cx.save(); cx.translate(f.x, f.y); cx.rotate(f.rot); cx.drawImage(B[f.bild], -f.stein / 2, -f.stein / 2, f.stein, (f.stein * sh) / sw); cx.restore(); }
         else if (f.plasma) {
           cx.save(); cx.globalCompositeOperation = "lighter";

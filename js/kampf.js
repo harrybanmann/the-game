@@ -394,7 +394,7 @@ export function kampfSystem(api) {
     const flaeche = Math.min(1, api.faehigkeiten().flaeche(art) + (w.explosiv || 0));
     if (flaeche > 0)
       for (const g of lebende().slice())
-        if (!ziele.includes(g)) gemacht += treffen(api.schaden() * faktor * flaeche * (krit ? 2 + (w.kritSchaden || 0) : 1), "mitSchlag", g);
+        if (!ziele.includes(g)) gemacht += treffen(api.schaden() * faktor * flaeche * (krit ? 2 + (w.kritSchaden || 0) : 1), "mitSchlag", g, "flaeche");
     if (w.raub > 0 && gemacht > 0) spielerLeben = Math.min(api.maxLeben(), spielerLeben + gemacht * w.raub);
   }
 
@@ -479,12 +479,12 @@ export function kampfSystem(api) {
     const fae = api.faehigkeiten();
     fae.schritt(dt, {
       treffen: (m, was) => treffen(m, "zauber", null, was),
-      heilen: (anteil, was) => {
+      heilen: (anteil, was, id) => {
         const max = api.maxLeben();
         spielerLeben = Math.min(max, spielerLeben + max * anteil);
-        merken({ art: "heldZauber", was });
+        merken({ art: "heldZauber", was, id });
       },
-      zeigen: (was) => merken({ art: "heldZauber", was }),
+      zeigen: (was, id) => merken({ art: "heldZauber", was, id }),
     });
     if (!lebende().length) return welleGeschafft(), true;
     // Held: Reittier und Ausrüstung machen ihn schneller. Die Uhr läuft immer, zugeschlagen wird nur in Reichweite.

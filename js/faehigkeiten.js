@@ -180,11 +180,11 @@ export function faehigkeitenSystem(api) {
         uhren[key] = 0;
         const k = staerke(e);
         if (v.art === "schaden") kampf.treffen(api.grundSchaden() * v.wert * k, v.id);
-        else if (v.art === "heilung") kampf.heilen(v.wert * k, "heilung");
+        else if (v.art === "heilung") kampf.heilen(v.wert * k, "heilung", v.id);
         else if (v.art === "staerke") {
           staerkeBis = zeit + v.dauer;
           staerkeWert = v.wert * k;
-          kampf.zeigen("staerke");
+          kampf.zeigen("staerke", v.id);
         } else if (v.art === "schutz") {
           schutzBis = zeit + v.dauer;
           schutzWert = Math.min(0.9, v.wert * k);

@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=120";
-import * as speicher from "./speicher.js?v=120";
-import { kampfSystem } from "./kampf.js?v=120";
-import { waffenSystem } from "./waffen.js?v=120";
-import { tierSystem } from "./tiere.js?v=120";
-import { dungeonSystem } from "./dungeons.js?v=120";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=120";
-import { bitcoinSystem } from "./bitcoin.js?v=120";
-import { techSystem } from "./tech.js?v=120";
-import { teileSystem } from "./teile.js?v=120";
-import * as grafik from "./grafik.js?v=120";
-import { haushaltSystem } from "./haushalt.js?v=120";
-import { farmSystem } from "./farm.js?v=120";
-import { reittierSystem } from "./reittiere.js?v=120";
-import { setSystem } from "./sets.js?v=120";
-import { permaSystem } from "./perma.js?v=120";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=120";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=120";
-import { G } from "./gemini.js?v=120";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=120";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=120";
+import { zahl, btc, dauer } from "./format.js?v=121";
+import * as speicher from "./speicher.js?v=121";
+import { kampfSystem } from "./kampf.js?v=121";
+import { waffenSystem } from "./waffen.js?v=121";
+import { tierSystem } from "./tiere.js?v=121";
+import { dungeonSystem } from "./dungeons.js?v=121";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=121";
+import { bitcoinSystem } from "./bitcoin.js?v=121";
+import { techSystem } from "./tech.js?v=121";
+import { teileSystem } from "./teile.js?v=121";
+import * as grafik from "./grafik.js?v=121";
+import { haushaltSystem } from "./haushalt.js?v=121";
+import { farmSystem } from "./farm.js?v=121";
+import { reittierSystem } from "./reittiere.js?v=121";
+import { setSystem } from "./sets.js?v=121";
+import { permaSystem } from "./perma.js?v=121";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=121";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=121";
+import { G } from "./gemini.js?v=121";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=121";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=121";
 
 const $ = (id) => document.getElementById(id);
 
@@ -630,7 +630,7 @@ function wortZeigen(box, text, farbe) {
 // Gemini-Effekte (3.12.2026): Bildfolgen als waagerechte Streifen (6 Bilder, Zustände 8) in bilder/gemini/<pfad>.webp.
 function effekt(box, pfad, o = {}) {
   if (!box || document.hidden) return null;
-  const n = pfad.startsWith("effekte-gegner-zustand") ? 8 : pfad.startsWith("effekte-gegner-neu") ? 4 : 6;
+  const n = pfad.startsWith("effekte-gegner-zustand") ? 8 : pfad.startsWith("effekte-gegner-neu") || pfad.startsWith("effekte-faehigkeiten-neu") ? 4 : 6;
   const e = el("span", "effekt" + (o.klasse ? " " + o.klasse : ""));
   e.style.backgroundImage = G(pfad);
   e.style.backgroundSize = n * 100 + "% 100%";
@@ -645,10 +645,10 @@ function effekt(box, pfad, o = {}) {
 // Gegner-Effekte (Grafik-Chat 3.12.2026, Vorschlag): mit Feuer-, Gift- oder Kälte-Munition aus dem Fernkampf-Ast
 // zeigt ein Treffer kurz Brennen, Gift oder Eis am Gegner (je Treffer eine der geskillten Arten, höchstens 1 je 0,6 s).
 function elementZeigen(box) {
-  if (!box || document.hidden || (box._elementBis || 0) > Date.now()) return;
+  if (!box || document.hidden || (box._elementBis || 0) > performance.now()) return;
   const arten = [["feuer", "brennen"], ["gift", "gift"], ["kaelte", "eis"]].filter(([t]) => tech.wert(t) > 0);
   if (!arten.length) return;
-  box._elementBis = Date.now() + 600;
+  box._elementBis = performance.now() + 600;
   effekt(box, "effekte-gegner-neu/" + arten[Math.floor(Math.random() * arten.length)][1], { klasse: "element", dauer: 480 });
 }
 
@@ -758,7 +758,7 @@ function zaubererFigur(figur, farbe) {
     },
   };
 }
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=120";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=121";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box, farbe) {
   if (!box || document.hidden) return;
@@ -943,6 +943,13 @@ function kampfZeichnen() {
           elementZeigen(zielBox);
         }
         else hiebSpur(zielBox);
+      } else if (e.art === "mitSchlag" && ziel && e.was === "flaeche") {
+        // Passive Fläche (Wirbelschlag / Pfeilhagel): Pfeilhagel-Effekt, höchstens einmal je 0,5 s und Gegner.
+        if ((zielBox._flaecheBis || 0) < performance.now()) {
+          zielBox._flaecheBis = performance.now() + 500;
+          effekt(zielBox, "effekte-faehigkeiten-neu/" + (puppe.fernwaffe() ? "pfeilhagel" : "wirbelschlag"), { groesse: "90px", dauer: 420 });
+        }
+        blitz(zielBox, "treff");
       } else if (e.art === "mitSchlag" && ziel) {
         if (puppe.fernwaffe()) blitz(zielBox, e.was === "explosiv" ? "feuer" : "treff");
         else hiebSpur(zielBox);
@@ -979,6 +986,7 @@ function kampfZeichnen() {
       else if (e.art === "zauber" && ziel) {
         // Fähigkeit mit Schaden: Stein und Feuerball fliegen, der Doppelschlag ist ein zweiter, gelber Hieb.
         if (e.was === "doppelschlag" || e.was === "feuerball") effekt(zielBox, "effekte-faehigkeiten/" + e.was, { groesse: "110px", dauer: 500 });
+        else if (e.was === "steinwurf") effekt(zielBox, "effekte-faehigkeiten-neu/steinwurf", { groesse: "100px", dauer: 480 }); // Grafik-Chat 4.12.2026
         if (e.was === "doppelschlag") hiebSpur(zielBox, "gelb");
         else geschoss(heldOrt + 20, ort(ziel), false, e.was === "feuerball" ? "feuer" : "stein", e.was === "feuerball");
         blitz(zielBox, e.was === "feuerball" ? "feuer" : "treff");
@@ -986,7 +994,10 @@ function kampfZeichnen() {
       else if (e.art === "heldZauber") {
         blitz(spielerBox, e.was);
         // Heilung: Lebensquelle-Effekt; Schutz: Steinhaut (Gemini 3.12.2026)
-        if (e.was === "heilung") effekt(spielerBox, "effekte-faehigkeiten/lebensquelle", { groesse: "110px", dauer: 600 });
+        // Grafik-Chat 4.12.2026: Heilkräuter und Kriegsschrei haben eigene Effekte (4 Bilder).
+        if (e.was === "heilung" && e.id === "kraeuter") effekt(spielerBox, "effekte-faehigkeiten-neu/heilkraeuter", { groesse: "110px", dauer: 600 });
+        else if (e.was === "heilung") effekt(spielerBox, "effekte-faehigkeiten/lebensquelle", { groesse: "110px", dauer: 600 });
+        else if (e.was === "staerke") effekt(spielerBox, "effekte-faehigkeiten-neu/kriegsschrei", { groesse: "120px", dauer: 600 });
         else if (e.was === "schutz") effekt(spielerBox, "effekte-faehigkeiten/steinhaut", { groesse: "110px", dauer: 600 });
         if (e.was === "heilung") wortZeigen(spielerBox, "+", "#6fe08a");
       }
@@ -3844,10 +3855,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("120");
-    await blattDatenLaden("120");
-    await held2Laden("120");
-    await gegner2Laden("120");
+    weltVersion("121");
+    await blattDatenLaden("121");
+    await held2Laden("121");
+    await gegner2Laden("121");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
