@@ -1,24 +1,24 @@
-import { zahl, btc, dauer } from "./format.js?v=115";
-import * as speicher from "./speicher.js?v=115";
-import { kampfSystem } from "./kampf.js?v=115";
-import { waffenSystem } from "./waffen.js?v=115";
-import { tierSystem } from "./tiere.js?v=115";
-import { dungeonSystem } from "./dungeons.js?v=115";
-import { faehigkeitenSystem } from "./faehigkeiten.js?v=115";
-import { bitcoinSystem } from "./bitcoin.js?v=115";
-import { techSystem } from "./tech.js?v=115";
-import { teileSystem } from "./teile.js?v=115";
-import * as grafik from "./grafik.js?v=115";
-import { haushaltSystem } from "./haushalt.js?v=115";
-import { farmSystem } from "./farm.js?v=115";
-import { reittierSystem } from "./reittiere.js?v=115";
-import { setSystem } from "./sets.js?v=115";
-import { permaSystem } from "./perma.js?v=115";
-import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=115";
-import { held2, held2Laden, gesichtNamen } from "./held.js?v=115";
-import { G } from "./gemini.js?v=115";
-import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=115";
-import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=115";
+import { zahl, btc, dauer } from "./format.js?v=116";
+import * as speicher from "./speicher.js?v=116";
+import { kampfSystem } from "./kampf.js?v=116";
+import { waffenSystem } from "./waffen.js?v=116";
+import { tierSystem } from "./tiere.js?v=116";
+import { dungeonSystem } from "./dungeons.js?v=116";
+import { faehigkeitenSystem } from "./faehigkeiten.js?v=116";
+import { bitcoinSystem } from "./bitcoin.js?v=116";
+import { techSystem } from "./tech.js?v=116";
+import { teileSystem } from "./teile.js?v=116";
+import * as grafik from "./grafik.js?v=116";
+import { haushaltSystem } from "./haushalt.js?v=116";
+import { farmSystem } from "./farm.js?v=116";
+import { reittierSystem } from "./reittiere.js?v=116";
+import { setSystem } from "./sets.js?v=116";
+import { permaSystem } from "./perma.js?v=116";
+import { blattDatenLaden, gegnerBlatt, blattFigur, MASS } from "./blatt.js?v=116";
+import { held2, held2Laden, gesichtNamen } from "./held.js?v=116";
+import { G } from "./gemini.js?v=116";
+import { gegner2Laden, gegner2Da, gegner2Figur } from "./gegner2.js?v=116";
+import { weltZeigen, weltLaufen, weltVersion } from "./welt.js?v=116";
 
 const $ = (id) => document.getElementById(id);
 
@@ -758,7 +758,7 @@ function zaubererFigur(figur, farbe) {
     },
   };
 }
-for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=115";
+for (const f of ZAUBER_FARBEN) for (let i = 1; i <= 6; i++) new Image().src = "bilder/gemini/" + zauberPfad(f, "zaubern-" + i) + ".webp?v=116";
 // Einschlag beim Helden: 3 Einzelbilder nacheinander.
 function einschlag(box, farbe) {
   if (!box || document.hidden) return;
@@ -2297,41 +2297,67 @@ function techZeichnen() {
     });
     reiter.append(k);
   }
+  // Harry 4.12.2026: Tech-Baum als Gemini-Bild (Grafik-Chat 3.12.2026). Die 36 Kreise oben sind die 12 Ebenen mit je
+  // 3 Forschungen (je Reihe von unten zwei Ebenen: links 3, rechts 3), die 6 Kreise am Stamm sind die Äste, unten die Punkte.
+  reiter.hidden = true;
   const box = $("tech-ebenen");
   box.replaceChildren();
   const a = tech.aeste().find((x) => x.id === techAst);
+  const astOffen = tech.astOffen(a.id);
   box.append(el("div", "tech-ast-name", a.name));
-  if (!tech.astOffen(a.id)) {
+  if (!astOffen) {
     const grund = { farm: "mit dem Trading (Zeitalter 9)", haushalt: "mit der Firma (Zeitalter 8)", dungeons: "mit den Dungeons" }[a.offen];
     box.append(el("p", "hinweis", "Öffnet sich " + (grund || "später") + "."));
-    return;
   }
-  const baum = el("div", "tech-baum");
+  const baum = el("div", "baum-bild tech");
+  baum.style.backgroundImage = G("baeume/tech-baum");
   const lauf = tech.laeuft(a.id);
   for (let eb = 1; eb <= tech.ebenen(); eb++) {
-    const offen = tech.ebeneOffen(a.id, eb);
-    const knoten = (nr) => {
+    const offen = astOffen && tech.ebeneOffen(a.id, eb);
+    for (let nr = 1; nr <= 3; nr++) {
       const k = tech.knoten(a.id, eb, nr);
       const st = tech.stufe(k.id);
       const voll = st >= tech.maxStufe();
-      const laeuft = !!lauf && lauf.knoten === k.id;
-      const knopf = el("button", "tech-knoten" + (voll ? " voll" : "") + (offen ? "" : " zu") + (laeuft ? " laeuft" : ""));
-      knopf.type = "button";
-      const rund = el("span", "tech-rund");
-      rund.style.backgroundImage = grafik.techBild(k.effekt.id);
-      knopf.append(rund, el("span", "tech-stand", voll ? "Max" : st + "/" + tech.maxStufe()));
+      const reihe = Math.floor((eb - 1) / 2), spalte = ((eb - 1) % 2) * 3 + (nr - 1);
+      const knopf = baumKnopf("baum-knoten" + (voll ? " voll" : "") + (offen ? "" : " zu") + (lauf && lauf.knoten === k.id ? " laeuft" : ""), TECH_X[spalte], TECH_Y[reihe], 64);
+      knopf.style.setProperty("--bild", offen ? grafik.techBild(k.effekt.id) : grafik.symbolBild("schloss"));
+      knopf.append(el("span", "baum-stand", voll ? "Max" : st + "/" + tech.maxStufe()));
       knopf.addEventListener("click", () => techInfo(a.id, eb, nr));
-      return knopf;
-    };
-    const oben = el("div", "tech-zeile eins");
-    oben.append(knoten(1));
-    const unten = el("div", "tech-zeile zwei");
-    unten.append(knoten(2), knoten(3));
-    baum.append(oben, unten);
-    if (!offen) break; // nur die erste gesperrte Ebene zeigen
+      baum.append(knopf);
+    }
   }
+  tech.aeste().forEach((x, i) => {
+    const offen = tech.astOffen(x.id);
+    const k = baumKnopf("baum-ast" + (x.id === techAst ? " an" : "") + (offen ? "" : " zu"), TECH_AESTE[i][0], TECH_AESTE[i][1], 62);
+    k.title = x.name;
+    k.style.setProperty("--bild", !offen ? grafik.symbolBild("schloss") : G("tech-aeste/" + (x.id === "sets" ? "dungeons" : x.id)));
+    k.addEventListener("click", () => {
+      techAst = x.id;
+      techZeichnen();
+    });
+    baum.append(k);
+  });
+  const wurzel = baumKnopf("baum-wurzel", 768, 2181, 79);
+  wurzel.disabled = true;
+  wurzel.append(el("span", "", "⚗ " + stand.gemeinsam.tech.punkte));
+  baum.append(wurzel);
   box.append(baum);
   techZeiten();
+}
+// Lage der Kreise im Baum-Bild (1536 × 2752 Pixel), automatisch aus dem Bild gemessen.
+const BAUM_B = 1536, BAUM_H = 2752;
+const TECH_X = [147, 395, 644, 892, 1140, 1388];
+const TECH_Y = [1282, 1077, 868, 657, 444, 231];
+const TECH_AESTE = [[148, 1486], [497, 1484], [497, 1840], [1039, 1840], [1039, 1482], [1388, 1486]];
+// Perma-Baum: Kreise je Ast von unten nach oben; die Äste füllen sie der Reihe nach.
+const PERMA_KREISE = [[442, 1881], [258, 1714], [165, 1503], [176, 1259], [213, 1046], [574, 1658], [440, 1460], [421, 1232], [452, 1010], [461, 782], [695, 1418], [663, 1171], [732, 926], [1019, 1644], [947, 1345], [924, 1113], [983, 876], [1146, 1823], [1160, 1437], [1168, 1197], [1202, 975], [1367, 1532], [1397, 1268]];
+function baumKnopf(klasse, x, y, r) {
+  const b = el("button", klasse);
+  b.type = "button";
+  b.style.left = ((x - r) / BAUM_B) * 100 + "%";
+  b.style.top = ((y - r) / BAUM_H) * 100 + "%";
+  b.style.width = ((2 * r) / BAUM_B) * 100 + "%";
+  return b;
 }
 
 function techInfo(astId, eb, nr) {
@@ -3224,25 +3250,30 @@ function permaSeiteZeichnen() {
 }
 function permaZeichnen(box) {
   box.append(el("div", "tech-ast-name", perma.neustarts() + " Neustarts bisher"));
+  // Harry 4.12.2026: Perma-Baum als Gemini-Bild; die Äste füllen die Kreise der Reihe nach, unten im Stamm die Punkte.
+  const baum = el("div", "baum-bild perma");
+  baum.style.backgroundImage = G("baeume/perma-baum");
+  let n = 0;
   for (const a of perma.aeste()) {
-    const ast = el("div", "perma-ast");
-    ast.append(el("div", "perma-ast-name", a.name));
-    const reihe = el("div", "perma-reihe");
     a.knoten.forEach((k, i) => {
+      const ort = PERMA_KREISE[n++];
+      if (!ort) return;
       const st = perma.stufe(k.id);
       const voll = st >= k.max;
       const offen = perma.offen(a.id, i);
-      const knopf = el("button", "tech-knoten" + (voll ? " voll" : "") + (offen ? "" : " zu"));
-      knopf.type = "button";
-      const rund = el("span", "tech-rund");
-      rund.style.backgroundImage = grafik.symbolBild(offen ? PERMA_BILD[k.wirkung] || "krone" : "schloss");
-      knopf.append(rund, el("span", "tech-stand", voll ? "Max" : st + "/" + k.max));
+      const knopf = baumKnopf("baum-knoten" + (voll ? " voll" : "") + (offen ? "" : " zu"), ort[0], ort[1], 67);
+      knopf.title = a.name + ": " + k.name;
+      knopf.style.setProperty("--bild", grafik.symbolBild(offen ? PERMA_BILD[k.wirkung] || "krone" : "schloss"));
+      knopf.append(el("span", "baum-stand", voll ? "Max" : st + "/" + k.max));
       knopf.addEventListener("click", () => permaInfo(a.id, i));
-      reihe.append(knopf);
+      baum.append(knopf);
     });
-    ast.append(reihe);
-    box.append(ast);
   }
+  const wurzel = baumKnopf("baum-wurzel", 768, 2160, 84);
+  wurzel.disabled = true;
+  wurzel.append(el("span", "", "👑 " + perma.punkte()));
+  baum.append(wurzel);
+  box.append(baum);
 }
 function permaInfo(astId, i) {
   infoZeigen(() => {
@@ -3795,10 +3826,10 @@ async function start() {
     return;
   }
   try {
-    weltVersion("115");
-    await blattDatenLaden("115");
-    await held2Laden("115");
-    await gegner2Laden("115");
+    weltVersion("116");
+    await blattDatenLaden("116");
+    await held2Laden("116");
+    await gegner2Laden("116");
   } catch {
     /* ohne Blatt-Daten bleiben die alten Bilder */
   }
