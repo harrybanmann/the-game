@@ -322,7 +322,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* TASK-207, 24.12.: Mech-Anzeige als ein Cockpit-Teil. Feste Breite, damit nichts springt. */
 .kampf #leben{width:176px;min-width:176px;overflow:hidden}
 #lebenzahl{font-variant-numeric:tabular-nums;font-size:11px}
-#leben .bal i{transition:width .15s}#leben .bal u{transition:width .7s ease-out .25s}
+/* Harry 26.12.: Balken folgt dem Leben. Der Nachzieh-Balken hatte fast die Farbe des Balkens und eine Verzögerung,
+   die bei jeder Änderung neu anfing: er blieb voll stehen. Jetzt rot, ohne Verzögerung. */
+#leben .bal i{transition:width .15s}#leben .bal u{transition:width .45s linear;background:#b8463e}
 #evoseg{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:3px}
 #evoseg s{height:4px;border-radius:1px;background:#020509;box-shadow:inset 0 0 0 1px #174556;text-decoration:none;transform:skewX(-20deg)}
 #evoseg s.voll{background:linear-gradient(#bff6ff,#2b8ea3);box-shadow:0 0 4px #3fe8ffaa}
@@ -452,3 +454,7 @@ b[style*="#e0312e"]{background:linear-gradient(#bff6ff,#2bb8d4)!important;color:
 .uhtml :is(#geld-seite,#zeit-seite){background:none}
 
 .uhtml #tabs{grid-template-columns:repeat(6,1fr)}.uhtml #tabs .tab{font-size:11px;min-width:0;padding:0}
+
+/* Harry 26.12.: Drohnen-Kacheln in normalen Farben, ohne Holo. Gesperrte nur dunkler. */
+.uhtml .mu12.dr>.kug{filter:none!important}
+.uhtml .mu12.dr.aus>.kug{filter:brightness(.5)!important}
