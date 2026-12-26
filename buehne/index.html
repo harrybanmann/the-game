@@ -15,7 +15,7 @@ body[data-heil='2'] #stim{opacity:.9}body[data-heil='3'] #stim{opacity:.8}body[d
 <div id="view"><div id="wetter"></div><div id="welt"><div id="tz" hidden><div class="hi"></div><img class="mo" src="tz/mond.webp" alt=""><div class="la"></div><div class="li"></div><img class="ri" alt=""></div><div id="stim"></div><canvas id="sc"></canvas></div></div>
 <script src="animation.js?v=170"></script>
 <script>window.WETTER=window.WETTER||'zufall'</script><script src="wetter.js?v=170"></script>
-<script>window.LEUCHTEN=true</script><script src="leuchten.js?v=170"></script>
+<script>window.LEUCHTEN=false /* Harry 26.12.: „Der mech soll nicht leuchten“ */</script><script src="leuchten.js?v=170"></script>
 <script>
 (function(){
 const cv=document.getElementById('sc'),cx_=cv.getContext('2d');let cx=cx_;
@@ -165,7 +165,9 @@ const KEYS=[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'evo'+n).concat('alt');
 function ladeEvo(e){if(IM[e+'-b0'])return;const n=+e.slice(3);for(const k of 'bfih'){const i=new Image();i.src='s/m'+n+'-'+k+'.webp';MX[k+n]=i}
  for(const k of ['b0','open','lid','gun-up','gun-lo','gun-bk','koerper-ohne','koerper-ohne-open',...['oberarm','lauf','unterarm','scheibe'].flatMap(t=>[t,t+'-hinten']),...(n>9?['lidtop']:[]),...(n===12?[0,1,2,3,4,5,6].map(i=>'sp'+i):[])]){const i=new Image();i.onload=()=>farbe1(e,k);i.src='s/'+e+'/'+k+'.webp';IM[e+'-'+k]=i}}
 const BKX={"evo4":165.1,"evo5":165.8,"evo6":164.6,"evo7":164.6,"evo8":156.9,"evo9":164.6,evo10:142.2,evo11:147.2,evo12:147.2,};let EVO='evo1',FACE,lidA=0,HINGE;
-function mass(){const m=PL>=PMID-.5;MK=.9*Math.pow(1.03,EVO?+EVO.slice(3)-6:0);S=560/482*MK;PMID=CW/2-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
+// Alle 12 Stufen gleich hoch (Harry 26.12.): Höhe der Figur im Bild je Stufe, gemessen an evo*/b0.webp
+const MECHHOCH=[677,744,745,744,745,723,723,740,742,750,750,747];
+function mass(){const m=PL>=PMID-.5;MK=.9*745/(EVO?MECHHOCH[+EVO.slice(3)-1]:745);S=560/482*MK;PMID=CW/2-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
 function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
  // Laser nur beim schwarzen Mech; Evo 1 bis 3 haben hinten ein Geschuetz
  on.laser=!EVO;if(EVO&&ph&&ph.n==='laser')ph=null;const m=MECH[e];Object.assign(MU,m.MU);Object.assign(PORT,m.PORT);Object.assign(GUN,m.GUN);LAS.splice(0,2,...m.LAS);OPEN.splice(0,2,...m.OPEN);FACE=m.FACE;HINGE=m.HINGE;}
@@ -596,10 +598,11 @@ const satt=()=>window.EFFEKTE!=='aus';
 function holoPlatte(x,y,w,c,a){cx.save();cx.translate(x,y);cx.scale(1,.2);cx.globalCompositeOperation='lighter';radial(0,0,w*1.35,'rgba('+c+',.9)','rgba('+c+',0)',.5*a);
  cx.strokeStyle='rgba('+c+',1)';cx.globalAlpha=.75*a;cx.lineWidth=7;cx.beginPath();cx.arc(0,0,w,0,PI*2);cx.stroke();
  cx.globalAlpha=.95*a;cx.lineWidth=13;const d=WENIG||!satt()?0:TM*.035;for(let i=0;i<4;i++){cx.beginPath();cx.arc(0,0,w*.84,d+i*PI/2,d+i*PI/2+.75);cx.stroke()}cx.restore()}
-function holoBoden(){if(!TOD){const x=bx(235);radial(x,by(230),400*S,'rgba(70,215,255,.8)','rgba(20,120,200,0)',.36);holoPlatte(x,GYb+4,250*S,'79,230,250',1)}
+function holoBoden(){// kein Leuchten und keine Platte unter dem Mech (Harry 26.12.), nur noch die Zielringe der Gegner
  for(const f of FOES){if(f.boss||f.dead||f.hp<=0||unter(f)||!ok(FIM[f.za]))continue;const o=GD[f.za][f.s],c=f.elite?'255,190,70':'255,72,60',b=o.b||90;
   cx.globalCompositeOperation='lighter';radial(f.x,f.y-o.h*.45,o.h*.8,'rgba('+c+',.7)','rgba('+c+',0)',.26);cx.globalCompositeOperation='source-over';if(f.s!==2)holoPlatte(f.x,f.y,b*.95,c,.7)}}
-function drawFoes(){for(const f of FOES){if(f.boss){drawBoss(f);continue}if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
+const strasse=x=>(weg(x)??BODEN0-6)+6;
+function drawFoes(){for(const f of FOES){if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
  if(f.dead){const a=Math.max(0,Math.min(1,(34-f.dead)/12)),im=zelle(f);for(const t of f.tr||[]){cx.save();cx.globalAlpha=a;cx.translate(t.x,t.y);cx.rotate(t.r);cx.beginPath();t.p.forEach((q,i)=>i?cx.lineTo(q[0]-t.mx,q[1]-t.my):cx.moveTo(q[0]-t.mx,q[1]-t.my));cx.clip();cx.drawImage(im,-t.mx,-t.my);cx.restore()}if(f.dead<16&&satt()){const u=1-f.dead/16;cx.save();cx.globalCompositeOperation='lighter';cx.translate(f.x,f.y-o.h*.45);cx.scale(.32+.3*(1-u),1.7);radial(0,0,o.h*.95,'rgba(150,245,255,1)','rgba(30,150,255,0)',u*.85);cx.restore()}continue}
  const h=haltung(f),e=TE[f.za][f.s].e,c=o.q.c;
@@ -1256,8 +1259,9 @@ function kommt(g,za){
  const elite=g.typ==='elite'||g.zwischen||!!window.WAECHTER,will=window.WAECHTER?3:elite?Math.floor(Math.random()*4):g.art==='fern'?2:(g.sorte||0)%4; // Elite: alle 4 Klassen (3 Blaetter = 12 Elite je Zeitalter)
  const nb=window.HORDE?5:3,na=window.HORDE?3:2;let s=will,pl=frei(s===2,s===2?na:nb);if(pl<0){s=s===2?(g.sorte||0)%2:2;pl=frei(s===2,s===2?na:nb)}if(pl<0)return;
  if(GD[za+'a']){const S=elite?[za+'e',za+'f',za+'g']:[String(za),za+'a',za+'b'];za=S[Math.floor(Math.random()*S.length)]}
- const y=s===2?GYb-(pl===1?rnd(1200,1300):pl===2?rnd(1000,1080):rnd(780,860)):pl%2||pl>2?GYb-rnd(80,110):GYb+(s===0?rnd(24,36):s===3?rnd(4,12):rnd(-10,0));
- figur({za,s,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85,pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0},g);
+ // Bodengegner stehen auf der Straße (Harry 26.12.): dy = Abstand zur Fahrbahnlinie, die hintere Reihe nur knapp darüber
+ const dy=pl%2||pl>2?-rnd(8,16):s===0?rnd(24,36):s===3?rnd(8,16):rnd(0,8),y=s===2?GYb-(pl===1?rnd(1200,1300):pl===2?rnd(1000,1080):rnd(780,860)):strasse(CW)+dy;
+ figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85,pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0},g);
  FOES.sort((a,b)=>a.y-b.y)}
 // Am Boden gleichmaessig nebeneinander zwischen Mech und rechtem Rand; kurze Reichweite vorne. Flieger getrennt darueber.
 // TASK-213: Dungeon-Kammer als dunkler Innenraum mit Fackellicht, Kammer-Anzeige und kurzem Übergang
