@@ -78,7 +78,7 @@ export function bunkerSeite(wurzel, bunker, api) {
     '<p class="hinweis bunker-funk" style="font-family:monospace;border:3px ridge #3b4a66;border-radius:8px"></p><div class="ansicht" hidden></div><div class="bunker-raster">' + REIHE.map((i) => '<button type="button" class="bunker-modul" data-i="' + i + '"><img src="bilder/bunker/' + MODULE[i][0] + '.webp" alt=""><b>' + MODULE[i][1] + "</b><span></span><i></i><em></em></button>").join("") + "</div>";
   const knoepfe = [...karte.querySelectorAll(".bunker-modul[data-i]")], wehr = [...karte.querySelectorAll(".bunker-modul[data-w]")];
   const ansicht = karte.querySelector(".ansicht"), raster = karte.querySelector(".bunker-raster");
-  const starten = oberwelt(karte.querySelector(".ow"), () => ({ za: api.za(), evo: api.evo(), geschuetz: api.wehr()[0], mauer: api.wehr()[1], mauerStufe: Math.min(4, api.wehr()[1]) })); // Mauer: Stufen 1-4 abgenommen (26.12.)
+  const starten = oberwelt(karte.querySelector(".ow"), () => ({ za: api.za(), evo: api.evo(), geschuetz: api.wehr()[0], mauer: api.wehr()[1], mauerStufe: api.wehr()[1] })); // Mauer: Stufen 1-12 abgenommen (26.12.)
   let offen = -1;
   const text = (b, i) => {
     const s = api.stand()[i];
