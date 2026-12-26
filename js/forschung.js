@@ -1,4 +1,4 @@
-import { reiseExp, reisePunkte } from "./perma.js?v=169";
+import { reiseExp, reisePunkte } from "./perma.js?v=170";
 
 // Tech-Baum aus dem Artefakt (TASK-039, FRAGE-133/134): 12 Zeitalter × 12 Knoten × 12 Stufen, jede Stufe kostet Geld (FRAGE-159).
 // Der alte Baum (tech.js) bleibt im Spielstand; seine Stufen wirken weiter, neue Forschung gibt es nur hier.

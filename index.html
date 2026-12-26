@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=169">
+  <link rel="stylesheet" href="css/style.css?v=170">
 </head>
 <body>
   <div id="spiel">
@@ -104,6 +104,7 @@
         <div class="knopf-paar">
           <button id="erfolge-knopf" class="knopf still" type="button">Erfolge</button>
           <button id="statistik-knopf" class="knopf still" type="button">Statistik</button>
+          <button id="rangliste-knopf" class="knopf still" type="button" hidden>Rangliste</button>
           <button id="neuigkeiten-knopf" class="knopf still" type="button">Neuigkeiten</button>
           <button id="geschichte-knopf" class="knopf still" type="button">Geschichte</button>
           <button id="feedback-knopf" class="knopf still" type="button">Feedback / Bug</button>
@@ -173,6 +174,14 @@
       <p class="hinweis">Alles, was du je gefunden hast, mit der besten Seltenheit. Bleibt auch nach einer Zeitreise.</p>
       <div id="sammelbuch-inhalt"></div>
       <button class="knopf still" type="button" data-schliessen="sammelbuch">Zurück</button>
+    </div>
+  </div>
+
+  <div id="rangliste-fenster" class="fenster" hidden>
+    <div class="karte">
+      <h2>Rangliste</h2>
+      <div id="rangliste-inhalt"></div>
+      <button class="knopf still" type="button" data-schliessen="rangliste-fenster">Zurück</button>
     </div>
   </div>
 
@@ -330,9 +339,9 @@
   <div id="kurzmeldung" hidden></div>
   <div id="lade-fehler" hidden></div>
 
-  <script type="module" src="js/main.js?v=169"></script>
-  <script type="module" src="js/anim.js?v=169"></script>
-  <script type="module" src="js/anim-fusion.js?v=169"></script>
+  <script type="module" src="js/main.js?v=170"></script>
+  <script type="module" src="js/anim.js?v=170"></script>
+  <script type="module" src="js/anim-fusion.js?v=170"></script>
   <script>
     // Falls eine Code-Datei nicht lädt (z. B. schlechtes Netz), nicht stumm hängen bleiben.
     setTimeout(function () {

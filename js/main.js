@@ -1,36 +1,37 @@
-import { zahl, btc, dauer } from "./format.js?v=169";
-import * as speicher from "./speicher.js?v=169";
-import { kampfSystem } from "./kampf.js?v=169";
-import { tierSystem } from "./tiere.js?v=169";
-import { dungeonSystem } from "./dungeons.js?v=169";
-import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=169";
-import { loginTag } from "./login.js?v=169";
-import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=169";
-import { techSystem } from "./tech.js?v=169";
-import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=169";
-import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=169";
-import { drohnenSystem } from "./drohne.js?v=169";
-import { zielSystem } from "./zieldrohne.js?v=169";
-import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=169";
-import { tonSystem, tonWerte } from "./ton.js?v=169";
-import { erfolgeSystem } from "./erfolge.js?v=169";
-import { rgb } from "./farben.js?v=169";
-import { mechLevel } from "./statistik.js?v=169";
-import { bauplanSystem } from "./bauplaene.js?v=169";
-import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=169";
-import { teileSystem } from "./teile.js?v=169";
-import * as grafik from "./grafik.js?v=169";
-import { haushaltSystem } from "./haushalt.js?v=169";
-import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=169";
-import { bunkerSystem, bunkerSeite } from "./bunker.js?v=169";
-import { farmSystem } from "./farm.js?v=169";
-import * as Rig from "./rigs.js?v=169";
-import * as Handel from "./handel.js?v=169";
-import { reittierSystem } from "./reittiere.js?v=169";
-import { permaSystem } from "./perma.js?v=169";
-import { G } from "./gemini.js?v=169";
-import { drohneMalen } from "./drohne-bild.js?v=169";
-import { buehneStarten, buehneZeigen } from "./buehne.js?v=169";
+import { zahl, btc, dauer } from "./format.js?v=170";
+import * as speicher from "./speicher.js?v=170";
+import { kampfSystem } from "./kampf.js?v=170";
+import { tierSystem } from "./tiere.js?v=170";
+import { dungeonSystem } from "./dungeons.js?v=170";
+import { ANZAHL as SKILL_ANZAHL, faehigkeitenSystem } from "./faehigkeiten.js?v=170";
+import { loginTag } from "./login.js?v=170";
+import { eventRest, eventSekunden, taeglichSystem } from "./taeglich.js?v=170";
+import { techSystem } from "./tech.js?v=170";
+import { forschungSystem, anzeige, tagNummer } from "./forschung.js?v=170";
+import { abwehrErstatten, ueberErstatten, geldDaten, geldFaktor, geldUmstellen, umtauschen, zeitalterWechseln, zurueckAufAnfang } from "./geld.js?v=170";
+import { drohnenSystem } from "./drohne.js?v=170";
+import { zielSystem } from "./zieldrohne.js?v=170";
+import { bauteilSystem, BAUTEILE } from "./bauteile.js?v=170";
+import { tonSystem, tonWerte } from "./ton.js?v=170";
+import { erfolgeSystem } from "./erfolge.js?v=170";
+import { rgb } from "./farben.js?v=170";
+import { mechLevel } from "./statistik.js?v=170";
+import { ranglisteDienst, ranglisteSeite } from "./rangliste.js?v=170";
+import { bauplanSystem } from "./bauplaene.js?v=170";
+import { kampfAnzeige, mechSeite, techSeite, haushaltSeite, tradingSeite, miningSeite, zeitreiseSeite, blitzen } from "./artefakt-ui.js?v=170";
+import { teileSystem } from "./teile.js?v=170";
+import * as grafik from "./grafik.js?v=170";
+import { haushaltSystem } from "./haushalt.js?v=170";
+import { auftrittOffen, auftrittZeigen, bossZeigen, kartenOffen, kartenPruefen, kartenQuelle, medailleMerken, medaillenZeile, neuAn, neuListe, satzLeiste, GOLD, goldZeigen, goldBeute, ueberStand, ueberTempo, ueberZeigen, ziele, zielZeigen } from "./neu.js?v=170";
+import { bunkerSystem, bunkerSeite } from "./bunker.js?v=170";
+import { farmSystem } from "./farm.js?v=170";
+import * as Rig from "./rigs.js?v=170";
+import * as Handel from "./handel.js?v=170";
+import { reittierSystem } from "./reittiere.js?v=170";
+import { permaSystem } from "./perma.js?v=170";
+import { G } from "./gemini.js?v=170";
+import { drohneMalen } from "./drohne-bild.js?v=170";
+import { buehneStarten, buehneZeigen } from "./buehne.js?v=170";
 
 const $ = (id) => document.getElementById(id);
 
@@ -3147,6 +3148,7 @@ function testSchalten(an) {
   if (an) {
     if (!testSicherung()) return kurzMeldung("Test-Modus geht nicht: kein Platz für die Sicherung.");
     testModus = true;
+    stand.gemeinsam.probe = true; // nach der Sicherung: Test-Stände kommen nie in die Rangliste
     try {
       localStorage.setItem(TEST_AN, "an");
     } catch {}
@@ -3489,6 +3491,7 @@ function knoepfeVerbinden() {
   $("geschichte-zu").addEventListener("click", () => geschichteZeigen(GESCHICHTE.length));
   $("einfuehrung-zu").addEventListener("click", () => einfuehrungSetzen(4));
   $("statistik-knopf").addEventListener("click", statistikZeigen);
+  ranglisteStarten();
   $("erfolge-knopf").addEventListener("click", erfolgeZeigen);
   neuListe(document.querySelector("#menue .karte"), () => ({ evo: bauteile.evo(), za: zeitalter().nummer }));
   // 3 Karten je Zeitalter (Story von Brainstorming), Nummer 13 ist die Schluss-Karte nach dem Boss von Zeitalter 12.
@@ -3560,6 +3563,24 @@ function upgradeBaenderUebernehmen() {
     }
     seiteStand.upgrades._baender = 2;
   }
+}
+
+// Rangliste: ohne Zugangsdaten bleibt der Knopf versteckt und es passiert nichts.
+function ranglisteStarten() {
+  const spieler = () => {
+    // Die Marke bleibt im Spielstand, auch wenn er exportiert und später wieder geladen wird.
+    if (testModus || raffer) stand.gemeinsam.probe = true;
+    return { power: staerke(), probe: !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an" };
+  };
+  if (testModus || raffer) stand.gemeinsam.probe = true;
+  const dienst = ranglisteDienst({ spieler });
+  if (!dienst.aktiv) return;
+  const zeigen = ranglisteSeite({ box: $("rangliste-inhalt"), dienst, el, zahl, spieler, evo: () => bauteile.evo() });
+  $("rangliste-knopf").hidden = false;
+  $("rangliste-knopf").addEventListener("click", () => (fensterZeigen("rangliste-fenster"), zeigen()));
+  const senden = () => document.hidden || dienst.senden().catch(() => {});
+  setTimeout(senden, 5000);
+  setInterval(senden, 10 * 60 * 1000);
 }
 
 async function start() {

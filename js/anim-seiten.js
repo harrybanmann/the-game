@@ -1,6 +1,6 @@
 // Seiten und Knoepfe (Animations-Chat 2): jeder Knopf federt kurz, Seiten gleiten aus der Richtung der Hauptleiste herein.
 // Nur element.animate auf translate/scale, keine eigene Schleife (Akku).
-import { aus } from "./anim.js?v=169";
+import { aus } from "./anim.js?v=170";
 
 const SEITEN = ["Kampf", "Mech", "Tech", "Geld", "Zeitreise"];
 export const richtung = (von, nach) => Math.sign(SEITEN.indexOf(nach) - SEITEN.indexOf(von));

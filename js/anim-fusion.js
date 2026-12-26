@@ -1,7 +1,7 @@
 // Fusions-Effekt (Animations-Chat 2): zwei Raketen holen aus, prallen zusammen, die neue federt heraus.
 // Braucht das Ereignis "fusion" mit { nr: 1..6, paar: [i, j], name } – nur beim Anlegen, nie beim Laden.
 // ?v wie in index.html, sonst laedt der Browser anim.js doppelt und jeder Effekt spielt zweimal
-import { effekt } from "./anim.js?v=169";
+import { effekt } from "./anim.js?v=170";
 
 const bild = (name) => Object.assign(new Image(), { src: "bilder/faehigkeiten/" + name + ".webp" });
 const klemm = (x) => Math.min(1, Math.max(0, x));

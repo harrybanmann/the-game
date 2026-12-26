@@ -1,7 +1,7 @@
 // Baupläne (Harry 23.12.2026, TASK-202, FRAGE-151 bis 153). Mech: 12 Bauteile × 12 Evos in fester Reihenfolge, sicher von Leveln und Bossen.
 // Fähigkeiten: 24 × 12 Qualitäten, Tech-Baum: 1 je Knoten. Beide durch Zufall, von Bossen und aus Belohnungen, Fähigkeiten auch von Leveln.
 // Alle Mengen stehen in data/einstellungen.json unter „bauplaene“.
-import { KNOTEN, verdeckt, vorher } from "./forschung.js?v=169";
+import { KNOTEN, verdeckt, vorher } from "./forschung.js?v=170";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 export const MECH_PLAENE = 144;

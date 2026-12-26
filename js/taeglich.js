@@ -1,6 +1,6 @@
 // Jeden Tag (Harry, TASK-201 Paket 5): 12 Tages-Aufgaben mit Truhe (Q56), Blitz-Auftrag alle 12 Stunden (Q34),
 // 12 Gratis-Schlüssel am Tag (Q64) und das 12:21-Event (F7). Nur Rechnen, Belohnung und Anzeige macht main.js.
-import { tagNummer } from "./forschung.js?v=169";
+import { tagNummer } from "./forschung.js?v=170";
 
 const ganz = (x) => Math.max(0, Math.floor(Number(x)) || 0);
 // Opus-Prüfung 24.12.: 10 reichen, sonst sperrt eine zu teure Aufgabe die Truhe.
