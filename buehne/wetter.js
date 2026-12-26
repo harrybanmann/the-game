@@ -19,14 +19,16 @@
   const DUNST = { nebel: '214,222,230', smog: '164,128,78' };
   // im Spiel nur das Abgenommene; die Probe setzt window.WETTER_ALLE und zeigt alles
   const FREI = ARTEN; // Harry 25.12.: Wetter in allen 12 Zeitaltern passt
+  // Einstellung „Wetter-Effekte“ (Harry 26.12.): pause = Faktor für die Pause dazwischen, menge = Anteil der Teilchen
+  const STUFEN = { keine: null, selten: { pause: 4, menge: 0.4 }, wenig: { pause: 2, menge: 0.65 }, viel: { pause: 1, menge: 1 } };
   const BLENDE = 6, R = Math.random, zwischen = (a, b) => a + R() * (b - a);
   let st = { art: null, t: 0, ende: zwischen(15, 45), wahl: null }, teile = [], blitz = 0, naechster = 4, wolke = null;
   // Staerke 0..1: blendet ein, steht, blendet aus
   const staerke = (t, ende) => Math.max(0, Math.min(1, t / BLENDE, (ende - t) / BLENDE));
-  function weiter(s, dt, arten, wahl, tempo) {
-    if (wahl !== s.wahl) s = { art: wahl === 'zufall' ? null : wahl, t: 0, ende: wahl === 'zufall' ? 2 : Infinity, wahl };
+  function weiter(s, dt, arten, wahl, tempo, pause = 1) {
+    if (wahl !== s.wahl) s = { art: wahl === 'zufall' ? null : wahl, t: 0, ende: wahl === 'zufall' ? (pause > 1 ? zwischen(30, 90) * pause : 2) : Infinity, wahl };
     s.t += dt * tempo;
-    if (s.t >= s.ende) s = s.art ? { art: null, t: 0, ende: zwischen(30, 90), wahl } : { art: arten[Math.floor(R() * arten.length)], t: 0, ende: zwischen(30, 70), wahl };
+    if (s.t >= s.ende) s = s.art ? { art: null, t: 0, ende: zwischen(30, 90) * pause, wahl } : { art: arten[Math.floor(R() * arten.length)], t: 0, ende: zwischen(30, 70), wahl };
     return s;
   }
   const flocken = {}; // weiche Flocken je Farbe
@@ -98,12 +100,13 @@
   }
   function malen(dt, wind, z) {
     const wahl = window.WETTER, arten = (window.WETTER_ALLE ? ARTEN : FREI)[z], E = window.EFFEKTE, c = wahl || eigen ? flaeche() : null;
-    if (!wahl || !arten || E === 'aus' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const stufe = STUFEN[window.WETTER_STUFE === undefined ? 'selten' : window.WETTER_STUFE];
+    if (!stufe || !wahl || !arten || E === 'aus' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const vorher = st.art;
-    st = weiter(st, dt, arten, wahl, window.WETTER_TEMPO || 1);
+    st = weiter(st, dt, arten, wahl, window.WETTER_TEMPO || 1, stufe.pause);
     if (st.art !== vorher) (teile = []), (nass = []);
     if (!st.art) return;
-    const k = window.WETTER_SOFORT && wahl !== 'zufall' ? 1 : staerke(st.t, st.ende), halb = E === 'sparsam' ? 0.5 : 1;
+    const k = window.WETTER_SOFORT && wahl !== 'zufall' ? 1 : staerke(st.t, st.ende), halb = (E === 'sparsam' ? 0.5 : 1) * stufe.menge;
     c.save();
     c.globalCompositeOperation = 'source-over';
     if (DUNST[st.art]) nebel(c, dt, wind, k, halb, st.art);
@@ -190,7 +193,7 @@
       c.drawImage(wolke, p.x - p.w / 2, p.y - p.w / 6, p.w, p.w / 3);
     }
   }
-  const api = { malen, staerke, weiter, ARTEN };
+  const api = { malen, staerke, weiter, ARTEN, STUFEN };
   // Eigene Schleife: das Wetter haengt nicht daran, ob die Welt-Bilder schon geladen sind. Zeitalter steht in body[data-wetter].
   window.wetterMalen = () => {};
   if (typeof requestAnimationFrame === 'function') {

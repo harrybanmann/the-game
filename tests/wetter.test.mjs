@@ -15,6 +15,10 @@ for (let i = 0; i < 20000; i++) {
 assert.equal(gesehen.size, ARTEN[4].length);
 assert.ok(pausen > 10, "zwischen zwei Wettern ist Pause");
 assert.equal(weiter(s, 0.1, ARTEN[4], "nebel", 1).art, "nebel");
+const { STUFEN } = globalThis.WETTERTEST;
+assert.equal(STUFEN.keine, null);
+assert.ok(STUFEN.selten.pause > STUFEN.wenig.pause && STUFEN.selten.menge < STUFEN.wenig.menge && STUFEN.wenig.menge < STUFEN.viel.menge);
+assert.ok(weiter({ art: "regen", t: 9, ende: 9, wahl: "zufall" }, 1, ARTEN[1], "zufall", 1, 4).ende >= 120, "selten: lange Pause");
 for (let za = 1; za <= 12; za++) assert.ok(ARTEN[za]?.length >= 3, "Wetter Zeitalter " + za);
 assert.ok(ARTEN[4].includes("schnee") && ARTEN[4].includes("schneeregen"));
 assert.equal(new Set(Object.values(ARTEN).map(String)).size, 12, "je Zeitalter verschieden");

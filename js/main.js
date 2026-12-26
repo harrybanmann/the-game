@@ -3436,6 +3436,21 @@ effekteSetzen((() => {
   }
 })());
 
+// Einstellung „Wetter-Effekte“, je Gerät (Standard: selten)
+function wetterSetzen(wert) {
+  window.WETTER_STUFE = ["keine", "wenig", "viel"].includes(wert) ? wert : "selten";
+  try {
+    localStorage.setItem("the-game-wetter", window.WETTER_STUFE);
+  } catch {}
+}
+wetterSetzen((() => {
+  try {
+    return localStorage.getItem("the-game-wetter");
+  } catch {
+    return null;
+  }
+})());
+
 function knoepfeVerbinden() {
   $("boss-knopf").addEventListener("click", bossTippen);
   $("evo-weiter").addEventListener("click", () => evoSchauen(((schauEvo || bauteile.evo()) % 12) + 1));
@@ -3481,6 +3496,9 @@ function knoepfeVerbinden() {
   const effekteWahl = $("effekte-wahl");
   effekteWahl.value = window.EFFEKTE;
   effekteWahl.addEventListener("change", () => effekteSetzen(effekteWahl.value));
+  const wetterWahl = $("wetter-wahl");
+  wetterWahl.value = window.WETTER_STUFE;
+  wetterWahl.addEventListener("change", () => wetterSetzen(wetterWahl.value));
   const zahlenSchalter = $("zahlen-schalter");
   zahlenSchalter.checked = stand.gemeinsam.einstellungen.schadenszahlen !== false;
   zahlenSchalter.addEventListener("change", () => {

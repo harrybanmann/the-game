@@ -37,6 +37,7 @@ export function buehneZeigen(z, o) {
   w.TEMPO = o.spielTempo;
   w.OHNEZAHLEN = o.ohneZahlen;
   w.EFFEKTE = window.EFFEKTE;
+  w.WETTER_STUFE = window.WETTER_STUFE;
   const krit = new Set(z.effekte.filter((e) => e.was === "krit").map((e) => e.g));
   const tot = z.effekte.some((e) => e.art === "heldTod");
   if (!document.hidden && !o.verdeckt) {

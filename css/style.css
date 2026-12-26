@@ -1784,7 +1784,7 @@ html body #evo-chip{position:fixed;right:8px;left:auto;width:auto;margin:0;paddi
 
 /* Effekte „Aus“: Daueranimationen laufen nur einmal */
 html[data-effekte=aus] *,html[data-effekte=aus] *::before,html[data-effekte=aus] *::after{animation-iteration-count:1!important}
-#effekte-wahl{min-height:44px;margin-left:auto}
+#effekte-wahl,#wetter-wahl{min-height:44px;margin-left:auto}
 
 /* NEW Überladung: runder Knopf rechts, der Ring zeigt die Ladung */
 #neu-ueber{position:fixed;right:8px;top:calc(var(--rand-oben) + 136px);z-index:6;width:48px;height:48px;border-radius:50%;pointer-events:auto;border:0;padding:0;font:800 15px/1 Inter,sans-serif;color:#d6fbff;background:radial-gradient(#07222e 0 56%,#0000 58%),conic-gradient(#4fe6fa calc(var(--voll)*1%),#1d3a44 0)}
