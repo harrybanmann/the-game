@@ -628,7 +628,7 @@ function holoBoden(){// kein Leuchten und keine Platte unter dem Mech (Harry 26.
 const strasse=x=>(weg(x)??BODEN0-6)+6;
 let RRA=0;const RR=new Image(),RRG=new Image();
 function randRiss(){if(!window.RANDRISS)return;if(!RR.src){RR.src='tz/riss1.webp';RRG.src='tz/riss1-g.webp'}
- const auf=!drive&&VD<.3&&FOES.some(f=>f.hp>0&&f.x>CW-330);RRA=Math.max(0,Math.min(1,RRA+(auf?.09:-.2)));if(!RRA||!ok(RR))return;
+ const auf=!drive&&VD<2.5&&FOES.some(f=>f.hp>0&&f.x>CW-330);RRA=Math.max(0,Math.min(1,RRA+(auf?.09:-.2)));if(!RRA||!ok(RR))return;
  const t=performance.now()/1000,x=CW-55,y=GYb-660,k=2.25;cx.save();cx.globalCompositeOperation='lighter';
  cx.save();cx.translate(x,y);cx.scale(.34*RRA,1);radial(0,0,760,'rgba(80,170,255,1)','rgba(60,90,255,0)',RRA*(.55+.12*Math.sin(t*7)));cx.restore();
  cx.globalCompositeOperation='source-over';cx.translate(x,y);cx.scale(RRA*k,k);cx.rotate(-.776);cx.globalAlpha=RRA;cx.drawImage(RR,-536,-441);
