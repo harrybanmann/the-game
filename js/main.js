@@ -1539,10 +1539,10 @@ function werkstattZeichnen() {
     vor.before(b);
     // Endlos-Video der Produktion (Stahlkiste): läuft nur, solange es zu sehen ist und Effekte an sind
     const v = el("video", "");
-    Object.assign(v, { id: "kisten-video", src: "bilder/video/raketen-kiste.mp4", loop: true, muted: true, playsInline: true, preload: "metadata" });
+    Object.assign(v, { id: "kisten-video", src: "bilder/video/raketen-kiste.mp4", loop: true, muted: true, playsInline: true, preload: "none" }); // 1,4 MB erst, wenn das Video zu sehen ist
     v.style.width = "100%";
     b.before(v);
-    new IntersectionObserver(([e]) => (e.isIntersecting && window.EFFEKTE !== "aus" ? v.play().catch(() => {}) : v.pause())).observe(v);
+    new IntersectionObserver(([e]) => (e.isIntersecting && ((v.preload = "auto"), window.EFFEKTE !== "aus") ? v.play().catch(() => {}) : v.pause())).observe(v);
   }
   const w = faehigkeiten.werkstatt(), zu = w.stufe >= w.max;
   b.textContent = "NEW · Raketen-Werkstatt " + w.stufe + "/12: Lager " + w.plaetze + " je Rakete, Bauzeit −" + 3 * w.stufe + " %" + (w.stufe >= 12 ? "" : zu ? " · weiter ab Zeitalter " + (w.stufe + 1) : " · Ausbau " + zahl(w.kosten));

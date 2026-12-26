@@ -45,8 +45,13 @@ function bild(jetzt) {
   else cv.hidden = true;
 }
 
-// Gemalte Bildstreifen (Grafik 2): n gleich breite Felder nebeneinander. Vorab laden, sonst fehlt der erste Effekt.
-export const streifen = (name, n) => ({ n, b: typeof Image === "undefined" ? null : Object.assign(new Image(), { src: "bilder/effekte/" + name + ".webp" }) });
+// Gemalte Bildstreifen (Grafik 2): n gleich breite Felder nebeneinander. Vorab laden, sonst fehlt der erste Effekt –
+// aber erst nach dem Start (6 s), sonst bremsen sie den ersten Bildschirm (rund 1,6 MB).
+export const streifen = (name, n) => {
+  const b = typeof Image === "undefined" ? null : new Image();
+  if (b) setTimeout(() => (b.src = "bilder/effekte/" + name + ".webp"), 6000);
+  return { n, b };
+};
 const SAEULE = streifen("01-lichtsaeule-8x384x768", 8), MUENZE = streifen("04-muenze-8x96x96", 8), FUNKEN = streifen("03-schweissblitz-6x256x256", 6), WELLE = streifen("02-boss-druckwelle-8x512x512", 8), KISTE = streifen("05-raketenkiste-6x192x192", 6), DECKEL = streifen("11-raketenkiste-auf-4x192x192", 4);
 export const da = (s) => !!s.b?.complete && s.b.naturalWidth > 0;
 export function feld(s, i, x, y, w, h) {
