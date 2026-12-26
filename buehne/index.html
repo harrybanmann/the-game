@@ -139,7 +139,7 @@ function mechTreffer(){lampe();mechLebt(cv.width/CW)}
 // Strasse im breiten Bild als Punktlinie [x,y] in Bildpunkten (2560x1920), am Bild abgemessen (Fahrbahnmitte)
 const STRASSE={1:[[0,1585],[320,1628],[640,1652],[960,1662],[1280,1662],[1600,1658],[1920,1645],[2240,1625],[2560,1585]]};
 // Hoehe der Fahrbahn in Buehnenpunkten an Buehnenstelle x; undefined ohne breites Bild
-const weg=x=>{const p=window.WEIT&&STRASSE[window.ZA];if(!p)return;const X=Math.max(0,Math.min(2560,(window.KAMX??740)+x/1.2407)),i=Math.max(1,p.findIndex(q=>q[0]>=X)),[a,b]=p[i-1],[c,d]=p[i];return(b+(d-b)*(X-a)/(c-a))*1.2407}
+const weg=x=>{const p=window.WEIT&&!window.ENDLOS&&STRASSE[window.ZA];if(!p)return;const X=Math.max(0,Math.min(2560,(window.KAMX??740)+x/1.2407)),i=Math.max(1,p.findIndex(q=>q[0]>=X)),[a,b]=p[i-1],[c,d]=p[i];return(b+(d-b)*(X-a)/(c-a))*1.2407}
 let BODEN0=GYb // Grundlinie laut Layout (setBoden), ohne Strasse
 function bodenAuf(){const d=(weg(bx(240))??BODEN0-6)+6-GYb;if(!d)return;PT+=d;GYb+=d;GY+=d} // wie setBoden, ohne die Effekte zu leeren; liegende Huelsen bleiben
 window.huelsenSchieben=d=>{for(const c of CS){const a=weg(c.x);c.x-=d;const h=a===undefined?0:weg(c.x)-a;c.y+=h;c.gy+=h}}
@@ -584,7 +584,7 @@ function foeP(f,x,y){const q=foeW(haltung(f),x,y);return[f.x+q[0],f.y+q[1]]}
 function bauart(f){const o=GD[f.za][f.s],e=((TE[f.za]||[])[f.s]||{}).e,eu=e?(e[0]-o.ox)/o.w:.55,ev=e?(e[1]-o.oy)/o.h:.22;
  if(f.s===1)return[[0,0,.42,0,.42,.45,0,.45],[.42,0,1,0,1,.45,.42,.45],[0,.45,.5,.45,.5,.72,0,.72],[.5,.45,1,.45,1,.72,.5,.72],[0,.72,.5,.72,.5,1,0,1],[.5,.72,1,.72,1,1,.5,1]];
  if(f.s===2)return[[0,0,.4,0,.4,.5,0,.5],[0,.5,.4,.5,.4,1,0,1],[.4,0,1,0,1,.34,.4,.34],[.4,.34,.7,.34,.7,1,.4,1],[.7,.34,1,.34,1,1,.7,1]];
- if(f.s===3&&eu<.3&&!/^[39]$/.test(f.za))return[[0,0,.36,0,.36,.66,0,.66],[.36,0,.68,0,.68,.62,.36,.62],[.68,0,1,0,1,.62,.68,.62],[0,.66,.36,.66,.36,.62,.5,.62,.5,1,0,1],[.5,.62,.74,.62,.74,1,.5,1],[.74,.62,1,.62,1,1,.74,1]];
+ if(f.s===3&&eu<.3&&!/^[39]e?$/.test(f.za))return[[0,0,.36,0,.36,.66,0,.66],[.36,0,.68,0,.68,.62,.36,.62],[.68,0,1,0,1,.62,.68,.62],[0,.66,.36,.66,.36,.62,.5,.62,.5,1,0,1],[.5,.62,.74,.62,.74,1,.5,1],[.74,.62,1,.62,1,1,.74,1]];
  const h=Math.max(.4,Math.min(.68,eu)),n=Math.max(.22,Math.min(.4,ev+.08)),l=h-.17,r=h+.17;
  return[[l,0,r,0,r,n,l,n],[0,0,l,0,l,n,h-.11,n,h-.13,.65,0,.65],[h-.11,n,h+.14,n,h+.12,.65,h-.13,.65],[r,0,1,0,1,.65,h+.12,.65,h+.14,n,r,n],[0,.65,h,.65,h,1,0,1],[h,.65,1,.65,1,1,h,1]]}
 // Schwerpunkt und halbe Höhe der sichtbaren Punkte je Teil, einmal je Figur gerechnet
@@ -626,6 +626,13 @@ function holoBoden(){// kein Leuchten und keine Platte unter dem Mech (Harry 26.
  for(const f of FOES){if(f.boss||f.dead||f.hp<=0||unter(f)||!ok(FIM[f.za]))continue;const o=GD[f.za][f.s],c=f.elite?'255,190,70':'255,72,60',b=o.b||90;
   cx.globalCompositeOperation='lighter';radial(f.x,f.y-o.h*.45,o.h*.8,'rgba('+c+',.7)','rgba('+c+',0)',.26);cx.globalCompositeOperation='source-over';if(f.s!==2)holoPlatte(f.x,f.y,b*.95,c,.7)}}
 const strasse=x=>(weg(x)??BODEN0-6)+6;
+let RRA=0;const RR=new Image(),RRG=new Image();
+function randRiss(){if(!window.RANDRISS)return;if(!RR.src){RR.src='tz/riss1.webp';RRG.src='tz/riss1-g.webp'}
+ const auf=!drive&&VD<.3&&FOES.some(f=>f.hp>0&&f.x>CW-330);RRA=Math.max(0,Math.min(1,RRA+(auf?.09:-.2)));if(!RRA||!ok(RR))return;
+ const t=performance.now()/1000,x=CW-55,y=GYb-660,k=2.25;cx.save();cx.globalCompositeOperation='lighter';
+ cx.save();cx.translate(x,y);cx.scale(.34*RRA,1);radial(0,0,760,'rgba(80,170,255,1)','rgba(60,90,255,0)',RRA*(.55+.12*Math.sin(t*7)));cx.restore();
+ cx.globalCompositeOperation='source-over';cx.translate(x,y);cx.scale(RRA*k,k);cx.rotate(-.776);cx.globalAlpha=RRA;cx.drawImage(RR,-536,-441);
+ if(ok(RRG)){cx.globalCompositeOperation='lighter';cx.globalAlpha=RRA*(.6+.4*Math.sin(t*5));cx.drawImage(RRG,-536,-441,1080,1920)}cx.restore()}
 function drawFoes(){for(const f of FOES){if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
  if(f.dead&&window.NEUTOD){const im=zelle(f);
@@ -1226,7 +1233,7 @@ function draw(){
  dust(true);
  holoBoden();if(TOD)todMal();else mechAufWeg();
  dust(false);
- drawFoes();drawLeben();zielDrohne();evMal();
+ randRiss();drawFoes();drawLeben();zielDrohne();evMal();
  for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/6;cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
  // Raketen
  for(const d of DL){const u=1-d.t/d.max;if(d.k===9){const im=IM.p9;if(ok(im)){const w=66,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,d.x-w/2,d.y+12-h,w,h)}const on=Math.sin(u*u*40)>0;if(on){cx.globalCompositeOperation='lighter';radial(d.x,d.y+12-22,26+u*20,'rgba(255,60,40,1)','rgba(255,0,0,0)',.9);cx.globalCompositeOperation='source-over'}}
@@ -1362,20 +1369,20 @@ function zeit(){var t=ZT[zt],n=t[0]=='nacht';tz.hidden=false;
  m.hidden=!n;m.style.left=MO[z][0]/11.52+'%';m.style.top=MO[z][1]/20.48+'%';
  // Stufe 1 ist zerstoert: dort brennt nachts kein Licht
  q('.li').style.background=n&&s>1?LI[z].map(function(p){return 'radial-gradient(circle at '+p[0]+'% '+p[1]+'%,'+(z==12?'rgba(110,225,255,.75),rgba(60,120,255,.25)':'rgba(255,190,90,.85),rgba(255,120,30,.28)')+' '+p[2]*.45+'cqw,transparent '+p[2]+'cqw)'}).join(','):'none';
- r.hidden=s==5||t[0]=='boss'; // der Boss-Wirbel ersetzt den Zeitriss
+ r.hidden=!!window.OHNERISS||s==5||t[0]=='boss'; // der Boss-Wirbel ersetzt den Zeitriss
  if(s<5)r.src='tz/riss'+s+'.webp'}
 function draw(){zeit();v.style.backgroundImage='url('+bild(z,s)+')';window.setBoden(BODEN*1783/1152);weitStellen()}
 // Das breite Bild (2560 px) liegt hinter der Welt, das alte 1080er sitzt darin bei x=740. KAM = linker Bildrand im breiten Bild.
 var WEITE={};[1,2,3,4,5,6,7,8,9,10,11,12].forEach(function(a){var n=(a<10?'0':'')+a;for(var i=1;i<=5;i++)WEITE[a+'|'+i]=['img/z'+n+'-s'+i+'-weit.jpg?v=4','tz/m'+n+'-'+i+'-weit.webp?v=5']});var weit=document.createElement('div'),KAM=740,KAMW=0,WKEY='';weit.className='weit';weit.innerHTML='<div class="wh"></div><div class="wl"></div><img class="wr" alt="">';v.prepend(weit);
 // Nur das Land (.wl) wandert; Himmel und Zeitriss werden gar nicht verschoben (Harry 26.12.)
-function kamStellen(){window.KAMX=KAM;var x=window.WEIT?(740-KAM)/1080:0;weit.children[1].style.transform=x?'translateX('+x*42.19+'%)':''}
-function weitStellen(){var u=WEITE[z+'|'+s],t=ZT[zt],hi=weit.children[0].style,la=weit.children[1].style,ri=weit.children[2];window.WEIT=!!u;weit.hidden=!u;document.getElementById('view').classList.toggle('scrollt',!!u);
+function kamStellen(){window.KAMX=KAM;var x=window.WEIT?(740-KAM)/1080:0;weit.children[1].style.transform=x?'translateX('+x*(window.ENDLOS?21.095:42.19)+'%)':''}
+function weitStellen(){var u=window.ENDLOS&&z==1&&s==1?['img/z01-s1-loop.jpg','tz/m01-1-loop.webp']:WEITE[z+'|'+s],t=ZT[zt],hi=weit.children[0].style,la=weit.children[1].style,ri=weit.children[2];window.WEIT=!!u;weit.hidden=!u;document.getElementById('view').classList.toggle('scrollt',!!u);
  if(WKEY!==z+'|'+s){WKEY=z+'|'+s;KAM=740}
- if(u){var tag=false;weit.style.backgroundColor=tag?'':t[4];hi.display=tag?'none':'';ri.hidden=tag||t[0]=='boss'||s>4;if(!tag){hi.height=(HO[z]+6)/20.48+'%';hi.backgroundImage='url(tz/'+t[0]+'.jpg)';hi.backgroundPosition=t[5]+' 100%';if(!ri.hidden)ri.src='tz/riss'+s+'.webp'}
-  la.backgroundImage='url('+u[0]+')';la.backgroundColor=tag?'':t[2];la.filter=tag?'':'brightness('+t[3]+')';la.webkitMaskImage=la.maskImage=tag?'':'url('+u[1]+')'}
+ if(u){var tag=false;weit.style.backgroundColor=tag?'':t[4];hi.display=tag?'none':'';ri.hidden=!!window.OHNERISS||tag||t[0]=='boss'||s>4;if(!tag){hi.height=(HO[z]+6)/20.48+'%';hi.backgroundImage='url(tz/'+t[0]+'.jpg)';hi.backgroundPosition=t[5]+' 100%';if(!ri.hidden)ri.src='tz/riss'+s+'.webp'}
+  la.backgroundImage='url('+u[0]+')';la.backgroundColor=tag?'':t[2];la.filter=tag?'':'brightness('+t[3]+')';la.webkitMaskImage=la.maskImage=tag?'':'url('+u[1]+')';if(window.ENDLOS){la.width='200%';la.backgroundSize=la.webkitMaskSize=la.maskSize='50% 100%';la.backgroundRepeat='repeat-x'}}
  if(window.rsDa)kamStellen()}
 // d in Buehnen-Einheiten (1340 breit). Am Ende des Bildes: kurz abdunkeln und vorne wieder anfangen
-window.kamera=function(d){if(KAMW)return;if(window.WEIT)window.huelsenSchieben(d);KAM+=d*1080/1340;if(KAM>=1480){KAM=1480;KAMW=1;weit.children[1].style.opacity=.1;setTimeout(function(){KAM=0;kamStellen();weit.children[1].style.opacity='';KAMW=0},380)}kamStellen()};
+window.kamera=function(d){if(KAMW)return;if(window.WEIT)window.huelsenSchieben(d);KAM+=d*1080/1340;if(window.ENDLOS)KAM%=2560;else if(KAM>=1480){KAM=1480;KAMW=1;weit.children[1].style.opacity=.1;setTimeout(function(){KAM=0;kamStellen();weit.children[1].style.opacity='';KAMW=0},380)}kamStellen()};
 window.SZENE=function(a,b,c){var D=document.body.dataset;D.wetter=a;D.heil=b;D.zeit=c;if(a==z&&b==s&&c==zt)return;z=a;s=b;zt=c;draw()};
 draw();
 // Zeitriss lebt: Kanten pulsieren, Licht laeuft durch die Aeste, Energie im Spalt, kleine Blitze, Funken werden angesaugt
@@ -1384,7 +1391,7 @@ window.rsDa=1;rs.id='rs';rs.width=1080;rs.height=800;document.getElementById('sc
 for(var ri=1;ri<5;ri++)['g','k'].forEach(function(k){var i=new Image();i.src='tz/riss'+ri+'-'+k+'.webp';RI[k+ri]=i});
 function fleck(c,x,y,r,f){var g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,f.replace(/[\d.]+\)$/,'0)'));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
 var rz=0;function riss(t){if(rz!=z*9+s){rz=z*9+s;BZ=[];BO=[];FU=[];sf=0}var g=RI['g'+s],k=RI['k'+s],dt=Math.max(0,Math.min(.1,t-lt));lt=t;rx.globalCompositeOperation='source-over';rx.globalAlpha=1;rx.setTransform(1,0,0,1,0,0);rx.clearRect(0,0,1080,800);
- if(s==5||zt==4||!g.naturalWidth||!k.naturalWidth)return;var mx=RM[s-1][1],my=RM[s-1][2],st=[1,.85,.7,.55][s-1],i,f=0;rx.setTransform(1,0,0,1,280,190);blitze(dt,st);
+ if(window.OHNERISS||s==5||zt==4||!g.naturalWidth||!k.naturalWidth)return;var mx=RM[s-1][1],my=RM[s-1][2],st=[1,.85,.7,.55][s-1],i,f=0;rx.setTransform(1,0,0,1,280,190);blitze(dt,st);
  // Energie im Spalt
  hx.globalCompositeOperation='source-over';hx.clearRect(0,0,520,510);hx.globalCompositeOperation='lighter';
  for(i=0;i<7;i++){var w=t*(.35+i*.06)+i*2.1;fleck(hx,mx+Math.cos(w)*(30+i*9),my+Math.sin(w*1.3)*(34+i*8),46+i*4,i%3?'rgba(70,160,255,.95)':'rgba(150,90,255,.95)')}
@@ -1504,7 +1511,7 @@ function welt(t){if(t-wn<.03)return;wn=t;var dt=Math.max(0,Math.min(.1,t-wt));wt
  var k=z+'|'+s+'|'+zt,W=Math.min(1080,Math.round(v.clientWidth*Math.min(3,devicePixelRatio||1))||540),H=Math.round(W*16/9);
  if(k!=wk){if(!wLaden()){WG.hidden=WA.hidden=true;q('.la').style.visibility=q('.hi').style.visibility='';tz.hidden=zt==1;return}
   wk=k;WR=[];WV=[];WM=[];WS=null;wv=2;WG.hidden=WA.hidden=false;tz.hidden=false;q('.la').style.visibility='hidden';q('.hi').style.visibility=zt==1?'hidden':'';
-  if(zt==1){q('.mo').hidden=true;q('.li').style.background='none';var r=q('.ri');r.hidden=s==5;if(s<5)r.src='tz/riss'+s+'.webp'}}
+  if(zt==1){q('.mo').hidden=true;q('.li').style.background='none';var r=q('.ri');r.hidden=!!window.OHNERISS||s==5;if(s<5)r.src='tz/riss'+s+'.webp'}}
  if(WG.width!=W||WG.height!=H){WG.width=W;WG.height=H}
  var g=WL.g,wi=.75+.45*Math.sin(t*.23);g.viewport(0,0,W,H);g.uniform1f(WL.U.t,t%4000);g.uniform1f(WL.U.wind,wi);g.drawArrays(g.TRIANGLE_STRIP,0,4);
  if(zt==3)q('.li').style.opacity=(.9+.06*Math.sin(t*7.1)+.04*Math.sin(t*11.7)).toFixed(3); // Laternen flackern
