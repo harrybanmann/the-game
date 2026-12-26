@@ -343,6 +343,7 @@ function xpGeben(menge) {
 
 function tick() {
   if (testModus || (raffer && raffer.auffuellen)) testAuffuellen();
+  if (testModus || raffer) stand.gemeinsam.probe = true; // Test-Stände nie in die Rangliste
   if (kartenGeladen() && $("hinweis").hidden) kartenPruefen(seite().endbossBesiegt ? 13 : zeitalter().nummer);
   const jetzt = Date.now();
   const vorher = letzterTick;
@@ -3568,11 +3569,8 @@ function upgradeBaenderUebernehmen() {
 // Rangliste: ohne Zugangsdaten bleibt der Knopf versteckt und es passiert nichts.
 function ranglisteStarten() {
   const spieler = () => {
-    // Die Marke bleibt im Spielstand, auch wenn er exportiert und später wieder geladen wird.
-    if (testModus || raffer) stand.gemeinsam.probe = true;
-    return { power: staerke(), probe: !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an" };
+    return { power: staerke(), probe: testModus || !!raffer || !!stand.gemeinsam.probe || speichernGesperrt || localStorage.getItem(TEST_AN) === "an" };
   };
-  if (testModus || raffer) stand.gemeinsam.probe = true;
   const dienst = ranglisteDienst({ spieler });
   if (!dienst.aktiv) return;
   const zeigen = ranglisteSeite({ box: $("rangliste-inhalt"), dienst, el, zahl, spieler, evo: () => bauteile.evo() });

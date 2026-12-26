@@ -133,6 +133,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo }) {
     const ja = Object.assign(el("input"), { type: "checkbox", checked: !!d.ja });
     const schalter = el("label", "schalter");
     schalter.append(ja, " Ja, ich will in die Rangliste.");
+    schalter.hidden = !!d.ja; // Zurückziehen nur über „Eintrag löschen“
     const meldung = hinweis(fehler || "");
     box.replaceChildren(
       name,

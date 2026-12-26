@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { ZUGANG, ranglisteDienst, nameFehler, nameSauber, avatarZahl } from "../js/rangliste.js";
+import { neuerStand, alsText, ausText } from "../js/speicher.js";
 
 // Nie einen geheimen Schlüssel ausliefern.
 assert.ok(!/^sb_secret_/.test(ZUGANG.key));
@@ -72,4 +73,8 @@ tokenFehler = null;
 await d.loeschen();
 assert.ok(rufe.at(-1).url.endsWith("/rpc/rangliste_loeschen"));
 assert.equal(platz.getItem("the-game-rangliste"), null);
+// Die Test-Marke überlebt Export und Import.
+const mitProbe = neuerStand("steinzeit");
+mitProbe.gemeinsam.probe = true;
+assert.equal(ausText(alsText(mitProbe)).stand.gemeinsam.probe, true);
 console.log("rangliste ok");
