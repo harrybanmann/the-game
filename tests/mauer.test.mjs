@@ -1,11 +1,7 @@
 import assert from "node:assert";
 import { zustand, treffen, altern } from "../js/mauer.js";
+// Harry 26.12.: die Mauer bleibt dauerhaft, auch nach sehr vielen Treffern
 const m = zustand();
-assert.equal(treffen(m, 0.5), false, "erst aufbauen");
-altern(m, 2);
-assert.equal(m.bau, 1);
-for (let i = 0; i < 4; i++) treffen(m, 0.25);
-assert.ok(m.weg > 0, "stuerzt ein");
-assert.equal(treffen(m, 0.25), false);
+for (let i = 0; i < 1000; i++) treffen(m);
 altern(m, 3);
-assert.deepEqual([m.weg, m.schaden, m.bau], [0, 0, 0], "baut neu auf");
+assert.deepEqual(m, zustand(), "nach Treffern wieder ganz wie neu");
