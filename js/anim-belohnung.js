@@ -1,6 +1,6 @@
 // Belohnungen (Animations-Chat 2): Truhe, Level-Aufstieg, Erfolg, Offline-Rueckkehr.
 // Haengt nur an Klicks und DOM-Aenderungen; Toene spielt das Spiel an diesen Stellen schon selbst.
-import { effekt, aus, streifen, da, feld } from "./anim.js?v=170";
+import { effekt, aus, streifen, da, feld } from "./anim.js?v=171";
 
 export const levelWert = (text) => +(/Lv\s*(\d+)/.exec(text || "") || [0, 0])[1];
 const klemm = (x) => Math.min(1, Math.max(0, x));

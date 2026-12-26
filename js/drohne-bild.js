@@ -1,4 +1,4 @@
-import "./bunker-bild.js?v=170";
+import "./bunker-bild.js?v=171";
 // Sammel-Drohne gezeichnet wie in der abgenommenen Vorschau (TASK-210, 23.12.2026): ruhige Rotoren, Neigung, Lichtspur.
 const leinwand = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 // Naben je Drohne in Bild-Pixeln: linker Rotor, rechter Rotor, halbe Blattlänge, Linse

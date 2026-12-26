@@ -4,7 +4,7 @@
 const G = [[[294,392,297],[690,262,241]],[[278,385,302],[667,313,220]],[[306,383,296],[693,320,191]],[[240,381,295],[625,256,217]],[[289,384,288],[677,304,239]],[[329,396,319],[729,318,201]],[[299,391,305],[694,307,177]],[[366,385,266],[755,318,201]],[[334,399,194],[737,291,233]],[[311,367,365],[682,329,348]],[[278,398,231],[680,306,220]],[[302,396,286],[702,306,225]]];
 const zwei = (n) => String(n).padStart(2, "0");
 // Mehr Gegner je Welle, je höher die Mech-Evo ist.
-import { mauern, HALT } from "./mauer.js?v=170";
+import { mauern, HALT } from "./mauer.js?v=171";
 export const wellenGroesse = (evo) => 3 + Math.min(12, Math.max(1, evo));
 
 // Harry 25.12.: nur modern. Bilder 1-3 zeigen Holz und Armbrust, darum Stufe 1-12 auf Bild 4-12.

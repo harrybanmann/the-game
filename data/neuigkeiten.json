@@ -1,4 +1,5 @@
 [
+  {"version": 171, "punkte": ["NEW: Rangliste", "NEW: Neue Welt im ersten Zeitalter: die Gegner kommen aus roten Portalen", "Soldaten zerfallen in Einzelteile, die Mauer hat eigene Bilder bis Stufe 12 und bleibt stehen", "Ruhigerer Look, weiche Fahrt, Wetter-Effekte einstellbar", "Fehler behoben: Meldungen über Menüs, Lebensbalken; der erste Start lädt schneller"]},
   {"version": 169, "punkte": ["Fehler behoben: Spielstand laden und sichern, Perma-Splitter, Bunker- und Turm-Anzeige"]},
   {"version": 168, "punkte": ["Der Mech fährt zwischen den Gegnerwellen und steht im Kampf"]},
   {"version": 167, "punkte": ["Fehler behoben: Der Mech fährt jetzt wirklich durch die breiten Welten"]},
