@@ -197,7 +197,7 @@
     let alt = 0;
     const lauf = (jetzt) => {
       requestAnimationFrame(lauf);
-      if (jetzt - alt < 32 || !(window.WETTER || eigen) || !document.getElementById('tz')) return;
+      if (window.NURMENUE || jetzt - alt < 32 || !(window.WETTER || eigen) || !document.getElementById('tz')) return;
       const dt = Math.min(0.1, (jetzt - alt) / 1000);
       alt = jetzt;
       malen(dt, 0.75 + 0.45 * Math.sin((jetzt / 1000) * 0.23), +document.body.dataset.wetter);
