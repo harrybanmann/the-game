@@ -1,0 +1,71 @@
+/* Harry 26.12.: Holo-Look zurücknehmen, gewählt „B = dezent“. Nur Probe: diese Datei ist noch NICHT eingebunden.
+   Keine Scanlinien, kein Glühen, keine leuchtende Schrift, Bilder in echten Farben, ruhige dunkle Flächen;
+   Akzent nur beim Ausgewählten und beim Hauptknopf. Muss in die Seite und in jede Schatten-Wurzel (artefakt-ui). */
+:root, :host, .uhtml, html body {
+  --holo: brightness(1) !important; --holo-aus: grayscale(1) brightness(.6) !important;
+  --scan: linear-gradient(#0000, #0000) !important; --eck: linear-gradient(#0000, #0000) !important;
+  --kk: #ffffff1f !important; --a-rand: #ffffff1f !important; --border: #243444 !important; --a-gold: #7fd6e6 !important;
+  --glas: linear-gradient(#14212ff2, #0e1824f2) !important; --a-tafel: linear-gradient(#14212ff2, #0e1824f2) !important;
+  --glas-an: linear-gradient(#1b3a4a, #132a37) !important; --karte2: linear-gradient(#14212ff2, #0e1824f2) !important;
+  --glow: 0 0 0 #0000 !important; --glow-an: 0 0 0 #0000 !important; --a-kante: 0 0 0 #0000 !important;
+  --glow-gold: 0 0 0 #0000 !important; --htx: #e8eef4 !important; --hglow: 0 1px 2px #000a !important;
+}
+*, *::before, *::after { text-shadow: none !important; box-shadow: none !important; }
+html body, .uhtml { color: var(--htx); }
+
+/* Kopfzeile, Leisten, Reiter */
+html body #kopf { border-bottom: 1px solid #243444 !important; }
+html body #leiste { border-top: 1px solid #243444 !important; }
+html body #kopf #chip-zeit { background: #14212f !important; box-shadow: inset 0 0 0 1px #35506a !important; }
+html body #kopf #chip-zeit::after { background: none !important; }
+html body #kopf #zeitalter-name { color: #e8eef4 !important; }
+html body #kopf :is(#chip-geld, #chip-geld.ohne-btc, .chip-bild) { border-color: #2b3d50 !important; }
+html body #kopf #menue-knopf { color: #c9d6e2 !important; filter: none !important; }
+html body #leiste .rund .rund-symbol, html body #leiste .rund.an .rund-symbol { filter: none !important; }
+html body #leiste .rund:not(.an) .rund-symbol { opacity: .75; }
+html body #leiste .rund .rund-name { color: #9fb0c0 !important; }
+html body #leiste .rund.an .rund-name { color: #7fe6f5 !important; }
+html body #leiste .rund.an { background: #132a37 !important; border: 1px solid #3fb8cc !important; }
+html body #reiter .reiter-knopf { border-color: #2b3d50 !important; color: #b8c6d4 !important; }
+html body #reiter .reiter-knopf.an { border-color: #3fb8cc !important; background: #132a37 !important; color: #fff !important; }
+
+/* Fenster */
+html body :is(#zurueck, .info-karte, #login .karte, #beute-streifen, #boss-leben, #einfuehrung, #kurzmeldung, #hinweis, #event-band, #menue .karte, #speicher-hinweis, .neu-fenster, #neu-boss) { border: 1px solid #2b3d50 !important; background: linear-gradient(#14212f, #0e1824) !important; }
+html body .zurueck-kopf b, html body #info-titel { color: #e8eef4 !important; }
+b[style*="#e0312e"] { background: #e8eef4 !important; border-color: #fff !important; }
+html body .neu-zeile .knopf { background: #132a37 !important; border: 1px solid #3fb8cc !important; }
+
+/* Karten, Kacheln: ruhig; ausgewählt = ein Rahmen; ausbaubar = goldener Rand ohne Flackern */
+.uhtml :is(.pl, .kl, .mu12, #karte, #tkarte, #mkarte, #dkarte, #zkarte, .zl, .wt) { background: linear-gradient(#14212ff2, #0e1824f2) !important; border-color: #2b3d50 !important; animation: none !important; }
+.uhtml :is(.pl, .kl, .mu12)::before { filter: none !important; }
+.uhtml :is(.pl.wahl, .kl.wahl, .mu12.wahl) { border-color: #3fb8cc !important; }
+.uhtml :is(.pl, .mu12, .kl).up:not(.wahl) { border-color: #a98a2e !important; }
+html body :is(.kachel, .bunker-modul) { animation: none !important; }
+.uhtml :is(.mal, .tab) { border-color: #2b3d50 !important; }
+.uhtml .tab[aria-selected=true] { border-color: #3fb8cc !important; }
+.uhtml :is(.pl > em, .pl .wert) { color: #a8c4d4 !important; }
+.uhtml #werte-zeile { background: #0e1824 !important; border-block: 1px solid #243444 !important; }
+
+/* Bilder in echten Farben */
+.uhtml :is(.pl i, .ik, .tr > i, .kt > i, .mz, .kug, .kl > i.g, .sk > .bild) { filter: none !important; }
+.uhtml :is(.kt.leer:not(.bereit) > i, .tr.zu > i, .mu12.aus > .kug, .pl.ohne > i) { filter: grayscale(1) brightness(.6) !important; }
+.uhtml .mu12.dr.aus > .kug { filter: brightness(.5) !important; }
+
+/* Mech-Seite: Werkstatt ohne Hologramm-Ring und Drehteller */
+.uhtml #buehne::before, .uhtml #buehne:not(:has(#mechdreh.an))::after { display: none !important; }
+.uhtml #mechbild { filter: drop-shadow(0 4px 6px #000a) !important; }
+.uhtml #zmaschine { filter: none !important; }
+
+/* Tech-Baum: ruhige Fläche, matte Linien und Ringe */
+.uhtml .tp { background: linear-gradient(#0e1824, #0a121c) !important; border-right-color: #243444 !important; }
+.uhtml .tlinien { stroke: #3a5266 !important; }
+.uhtml .kt::before, .uhtml .kt.leer:not(.bereit)::before { background: radial-gradient(closest-side, #122131 62%, #2f465a 65%, #0000 68%) !important; }
+.uhtml .kt.up::before { background: radial-gradient(closest-side, #241f12 62%, #a98a2e 65%, #0000 68%) !important; }
+.uhtml .kt.up::after { display: none !important; }
+
+/* Kampf-Knöpfe und Anzeigen */
+.uhtml :is(#auto, #auto[aria-pressed], .sk, .sk.an, #tempo, .mit-boss #tempo) { border: 1px solid #2b3d50 !important; background: #0e1824e6 !important; color: #dbe6ee !important; }
+.uhtml :is(#auto[aria-pressed=true], .sk.an) { border-color: #3fb8cc !important; }
+.uhtml :is(#leben, #muni-anzeige) { background: #0e1824cc !important; }
+.uhtml #lebenevo { background: #dbe6ee !important; }
+html body :is(#energie-chip, #ton-knopf, #wellen-punkte) { filter: none !important; }
