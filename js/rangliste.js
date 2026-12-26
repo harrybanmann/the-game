@@ -1,7 +1,8 @@
 // Rangliste (Harry 26.12.2026) über Supabase (EU), ohne Bibliothek. Leere Zugangsdaten = Rangliste aus und unsichtbar.
 // Ohne Zustimmung geht KEINE Anfrage raus. Test-Stände (probe) werden nie gesendet.
 // Hier nur den öffentlichen Schlüssel eintragen (sb_publishable_… oder anon), nie sb_secret_ / service_role.
-export const ZUGANG = { url: "", key: "" };
+// frei: erst nach Harrys Abnahme (und mit Datenschutz-Kontakt) auf true; bis dahin bleibt der Knopf versteckt.
+export const ZUGANG = { url: "https://ghjbatbqycnvhstvsgpe.supabase.co", key: "sb_publishable__iIExxDEKDpCzA9gIMLDyQ_pvSc8CXs", frei: false };
 
 const MERKER = "the-game-rangliste"; // eigener Schlüssel: Name, Zustimmung und Anmeldung gehören nicht in den Spielstand
 const SPERRE = /hitler|nazi|siegheil|nigg|fuck|shit|hure|fotze|wichs|arschloch|schlampe|penis|vagina|porn|admin|moderator|hblabs/;
@@ -20,7 +21,7 @@ export const avatarZahl = (a) => Math.min(12, Math.max(1, Math.floor(Number(a)) 
 
 // spieler(): { power, probe }
 export function ranglisteDienst({ zugang = ZUGANG, platz = globalThis.localStorage, holen = (...a) => fetch(...a), spieler }) {
-  const aktiv = !!(zugang.url && zugang.key);
+  const aktiv = !!(zugang.url && zugang.key) && zugang.frei !== false;
   const lesen = () => {
     try {
       return JSON.parse(platz.getItem(MERKER)) || {};
