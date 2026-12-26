@@ -626,15 +626,20 @@ function holoBoden(){// kein Leuchten und keine Platte unter dem Mech (Harry 26.
  for(const f of FOES){if(f.boss||f.dead||f.hp<=0||unter(f)||!ok(FIM[f.za]))continue;const o=GD[f.za][f.s],c=f.elite?'255,190,70':'255,72,60',b=o.b||90;
   cx.globalCompositeOperation='lighter';radial(f.x,f.y-o.h*.45,o.h*.8,'rgba('+c+',.7)','rgba('+c+',0)',.26);cx.globalCompositeOperation='source-over';if(f.s!==2)holoPlatte(f.x,f.y,b*.95,c,.7)}}
 const strasse=x=>(weg(x)??BODEN0-6)+6;
-let RRA=0;const RR=new Image(),RRG=new Image(),PK=.9,pfx=()=>CW-460*PK; // Portal (Harry 26.12.: „sollte eher wie ein Portal sein die da raus fahren“), Bilder 531x640
-function randRiss(){if(!window.RANDRISS)return;if(!RR.src){RR.src='tz/portal-innen.webp';RRG.src='tz/portal-rahmen.webp'}
- const auf=!drive&&VD<2.5&&FOES.some(f=>f.hp>0&&f.x>pfx());RRA=Math.max(0,Math.min(1,RRA+(auf?.09:-.04)));if(!RRA||!ok(RR)||!ok(RRG))return;
- const t=performance.now()/1000,x=pfx(),y=GYb+40-640*PK;cx.save();cx.globalAlpha=RRA;cx.drawImage(RRG,x,y,531*PK,640*PK);
- cx.globalCompositeOperation='lighter';cx.translate(x+245*PK,y+340*PK);cx.scale(.45,1);radial(0,0,250*PK,'rgba(120,210,255,1)','rgba(60,90,255,0)',RRA*(.6+.15*Math.sin(t*7)));cx.restore();
+// Rote Portale (Harry 26.12.: „Portal sollte ein rotes sein und für fliegende Gegner im Himmel entstehen“): unten Tor (531x640), oben Wirbel
+let RRA=0,RHA=0,RHY=0;const RR=new Image(),RRG=new Image(),RH=new Image(),PK=.9,pfx=()=>CW-460*PK,ptx=()=>pfx()+270*PK,fliegt=f=>f.s===2;
+function randRiss(){if(!window.RANDRISS)return;if(!RR.src){RR.src='tz/portal-innen-rot.webp';RRG.src='tz/portal-rahmen.webp';RH.src='tz/portal-himmel-rot.webp'}
+ const t=performance.now()/1000,da=(fl,x)=>!drive&&VD<2.5&&FOES.find(f=>f.hp>0&&fliegt(f)===fl&&f.x>x),an=(a,o)=>Math.max(0,Math.min(1,a+(o?.09:-.04)));
+ const h=da(true,pfx()-60);if(h){const o=GD[h.za][h.s];RHY=h.y+o.oy+o.h/2}RHA=an(RHA,h);RRA=an(RRA,da(false,pfx()));
+ const glut=(x,y,r,a)=>{cx.globalCompositeOperation='lighter';cx.translate(x,y);cx.scale(.55,1);radial(0,0,r,'rgba(255,90,70,1)','rgba(255,20,0,0)',a*(.55+.15*Math.sin(t*7)))};
+ if(RHA&&ok(RH)){const g=330*(.3+.7*RHA)*(1+.04*Math.sin(t*4));cx.save();glut(ptx(),RHY,g*.8,RHA);cx.restore();
+  cx.save();cx.globalAlpha=RHA;cx.translate(ptx(),RHY);cx.scale(.7,1);cx.rotate(-t*1.4);cx.drawImage(RH,-g*.58,-g*.5,g*1.16,g);cx.restore()}
+ if(!RRA||!ok(RR)||!ok(RRG))return;const x=pfx(),y=GYb+40-640*PK;cx.save();cx.globalAlpha=RRA;cx.drawImage(RRG,x,y,531*PK,640*PK);
+ glut(x+245*PK,y+340*PK,250*PK,RRA);cx.restore();
  cx.save();cx.globalAlpha=RRA*(.85+.15*Math.sin(t*4));cx.drawImage(RR,x,y,531*PK,640*PK);cx.restore()}
-// solange das Portal offen ist: Gegner erscheinen erst an seiner Öffnung
-function durchsPortal(){if(!window.RANDRISS||!RRA)return drawFoes();cx.save();cx.beginPath();cx.rect(-500,-2000,pfx()+270*PK+500,6000);cx.clip();drawFoes();cx.restore()}
-function drawFoes(){for(const f of FOES){if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
+// solange ein Portal offen ist: Gegner erscheinen erst an seiner Öffnung
+function durchsPortal(){if(!window.RANDRISS)return drawFoes();for(const[fl,a]of[[false,RRA],[true,RHA]]){cx.save();if(a){cx.beginPath();cx.rect(-500,-2000,ptx()+500,6000);cx.clip()}drawFoes(fl);cx.restore()}}
+function drawFoes(nur){for(const f of FOES){if(nur!==undefined&&fliegt(f)!==nur)continue;if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
  if(f.dead&&window.NEUTOD){const im=zelle(f);
   const blitz=Math.max(0,1-f.aus/3);for(const t of f.tr||[]){if(t.weg)continue;cx.save();cx.translate(t.x,t.y);cx.rotate(t.r);cx.beginPath();t.p.forEach((q,i)=>i?cx.lineTo(q[0]-t.mx,q[1]-t.my):cx.moveTo(q[0]-t.mx,q[1]-t.my));cx.clip();cx.drawImage(im,-t.mx,-t.my);if(blitz){cx.globalAlpha=blitz;cx.drawImage(weiss(im),-t.mx,-t.my)}cx.restore()}continue}
