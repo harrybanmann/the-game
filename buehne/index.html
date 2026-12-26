@@ -1330,7 +1330,7 @@ function zeit(){var t=ZT[zt],n=t[0]=='nacht';tz.hidden=false;
  if(s<5)r.src='tz/riss'+s+'.webp'}
 function draw(){zeit();v.style.backgroundImage='url('+bild(z,s)+')';window.setBoden(BODEN*1783/1152);weitStellen()}
 // Das breite Bild (2560 px) liegt hinter der Welt, das alte 1080er sitzt darin bei x=740. KAM = linker Bildrand im breiten Bild.
-var WEITE={};[1,2,3,4,5,6,7,8,9,10,11,12].forEach(function(a){var n=(a<10?'0':'')+a;for(var i=1;i<=5;i++)WEITE[a+'|'+i]=['img/z'+n+'-s'+i+'-weit.jpg?v=3','tz/m'+n+'-'+i+'-weit.webp?v=5']});var weit=document.createElement('div'),KAM=740,KAMW=0,WKEY='';weit.className='weit';weit.innerHTML='<div class="wh"></div><div class="wl"></div><img class="wr" alt="">';v.prepend(weit);
+var WEITE={};[1,2,3,4,5,6,7,8,9,10,11,12].forEach(function(a){var n=(a<10?'0':'')+a;for(var i=1;i<=5;i++)WEITE[a+'|'+i]=['img/z'+n+'-s'+i+'-weit.jpg?v=4','tz/m'+n+'-'+i+'-weit.webp?v=5']});var weit=document.createElement('div'),KAM=740,KAMW=0,WKEY='';weit.className='weit';weit.innerHTML='<div class="wh"></div><div class="wl"></div><img class="wr" alt="">';v.prepend(weit);
 // Himmel wandert nur mit 30 %, der Zeitriss steht fest am Bildschirm (auch am Tag: tz/tag.jpg ohne Riss)
 function kamStellen(){window.KAMX=KAM;var x=window.WEIT?(740-KAM)/1080:0,f=0 /* Harry 25.12.: Himmel samt Riss steht, nur die Welt faehrt */,t=function(e,p){e.style.transform=p?'translateX('+p+'%)':''};t(weit,x*42.19);t(rs,0);t(weit.children[0],-x*42.19*(1-f));t(weit.children[2],-x*100)}
 function weitStellen(){var u=WEITE[z+'|'+s],t=ZT[zt],hi=weit.children[0].style,la=weit.children[1].style,ri=weit.children[2];window.WEIT=!!u;weit.hidden=!u;document.getElementById('view').classList.toggle('scrollt',!!u);

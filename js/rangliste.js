@@ -1,8 +1,8 @@
 // Rangliste (Harry 26.12.2026) über Supabase (EU), ohne Bibliothek. Leere Zugangsdaten = Rangliste aus und unsichtbar.
 // Ohne Zustimmung geht KEINE Anfrage raus. Test-Stände (probe) werden nie gesendet.
 // Hier nur den öffentlichen Schlüssel eintragen (sb_publishable_… oder anon), nie sb_secret_ / service_role.
-// frei: erst nach Harrys Abnahme (und mit Datenschutz-Kontakt) auf true; bis dahin bleibt der Knopf versteckt.
-export const ZUGANG = { url: "https://ghjbatbqycnvhstvsgpe.supabase.co", key: "sb_publishable__iIExxDEKDpCzA9gIMLDyQ_pvSc8CXs", frei: false };
+// frei: von Harry abgenommen am 26.12.2026; false versteckt den Knopf wieder.
+export const ZUGANG = { url: "https://ghjbatbqycnvhstvsgpe.supabase.co", key: "sb_publishable__iIExxDEKDpCzA9gIMLDyQ_pvSc8CXs", frei: true };
 
 const MERKER = "the-game-rangliste"; // eigener Schlüssel: Name, Zustimmung und Anmeldung gehören nicht in den Spielstand
 const SPERRE = /hitler|nazi|siegheil|nigg|fuck|shit|hure|fotze|wichs|arschloch|schlampe|penis|vagina|porn|admin|moderator|hblabs/;
