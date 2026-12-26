@@ -626,13 +626,14 @@ function holoBoden(){// kein Leuchten und keine Platte unter dem Mech (Harry 26.
  for(const f of FOES){if(f.boss||f.dead||f.hp<=0||unter(f)||!ok(FIM[f.za]))continue;const o=GD[f.za][f.s],c=f.elite?'255,190,70':'255,72,60',b=o.b||90;
   cx.globalCompositeOperation='lighter';radial(f.x,f.y-o.h*.45,o.h*.8,'rgba('+c+',.7)','rgba('+c+',0)',.26);cx.globalCompositeOperation='source-over';if(f.s!==2)holoPlatte(f.x,f.y,b*.95,c,.7)}}
 const strasse=x=>(weg(x)??BODEN0-6)+6;
-let RRA=0;const RR=new Image(),RRG=new Image();
-function randRiss(){if(!window.RANDRISS)return;if(!RR.src){RR.src='tz/riss1.webp';RRG.src='tz/riss1-g.webp'}
- const auf=!drive&&VD<2.5&&FOES.some(f=>f.hp>0&&f.x>CW-330);RRA=Math.max(0,Math.min(1,RRA+(auf?.09:-.2)));if(!RRA||!ok(RR))return;
- const t=performance.now()/1000,x=CW-55,y=GYb-660,k=2.25;cx.save();cx.globalCompositeOperation='lighter';
- cx.save();cx.translate(x,y);cx.scale(.34*RRA,1);radial(0,0,760,'rgba(80,170,255,1)','rgba(60,90,255,0)',RRA*(.55+.12*Math.sin(t*7)));cx.restore();
- cx.globalCompositeOperation='source-over';cx.translate(x,y);cx.scale(RRA*k,k);cx.rotate(-.776);cx.globalAlpha=RRA;cx.drawImage(RR,-536,-441);
- if(ok(RRG)){cx.globalCompositeOperation='lighter';cx.globalAlpha=RRA*(.6+.4*Math.sin(t*5));cx.drawImage(RRG,-536,-441,1080,1920)}cx.restore()}
+let RRA=0;const RR=new Image(),RRG=new Image(),PK=.9,pfx=()=>CW-460*PK; // Portal (Harry 26.12.: „sollte eher wie ein Portal sein die da raus fahren“), Bilder 531x640
+function randRiss(){if(!window.RANDRISS)return;if(!RR.src){RR.src='tz/portal-innen.webp';RRG.src='tz/portal-rahmen.webp'}
+ const auf=!drive&&VD<2.5&&FOES.some(f=>f.hp>0&&f.x>pfx());RRA=Math.max(0,Math.min(1,RRA+(auf?.09:-.04)));if(!RRA||!ok(RR)||!ok(RRG))return;
+ const t=performance.now()/1000,x=pfx(),y=GYb+40-640*PK;cx.save();cx.globalAlpha=RRA;cx.drawImage(RRG,x,y,531*PK,640*PK);
+ cx.globalCompositeOperation='lighter';cx.translate(x+245*PK,y+340*PK);cx.scale(.45,1);radial(0,0,250*PK,'rgba(120,210,255,1)','rgba(60,90,255,0)',RRA*(.6+.15*Math.sin(t*7)));cx.restore();
+ cx.save();cx.globalAlpha=RRA*(.85+.15*Math.sin(t*4));cx.drawImage(RR,x,y,531*PK,640*PK);cx.restore()}
+// solange das Portal offen ist: Gegner erscheinen erst an seiner Öffnung
+function durchsPortal(){if(!window.RANDRISS||!RRA)return drawFoes();cx.save();cx.beginPath();cx.rect(-500,-2000,pfx()+270*PK+500,6000);cx.clip();drawFoes();cx.restore()}
 function drawFoes(){for(const f of FOES){if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
  if(f.dead&&window.NEUTOD){const im=zelle(f);
@@ -1234,7 +1235,7 @@ function draw(){
  dust(true);
  holoBoden();if(TOD)todMal();else mechAufWeg();
  dust(false);
- randRiss();drawFoes();drawLeben();zielDrohne();evMal();
+ randRiss();durchsPortal();drawLeben();zielDrohne();evMal();
  for(const l of LP){const w=(60+11*l.age)*S,a=1-l.age/6;cx.globalAlpha=a*.8;cx.drawImage(SOFT[0],bx(OPEN[0])-w/2,by(OPEN[1])-w*.6-9*l.age*S,w,w);cx.globalAlpha=1}
  // Raketen
  for(const d of DL){const u=1-d.t/d.max;if(d.k===9){const im=IM.p9;if(ok(im)){const w=66,h=w*im.naturalHeight/im.naturalWidth;cx.drawImage(im,d.x-w/2,d.y+12-h,w,h)}const on=Math.sin(u*u*40)>0;if(on){cx.globalCompositeOperation='lighter';radial(d.x,d.y+12-22,26+u*20,'rgba(255,60,40,1)','rgba(255,0,0,0)',.9);cx.globalCompositeOperation='source-over'}}
@@ -1301,7 +1302,7 @@ function kommt(g,za){
  if(GD[za+'a']){const S=elite?[za+'e',za+'f',za+'g']:[String(za),za+'a',za+'b'];za=S[Math.floor(Math.random()*S.length)]}
  // Bodengegner stehen auf der Straße (Harry 26.12.): dy = Abstand zur Fahrbahnlinie, die hintere Reihe nur knapp darüber
  const dy=pl%2||pl>2?-rnd(8,16):s===0?rnd(24,36):s===3?rnd(8,16):rnd(0,8),y=s===2?GYb-(pl===1?rnd(1200,1300):pl===2?rnd(1000,1080):rnd(780,860)):strasse(CW)+dy;
- figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85,pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0},g);
+ figur({za,s,dy:s===2?undefined:dy,x:CW+20-GD[za][s].ox+pl*120,y,v:GV[s]*1.8*rnd(.92,1.1),stop:REICHWEITE[s]+pl*85-(window.RANDRISS?220:0),pl,mx:100,hb:GD[za][s].b*.55,cd:rnd(4,24),kx:0,wk:1,gg:rnd(0,6),nk:0,nv:0,hit:0,t:rnd(0,20),dead:0},g);
  FOES.sort((a,b)=>a.y-b.y)}
 // Am Boden gleichmaessig nebeneinander zwischen Mech und rechtem Rand; kurze Reichweite vorne. Flieger getrennt darueber.
 // TASK-213: Dungeon-Kammer als dunkler Innenraum mit Fackellicht, Kammer-Anzeige und kurzem Übergang
