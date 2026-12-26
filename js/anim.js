@@ -206,8 +206,11 @@ export function geldFlug(x, y, ziel) {
 // 4) Raketen-Werkstatt: Kisten fallen ins Lager
 export function kisten(el, n = 4) {
   const r = el.getBoundingClientRect(), gr = 96, dauer = 1.9;
+  const imMenue = () => document.body.classList.contains("im-menue");
+  const vomKampf = !!el.closest(".sk"); // Raketen-Lager im Kampf; die Werkstatt liegt selbst im Menü
+  if (vomKampf && imMenue()) return;
   effekt(dauer, (g, u) => {
-    if (!da(KISTE) || !da(DECKEL)) return;
+    if ((vomKampf && imMenue()) || !da(KISTE) || !da(DECKEL)) return;
     for (let i = 0; i < n; i++) {
       const t = u * dauer - i * 0.12;
       if (t <= 0) continue;

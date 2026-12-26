@@ -688,7 +688,7 @@ function kampfZeichnen() {
     schaden: spielerLebenVorher <= z.maxLeben ? spielerLebenVorher - z.spielerLeben : 0,
     spielTempo: spielTempo() * (tempoRest() > 0 ? daten.einstellungen.energie.tempo.faktor : 1),
     ohneZahlen: stand.gemeinsam.einstellungen.schadenszahlen === false,
-    verdeckt: !!offenerReiter && offenerReiter !== "arena" && offenerReiter !== "kosmos-buehne",
+    verdeckt: !imKampf(),
   });
   const gross = z.gegner.find((g) => (g.boss || g.zwischen) && g.leben > 0);
   $("boss-leben").hidden = !gross;
@@ -932,6 +932,12 @@ const NAV_SVG = {
 };
 let offeneGruppe = null;
 let offenerReiter = null;
+const imKampf = () => !offenerReiter || offenerReiter === "arena" || offenerReiter === "kosmos-buehne";
+// Kampf-Effekte (Kisten, Meldung) gehören nur auf die Kampf-Seite (Harry 26.12.: „Im Menü tauchen irgendwelche Kisten auf“).
+const seiteGewechselt = () => {
+  document.body.classList.toggle("im-menue", !imKampf());
+  if (!imKampf()) $("kurzmeldung").hidden = true;
+};
 const letzterReiter = {};
 // Ein Reiter ist nur da, wenn sein System freigeschaltet ist (4. Eintrag = Name in einstellungen.freischalten).
 const reiterOffen = (r) => !r[3] || (r[3] === "zeitreise" ? zeitreiseFrei() : frei(r[3]));
@@ -958,6 +964,7 @@ function seiteSchliessen() {
   fensterVerstecken();
   offeneGruppe = null;
   offenerReiter = null;
+  seiteGewechselt();
   $("reiter").hidden = true;
   leisteZeichnen();
 }
@@ -987,6 +994,7 @@ function seiteOeffnen(gruppeId, fensterId) {
   document.documentElement.style.setProperty("--oben", $("kopf").offsetHeight + "px");
   offeneGruppe = g.id;
   offenerReiter = r[0];
+  seiteGewechselt();
   letzterReiter[g.id] = r[0];
   const leiste = $("reiter");
   leiste.replaceChildren();
@@ -3644,7 +3652,7 @@ async function start() {
     ereignis: kampfEreignis,
     trank: () => daten.dungeons.heiltrank,
     faehigkeiten: () => faehigkeiten,
-    hinweis: (text) => $("bunker-fenster").hidden && kurzMeldung(text), // Grafik 25.12.: Kampf-Hinweise nicht über dem Bunker
+    hinweis: (text) => imKampf() && $("bunker-fenster").hidden && kurzMeldung(text), // Kampf-Hinweise nur auf der Kampf-Seite, nicht über Menüs oder Bunker
     tierAngriff: () => {
       const k = frei("tiere") && tiere.werte(tiere.finde(seite().tiere.kaempfer));
       if (!k) return null;

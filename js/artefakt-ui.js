@@ -547,7 +547,7 @@ export function mechSeite(fenster, api) {
       txt(d.children[2], i < nr ? "Lv 12/12" : i === nr ? "Lv " + dr.level() + "/12" : i < dr.plaene() ? "Bauplan da" : "Boss Zeitalter " + i);
     });
     txt(q("#dname"), api.qualitaet(nr) + " " + dr.level() + "/12");
-    txt(q("#dinfo"), "Geld " + je(dr.geld) + ", Baupläne " + je(dr.bauplaene) + (kann ? "" : dr.fertig() ? ", fertig" : ". Nächste: Boss Zeitalter " + (nr + 1)));
+    txt(q("#dinfo"), ("Geld " + je(dr.geld) + ", Baupläne " + je(dr.bauplaene) + (kann ? "" : dr.fertig() ? ", fertig" : ". Nächste: Boss Zeitalter " + (nr + 1))).replaceAll(" %", "\u00a0%")); // Zahl und % nicht trennen
     txt(q("#dkosten"), kann ? zahl(dr.preis(dMenge)) : dr.fertig() ? "Fertig" : "🔒 Bauplan fehlt");
     q("#dbauen").classList.toggle("arm", !kann || api.guthaben() < dr.preis(1));
     dMengen.forEach((b, i) => b.setAttribute("aria-pressed", dMenge === [1, 12][i]));
