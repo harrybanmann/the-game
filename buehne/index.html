@@ -592,7 +592,7 @@ const ST={};function stuecke(f){const k=f.za+'|'+f.s;if(!ST[k]){const o=GD[f.za]
  ST[k]=bauart(f).map(a=>{const p=[];for(let i=0;i<a.length;i+=2)p.push([a[i]*o.w,a[i+1]*o.h]);const w=new Path2D();p.forEach((q,i)=>i?w.lineTo(q[0],q[1]):w.moveTo(q[0],q[1]));
   let n=0,x=0,y=0,o1=1e9,u1=-1e9;for(let v=2;v<o.h;v+=4)for(let u=2;u<o.w;u+=4)if(d[(v*o.w+u)*4+3]>60&&g.isPointInPath(w,u,v)){n++;x+=u;y+=v;o1=Math.min(o1,v);u1=Math.max(u1,v)}
   return n>12?{p,mx:x/n,my:y/n,hh:(u1-o1)/2}:null}).filter(t=>t)}return ST[k]}
-function knall(x,y,q){if(EX.length>40)return;EX.push({air:1,x,y,q,age:0,z:klein()*(.55+.45*q)*rnd(.95,1.3),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])})}
+function teilKnall(x,y,q){if(EX.length>40)return;EX.push({air:1,x,y,q,age:0,z:klein()*(.55+.45*q)*rnd(.95,1.3),ph:rnd(0,6.28),b:[0,1,2,3,4,5,6].map(()=>[rnd(-1,1),rnd(-1.7,.1),rnd(.5,1)])})}
 function zerlegen(f){const o=GD[f.za][f.s],cx0=o.w/2,cy0=o.h/2;f.aus=0;
  f.tr=stuecke(f).map((t,i)=>{const kopf=f.s!==1&&f.s!==2&&i===0;return{p:t.p,mx:t.mx,my:t.my,hh:t.hh,x:f.x+o.ox+t.mx,y:f.y+o.oy+t.my,vx:(t.mx-cx0)*.085+rnd(-2,5),vy:(t.my-cy0)*.05-rnd(8,13)-(kopf?5:0),r:0,vr:rnd(-.2,.2)*(kopf?2:1),n:0,ende:rnd(20,40)}});
  AIR=1;boom(f.x,f.y-o.h*.45,f.s===3?.85:.55);AIR=0;for(let i=0;i<16;i++){const x=f.x+rnd(-30,30),y=f.y-o.h*rnd(.25,.65);SP.push({x,y,px:x,py:y,vx:rnd(-11,13),vy:rnd(-14,1),life:rnd(9,18),max:18,g:.7,tr:1})}}
@@ -603,7 +603,7 @@ function foeTot(f){if(window.NEUTOD){wackle(f.elite?4:1.6);zerlegen(f);return}wa
 function totStep(f,dt){if(window.NEUTOD){f.aus+=dt;
  for(const t of f.tr||[]){if(t.weg)continue;t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=.95*dt;t.r+=t.vr*dt;const boden=GYb+18-t.hh*.6;if(t.y>boden&&t.vy>0){t.y=boden;if(t.vy>5&&t.n<2){t.n++;t.vy*=-.42;for(let j=0;j<3;j++)SP.push({x:t.x,y:t.y,px:t.x,py:t.y,vx:rnd(-5,5),vy:rnd(-7,-2),life:rnd(6,11),max:11,g:.6,tr:1})}else t.vy=0;t.vx*=.62;t.vr*=.45}
   // jedes Teil fliegt und explodiert dann für sich
-  if(f.aus>t.ende){t.weg=1;knall(t.x,t.y,.22);for(let j=0;j<4;j++)SP.push({x:t.x,y:t.y,px:t.x,py:t.y,vx:rnd(-8,8),vy:rnd(-9,2),life:rnd(7,13),max:13,g:.6,tr:1});if(PF.length<500)PF.push({x:t.x,y:t.y,age:0,life:rnd(20,30),sz:rnd(20,32),vx:rnd(-.3,.3),vy:-1,dark:1})}}
+  if(f.aus>t.ende){t.weg=1;teilKnall(t.x,t.y,.22);for(let j=0;j<4;j++)SP.push({x:t.x,y:t.y,px:t.x,py:t.y,vx:rnd(-8,8),vy:rnd(-9,2),life:rnd(7,13),max:13,g:.6,tr:1});if(PF.length<500)PF.push({x:t.x,y:t.y,age:0,life:rnd(20,30),sz:rnd(20,32),vx:rnd(-.3,.3),vy:-1,dark:1})}}
  return}
  for(const t of f.tr||[]){t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=.85*dt;t.r+=t.vr*dt;if(t.y>GYb+14&&t.vy>0){t.y=GYb+14;t.vy*=-.32;t.vx*=.6;t.vr*=.5}}if(f.dead<14&&Math.random()<dt*.6&&PF.length<500){const t=f.tr[Math.floor(Math.random()*f.tr.length)];PF.push({x:t.x,y:t.y,age:0,life:rnd(12,20),sz:rnd(18,32),vx:0,vy:-.8,dark:1})}}
 const FT={};function zelle(f){const n=f.za+'|'+f.s;if(!FT[n]){const o=GD[f.za][f.s],c=document.createElement('canvas');c.width=o.w;c.height=o.h;const g=c.getContext('2d');for(const b of o.L||[])g.drawImage(FIM[f.za],b.x,b.y,b.w,b.h,b.ox-o.ox,b.oy-o.oy,b.w,b.h);g.drawImage(FIM[f.za],o.x,0,o.w,o.h,0,0,o.w,o.h);FT[n]=c}return FT[n]}
