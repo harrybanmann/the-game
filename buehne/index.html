@@ -625,7 +625,7 @@ function holoPlatte(x,y,w,c,a){cx.save();cx.translate(x,y);cx.scale(1,.2);cx.glo
  cx.strokeStyle='rgba('+c+',1)';cx.globalAlpha=.75*a;cx.lineWidth=7;cx.beginPath();cx.arc(0,0,w,0,PI*2);cx.stroke();
  cx.globalAlpha=.95*a;cx.lineWidth=13;const d=WENIG||!satt()?0:TM*.035;for(let i=0;i<4;i++){cx.beginPath();cx.arc(0,0,w*.84,d+i*PI/2,d+i*PI/2+.75);cx.stroke()}cx.restore()}
 function holoBoden(){// kein Leuchten und keine Platte unter dem Mech (Harry 26.12.), nur noch die Zielringe der Gegner
- for(const f of FOES){if(f.boss||f.dead||f.hp<=0||unter(f)||!ok(FIM[f.za]))continue;const o=GD[f.za][f.s],c=f.elite?'255,190,70':'255,72,60',b=o.b||90;
+ for(const f of FOES){if(drin(f)||f.boss||f.dead||f.hp<=0||unter(f)||!ok(FIM[f.za]))continue;const o=GD[f.za][f.s],c=f.elite?'255,190,70':'255,72,60',b=o.b||90;
   cx.globalCompositeOperation='lighter';radial(f.x,f.y-o.h*.45,o.h*.8,'rgba('+c+',.7)','rgba('+c+',0)',.26);cx.globalCompositeOperation='source-over';if(f.s!==2)holoPlatte(f.x,f.y,b*.95,c,.7)}}
 const strasse=x=>(weg(x)??BODEN0-6)+6;
 // Rote Portale (Harry 26.12.: „Das untere Portal so wie das obere aber noch besser animiert“): unten und im Himmel derselbe Wirbel
@@ -645,14 +645,23 @@ function wirbel(x,y,h,a,seed){if(!a||!ok(RH))return;const t=performance.now()/10
   for(let k=0;k<6;k++){const r=.8+k*.11,wk=w+(z(k+1)-.5)*.55;cx[k?'lineTo':'moveTo'](x+Math.cos(wk)*rx*r,y+Math.sin(wk)*ry*r)}cx.stroke()}
  cx.restore();
  if(a<.95){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=(1-a)*.8;cx.strokeStyle='#ff6a48';cx.lineWidth=6*(1-a);cx.beginPath();cx.ellipse(x,y,h*.29*(.4+a),h*.44*(.4+a),0,0,PI*2);cx.stroke();cx.restore()}}
+// Harry 26.12.: „Die sollen komplett aus den Portalen kommen und die schließen sich wieder“
+// Drin = noch nicht ganz heraus: nur links der Portalmitte zu sehen, ohne Balken und Ring, schießt nicht
+const drin=f=>window.RANDRISS&&!f.boss&&!f.raus&&!f.dead&&!unter(f),frei=()=>ptx()-90,
+ haltGrenze=(f,x)=>{const o=window.RANDRISS&&GD[f.za]?.[f.s];return o?Math.min(x,frei()-10-o.ox-o.w):x};
 function randRiss(){if(!window.RANDRISS)return;if(!RH.src)RH.src='tz/portal-himmel-rot.webp';
- const da=(fl,x)=>!drive&&VD<2.5&&FOES.find(f=>f.hp>0&&fliegt(f)===fl&&f.x>x),an=(a,o)=>Math.max(0,Math.min(1,a+(o?.035:-.03)));
- const h=da(true,pfx()-60);if(h){const o=GD[h.za][h.s];RHY=h.y+o.oy+o.h/2}RHA=an(RHA,h);RRA=an(RRA,da(false,pfx()));
+ for(const f of FOES){if(f.boss||f.raus)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
+  if(f.x+o.ox+o.w<=frei()||f.dead||unter(f)){f.raus=true;continue}
+  const a=fliegt(f)?RHA:RRA;f.cd=Math.max(f.cd,8);if(a<.95)f.x=Math.max(f.x,ptx()-o.ox+120)} // wartet unsichtbar, bis das Portal offen ist
+ const da=fl=>!drive&&VD<2.5&&FOES.find(f=>f.hp>0&&drin(f)&&fliegt(f)===fl),an=(a,o)=>Math.max(0,Math.min(1,a+(o?.035:-.03)));
+ const h=da(true);if(h){const o=GD[h.za][h.s];RHY=h.y+o.oy+o.h/2}RHA=an(RHA,h);RRA=an(RRA,da(false));
  wirbel(ptx(),RHY,330,RHA,3);wirbel(ptx(),unteny(),UH,RRA,0)}
-// solange ein Portal offen ist: Gegner erscheinen erst an seiner Mitte, ein Glühen davor verdeckt die Schnittkante
-function durchsPortal(){if(!window.RANDRISS)return drawFoes();for(const[fl,a,y,h]of[[false,RRA,unteny(),UH],[true,RHA,RHY,330]]){cx.save();if(a){const x=ptx();cx.beginPath();cx.moveTo(-500,-2000);cx.lineTo(x,-2000);cx.ellipse(x,y,h*.14,h*.4,0,-PI/2,PI/2);cx.lineTo(x,4000);cx.lineTo(-500,4000);cx.clip()}drawFoes(fl);cx.restore();
- if(a&&ok(RH)){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=a*.22;cx.translate(ptx()+h*.08,y);cx.scale(.3,.8);cx.rotate(-performance.now()/300);cx.drawImage(RH,-h*.58,-h*.5,h*1.16,h);cx.restore()}}}
-function drawFoes(nur){if(window.NEUTOD)soldatTeile();for(const f of FOES){if(nur!==undefined&&fliegt(f)!==nur)continue;if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
+// wer noch drin ist, wird an der Portalmitte abgeschnitten; ein Glühen davor verdeckt die Schnittkante
+function durchsPortal(){if(!window.RANDRISS)return drawFoes();for(const[fl,a,y,h]of[[false,RRA,unteny(),UH],[true,RHA,RHY,330]]){const x=ptx();
+ cx.save();cx.beginPath();cx.moveTo(-500,-2000);cx.lineTo(x,-2000);cx.ellipse(x,y,h*.14,h*.4,0,-PI/2,PI/2);cx.lineTo(x,4000);cx.lineTo(-500,4000);cx.clip();drawFoes(f=>fliegt(f)===fl&&drin(f));cx.restore();
+ if(a&&ok(RH)){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=a*.22;cx.translate(x+h*.08,y);cx.scale(.3,.8);cx.rotate(-performance.now()/300);cx.drawImage(RH,-h*.58,-h*.5,h*1.16,h);cx.restore()}
+ drawFoes(f=>fliegt(f)===fl&&!drin(f))}}
+function drawFoes(nur){if(window.NEUTOD)soldatTeile();for(const f of FOES){if(nur&&!nur(f))continue;if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
  if(f.dead&&window.NEUTOD){const im=zelle(f);
   const blitz=Math.max(0,1-f.aus/3);for(const t of f.tr||[]){if(t.weg)continue;cx.save();cx.translate(t.x,t.y);cx.rotate(t.r);if(t.im){const w=t.im.width,h=t.im.height;cx.drawImage(t.im,-w/2,-h/2);if(blitz){cx.globalAlpha=blitz;cx.drawImage(weiss(t.im),-w/2,-h/2)}cx.restore();continue}cx.beginPath();t.p.forEach((q,i)=>i?cx.lineTo(q[0]-t.mx,q[1]-t.my):cx.moveTo(q[0]-t.mx,q[1]-t.my));cx.clip();cx.drawImage(im,-t.mx,-t.my);if(blitz){cx.globalAlpha=blitz;cx.drawImage(weiss(im),-t.mx,-t.my)}cx.restore()}continue}
@@ -664,7 +673,7 @@ function drawFoes(nur){if(window.NEUTOD)soldatTeile();for(const f of FOES){if(nu
  if(h.l)for(const m of o.q.m){const p=foeW(h,m[0],m[1]);radial(p[0],p[1],(f.s===3?46:30)*h.l,'rgba('+c+',1)','rgba('+c+',0)',h.l*.8);radial(p[0],p[1],12*h.l,'rgba(255,255,240,1)','rgba('+c+',0)',h.l)}
  cx.restore();mFlash(f);cx.globalCompositeOperation='source-over';if(f.quelle&&f.quelle.schild>0&&f.hp>0)schild(f,o);
  const E=IE.some(e=>e.f===f)?0:st===7?IM.e7:st===10?IM.e10:0;if(ok(E)){const w2=(st===7?150:120)*Math.max(1,o.b/90),h2=w2*E.naturalHeight/E.naturalWidth*(st===10?1+.15*S(f.x+performance.now()/70):1);cx.globalAlpha=Math.min(.9,f.stt/6);cx.drawImage(E,f.x-w2/2,f.y+8-h2-(st===10?50:0),w2,h2);cx.globalAlpha=1}if(A)cx.restore()}}
-function drawLeben(){for(const f of FOES){if(f.boss||f.hp<=0||f.dead||unter(f)||!ok(FIM[f.za]))continue;
+function drawLeben(){for(const f of FOES){if(drin(f)||f.boss||f.hp<=0||f.dead||unter(f)||!ok(FIM[f.za]))continue;
  const o=GD[f.za][f.s],e=f.elite,w=e?190:140,h=e?20:16,u=Math.min(1,f.hp/f.mx),l=Math.min(CW-w-12,f.x-w/2),t=f.y+o.oy-h-14-(f.s===2?0:(f.pl||0)*30); // hintereinander stehende Gegner: Balken gestaffelt
  f.lag=Math.max(u,(f.lag??1)-.03);const k=h*.7,bar=(x,y,w,h,c)=>{if(w<=0)return;cx.fillStyle=c;cx.beginPath();cx.moveTo(x+k,y);cx.lineTo(x+w+k,y);cx.lineTo(x+w,y+h);cx.lineTo(x,y+h);cx.fill()};
  bar(l-7,t-5,w+12,h+10,e?'#ffc24a':'#ff6a5a');bar(l-4,t-3,w+7,h+6,'#0a0f17');bar(l,t,w*f.lag,h,'#ffe2b0');bar(l,t,w*u,h,e?'#ff9a2e':'#ff3d38');bar(l+k*.6,t,w*u,h*.4,e?'#ffd98a':'#ff9a8c');
@@ -1332,7 +1341,7 @@ function verteilen(){const alle=[...GF.values()].filter(f=>!f.boss),boss=GF.size
  for(const flug of [false,true]){const r=alle.filter(f=>(f.s===2)===flug).sort((a,b)=>REICHWEITE[a.s]-REICHWEITE[b.s]||a.pl-b.pl),
   von=flug?720:boss?620:620,bis=flug?CW-380:boss?880:CW-170;
   r.forEach((f,i)=>{f.stop=r.length<2?Math.min(boss?bis:CW-170,REICHWEITE[f.s]):von+i*(bis-von)/(r.length-1);const o=GD[f.za]?.[f.s];if(o)f.stop=Math.min(f.stop,CW-12-o.ox-o.w); // breite Fahrzeuge nicht am Rand abschneiden
-   f.rein=Math.max(f.stop,CW-250-(r.length-1-i)*240)})}}
+   f.stop=haltGrenze(f,f.stop);f.rein=Math.max(f.stop,haltGrenze(f,CW-250-(r.length-1-i)*240))})}}
 // Wer beschossen wird, muss zu sehen sein (Harry 23.12.2026: „Gegner sind unsichtbar“)
 const sicht=f=>f.boss?1e9:CW-170;
 // FRAGE-167: Jeder läuft so weit vor, wie seine Waffe reicht (0 Gewehr, 1 Panzerkanone, 2 Flieger, 3 schwerer Elite mit kurzen Läufen)
