@@ -1,6 +1,6 @@
-/* Harry 26.12.: Holo-Look zurücknehmen, gewählt „B = dezent“. Nur Probe: diese Datei ist noch NICHT eingebunden.
+/* Harry 26.12.: Holo-Look zurücknehmen, gewählt „B = dezent“, am 26.12. abgenommen („passt“).
    Keine Scanlinien, kein Glühen, keine leuchtende Schrift, Bilder in echten Farben, ruhige dunkle Flächen;
-   Akzent nur beim Ausgewählten und beim Hauptknopf. Muss in die Seite und in jede Schatten-Wurzel (artefakt-ui). */
+   Akzent nur beim Ausgewählten und beim Hauptknopf. Eingebunden in die Seite und in jede Schatten-Wurzel (artefakt-ui). */
 :root, :host, .uhtml, html body {
   --holo: brightness(1) !important; --holo-aus: grayscale(1) brightness(.6) !important;
   --scan: linear-gradient(#0000, #0000) !important; --eck: linear-gradient(#0000, #0000) !important;
