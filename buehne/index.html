@@ -165,8 +165,9 @@ const KEYS=[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'evo'+n).concat('alt');
 function ladeEvo(e){if(IM[e+'-b0'])return;const n=+e.slice(3);for(const k of 'bfih'){const i=new Image();i.src='s/m'+n+'-'+k+'.webp';MX[k+n]=i}
  for(const k of ['b0','open','lid','gun-up','gun-lo','gun-bk','koerper-ohne','koerper-ohne-open',...['oberarm','lauf','unterarm','scheibe'].flatMap(t=>[t,t+'-hinten']),...(n>9?['lidtop']:[]),...(n===12?[0,1,2,3,4,5,6].map(i=>'sp'+i):[])]){const i=new Image();i.onload=()=>farbe1(e,k);i.src='s/'+e+'/'+k+'.webp';IM[e+'-'+k]=i}}
 const BKX={"evo4":165.1,"evo5":165.8,"evo6":164.6,"evo7":164.6,"evo8":156.9,"evo9":164.6,evo10:142.2,evo11:147.2,evo12:147.2,};let EVO='evo1',FACE,lidA=0,HINGE;
-// Alle 12 Stufen gleich hoch (Harry 26.12.): Höhe der Figur im Bild je Stufe, gemessen an evo*/b0.webp
-const MECHHOCH=[677,744,745,744,745,723,723,740,742,750,750,747];
+// Alle 12 Stufen gleich groß (Harry 26.12.): Wurzel aus Breite × Höhe der Figur je Stufe, gemessen an evo*/b0.webp
+// (nur die Höhe anzugleichen machte Evo 1 sichtbar breiter als die anderen)
+const MECHHOCH=[732,747,748,747,749,737,737,746,746,748,749,755];
 function mass(){const m=PL>=PMID-.5;MK=.9*745/(EVO?MECHHOCH[+EVO.slice(3)-1]:745);S=560/482*MK;PMID=CW/2-241*S;PT=GYb-426*S;PL=m?PMID:Math.min(PL,PMID)}
 function setMech(e){todEnde();EVO=e==='alt'?0:e;mass();
  // Laser nur beim schwarzen Mech; Evo 1 bis 3 haben hinten ein Geschuetz

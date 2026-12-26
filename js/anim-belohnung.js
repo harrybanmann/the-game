@@ -94,7 +94,7 @@ function anschliessen() {
   bei("chip-held", (el) => {
     const neu = levelWert(el.textContent);
     // fruehe Level kommen schnell: hoechstens alle 10 s ein Banner
-    if (level && neu > level && performance.now() - zuletzt > 10000) {
+    if (level && neu > level && performance.now() - zuletzt > 10000 && !document.body.classList.contains("im-menue")) {
       zuletzt = performance.now();
       levelAuf(neu);
     }

@@ -2230,7 +2230,7 @@ function kampfToene(z) {
   if (z.boss && !bossVorher) {
     ton.spielen("boss");
     const boss = gegnerDaten().boss;
-    if (!raffer) auftrittZeigen((boss && (boss.name[stand.aktiveSeite] || boss.name.gut)) || "Boss");
+    if (!raffer && imKampf()) auftrittZeigen((boss && (boss.name[stand.aktiveSeite] || boss.name.gut)) || "Boss");
   }
   bossVorher = z.boss;
   if (offeneGruppe && offeneGruppe !== "kampf") return; // Kampf ist nicht zu sehen
