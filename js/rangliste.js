@@ -139,7 +139,7 @@ export function ranglisteSeite({ box, dienst, el, zahl, spieler, evo }) {
     box.replaceChildren(
       name,
       wahl,
-      hinweis("Datenschutz: Erst wenn du mitmachst, werden Spielername, Power, Avatar-Nummer und eine zufällige Kennung an unseren Speicher bei Supabase (EU) gesendet. Dabei wird technisch auch deine IP-Adresse verarbeitet. Name, Power und Avatar sehen alle Mitspieler. Nimm nicht deinen echten Namen. Du kannst deinen Eintrag hier jederzeit löschen."),
+      hinweis("Datenschutz: Erst wenn du mitmachst, werden Spielername, Power, Avatar-Nummer und eine zufällige Kennung an unseren Speicher bei Supabase (EU) gesendet. Dabei wird technisch auch deine IP-Adresse verarbeitet. Name, Power und Avatar sehen alle Mitspieler. Nimm nicht deinen echten Namen. Du kannst deinen Eintrag hier jederzeit löschen. Fragen zum Datenschutz: HB Labs, 1221game.hblabs@gmail.com"),
       schalter,
       knopf(d.ja ? "Speichern" : "Mitmachen", "", async () => {
         const f = nameFehler(name.value) || (ja.checked ? "" : "Ohne dein Ja wird nichts gesendet.");
