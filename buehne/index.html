@@ -631,25 +631,45 @@ const strasse=x=>(weg(x)??BODEN0-6)+6;
 // Rote Portale (Harry 26.12.: „Das untere Portal so wie das obere aber noch besser animiert“): unten und im Himmel derselbe Wirbel
 let RRA=0,RHA=0,RHY=0;const RH=new Image(),pfx=()=>CW-414,ptx=()=>CW-171,fliegt=f=>f.s===2,UH=470,unteny=()=>GYb+36-UH*.44;
 const zurueck=u=>1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2); // Aufgehen mit leichtem Überschwingen
-function wirbel(x,y,h,a,seed){if(!a||!ok(RH))return;const t=performance.now()/1000+seed,sy=zurueck(Math.min(1,a*1.6)),sx=Math.max(.06,zurueck(Math.max(0,a*1.6-.6))),H=h*sy,rx=H*.29*sx,ry=H*.44;
- const lage=(g,dreh,al,add)=>{cx.save();cx.globalAlpha=Math.min(1,a*2)*al;if(add)cx.globalCompositeOperation='lighter';cx.translate(x,y);cx.scale(.66*sx,1);cx.rotate(dreh);cx.drawImage(RH,-H*g*.58,-H*g*.5,H*g*1.16,H*g);cx.restore()};
- const glut=(r,farbe,al)=>{cx.save();cx.globalCompositeOperation='lighter';cx.translate(x,y);cx.scale(.66*sx,1);radial(0,0,r,farbe,'rgba(120,0,0,0)',Math.max(0,Math.min(1,al)));cx.restore()};
- glut(H*.72,'rgba(255,50,30,1)',a*(.5+.12*Math.sin(t*3.1)));
- lage(1.14,-t*.55,.5);lage(1,-t*1.5,1);lage(.66,-t*2.7,.28,1);lage(.34,-t*4.6,.3,1);
- glut(H*.1*(1+.18*Math.sin(t*9)),'rgba(255,225,200,1)',a*.5);
+// Wirbel als Shader (Harry 26.12.: „Die Animation vom Portal müssen besser werden“): dunkle Tiefe, drehende Arme, lodernder Rand
+const PW=300,PH=440;let PGL,PCV,PUt,PUo;
+function pbild(t,o){if(PGL===undefined){PCV=document.createElement('canvas');PCV.width=PW;PCV.height=PH;PGL=PCV.getContext('webgl');
+  if(PGL){const g=PGL,pr=g.createProgram();for(const[typ,q]of[[g.VERTEX_SHADER,'attribute vec2 v;varying vec2 p;void main(){p=v*1.5;gl_Position=vec4(v,0.,1.);}'],[g.FRAGMENT_SHADER,`precision highp float;varying vec2 p;uniform float t,o;
+float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float f(vec2 q){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(q);q=q*2.03+17.;a*=.5;}return s;}
+vec2 k(float a){return vec2(cos(a),sin(a));}
+void main(){float r=length(p)/max(o,.001),a=atan(p.y,p.x),l=log(r+.06);
+ float d=r-1.+(f(k(a-t*.9)*3.2+t*.7)-.47)*.34;
+ float n1=f(k(a+l*2.6-t*1.7)*2.1+vec2(0.,r*3.2+t*.8)),n2=f(k(a+l*4.2-t*3.1)*3.4+vec2(r*6.+t*2.,5.));
+ float in_=1.-smoothstep(-.04,.08,d),arme=pow(smoothstep(.34,.78,n1),1.6)*smoothstep(.06,.75,r),fein=pow(smoothstep(.45,.82,n2),2.)*smoothstep(.15,.9,r);
+ vec3 c=vec3(.07,0.,.02)*in_+(vec3(.85,.05,.04)*arme*1.25+vec3(1.,.45,.2)*fein*.8*(.3+arme))*in_;
+ float rand_=exp(-abs(d)*13.),heiss=exp(-abs(d)*42.)*(.55+.9*n2);
+ c+=vec3(1.,.13,.05)*rand_*1.25+vec3(1.,.72,.45)*heiss;
+ float z=pow(f(k(a+l*3.4-t*2.4)*5.+vec2(r*2.-t*1.6,9.)),3.)*exp(-max(d,0.)*3.4)*smoothstep(0.,.12,d);
+ c+=vec3(1.,.16,.07)*z*3.6;
+ c+=vec3(1.,.3,.12)*exp(-r*r*55.)*(.45+.2*sin(t*5.));
+ c*=smoothstep(1.5,1.28,length(p));c=min(c,1.);
+ float al=max(in_*.95,max(c.r,max(c.g,c.b)));gl_FragColor=vec4(c,al)*smoothstep(0.,.08,o);}`]]){const sh=g.createShader(typ);g.shaderSource(sh,q);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(sh));g.attachShader(pr,sh)}
+   g.linkProgram(pr);g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const v=g.getAttribLocation(pr,'v');g.enableVertexAttribArray(v);g.vertexAttribPointer(v,2,g.FLOAT,false,0,0);PUt=g.getUniformLocation(pr,'t');PUo=g.getUniformLocation(pr,'o')}}
+ if(!PGL)return null;PGL.uniform1f(PUt,t%600);PGL.uniform1f(PUo,o);PGL.drawArrays(PGL.TRIANGLE_STRIP,0,4);return PCV}
+function wirbel(x,y,h,a,seed){if(!a)return;const t=performance.now()/1000+seed,sy=zurueck(Math.min(1,a*1.5)),sx=Math.max(.04,zurueck(Math.max(0,a*1.7-.7))),rx=h*.27*sx,ry=h*.43*sy,c=pbild(t,1);
+ cx.save();cx.translate(x,y);cx.scale(.62*sx,1);radial(0,0,h*.78,'rgba(255,40,20,1)','rgba(120,0,0,0)',a*(.34+.08*Math.sin(t*3.1)));cx.restore();
+ if(c){cx.save();cx.globalAlpha=Math.min(1,a*2.5);cx.drawImage(c,x-rx*1.5,y-ry*1.5,rx*3,ry*3);cx.restore()}
  cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';
- for(let i=0;i<22;i++){const q=(t*(.45+(i%5)*.07)+i*.1373)%1,w=i*2.4-t*.8-q*4.5,r=1.35*(1-q),r2=r+.09,w2=w+.28;cx.globalAlpha=a*Math.sin(q*PI);cx.strokeStyle=i%3?'#ff7a55':'#ffe2c4';cx.lineWidth=1.5+3*(1-q);
+ // Glutteilchen werden in den Wirbel gesogen
+ for(let i=0;i<34;i++){const q=(t*(.34+(i%7)*.045)+i*.1373)%1,w=i*2.4-q*3.8,r=1.75*(1-q)*(1-q)+.12,w2=w+.16/r*.6,r2=r*1.06+.03;cx.globalAlpha=a*Math.sin(q*PI);cx.strokeStyle=i%4?'#ff6a40':'#ffd9b0';cx.lineWidth=1+2.4*(1-q);
   cx.beginPath();cx.moveTo(x+Math.cos(w)*rx*r,y+Math.sin(w)*ry*r);cx.lineTo(x+Math.cos(w2)*rx*r2,y+Math.sin(w2)*ry*r2);cx.stroke()}
- // selten ein Blitz am Rand
- const n=Math.floor(t/1.3),alt=t-n*1.3;if(alt<.14){const z=k=>{const v=Math.sin(n*91.7+k*37.3)*43758.5;return v-Math.floor(v)},w=z(0)*PI*2;cx.globalAlpha=a*(1-alt/.14);cx.strokeStyle='#ffd9d0';cx.lineWidth=3;cx.shadowColor='#ff3020';cx.shadowBlur=14;cx.beginPath();
-  for(let k=0;k<6;k++){const r=.8+k*.11,wk=w+(z(k+1)-.5)*.55;cx[k?'lineTo':'moveTo'](x+Math.cos(wk)*rx*r,y+Math.sin(wk)*ry*r)}cx.stroke()}
+ // Blitze springen vom Rand nach außen und innen
+ for(let b=0;b<2;b++){const T=t+b*.47,n=Math.floor(T/.9),alt=T-n*.9;if(alt>.16)continue;const z=k=>{const v=Math.sin((n+b*50)*91.7+k*37.3)*43758.5;return v-Math.floor(v)},w=z(0)*PI*2,aus=b?-.55:.6;
+  cx.globalAlpha=a*(1-alt/.16);cx.shadowColor='#ff3020';cx.shadowBlur=14;for(const[br,f]of[[4,'#ff5030'],[1.4,'#fff0e8']]){cx.strokeStyle=f;cx.lineWidth=br;cx.beginPath();for(let k=0;k<7;k++){const r=1+aus*k/6,wk=w+(z(k+1)-.5)*.34+k*.05;cx[k?'lineTo':'moveTo'](x+Math.cos(wk)*rx*r,y+Math.sin(wk)*ry*r)}cx.stroke()}}
  cx.restore();
- if(a<.95){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=(1-a)*.8;cx.strokeStyle='#ff6a48';cx.lineWidth=6*(1-a);cx.beginPath();cx.ellipse(x,y,h*.29*(.4+a),h*.44*(.4+a),0,0,PI*2);cx.stroke();cx.restore()}}
+ if(a<.97){cx.save();cx.globalCompositeOperation='lighter';for(const[m,d]of[[1,0],[1.35,.18]]){const u=Math.max(0,a-d);cx.globalAlpha=(1-a)*.85;cx.strokeStyle='#ff6a48';cx.lineWidth=7*(1-u);cx.beginPath();cx.ellipse(x,y,h*.27*(.3+u)*m,h*.43*(.3+u)*m,0,0,PI*2);cx.stroke()}cx.restore()}}
 // Harry 26.12.: „Die sollen komplett aus den Portalen kommen und die schließen sich wieder“
 // Drin = noch nicht ganz heraus: nur links der Portalmitte zu sehen, ohne Balken und Ring, schießt nicht
 const drin=f=>window.RANDRISS&&!f.boss&&!f.raus&&!f.dead&&!unter(f),frei=()=>ptx()-90,
  haltGrenze=(f,x)=>{const o=window.RANDRISS&&GD[f.za]?.[f.s];return o?Math.min(x,frei()-10-o.ox-o.w):x};
-function randRiss(){if(!window.RANDRISS)return;if(!RH.src)RH.src='tz/portal-himmel-rot.webp';
+function randRiss(){if(!window.RANDRISS)return;
  for(const f of FOES){if(f.boss||f.raus)continue;const o=GD[f.za]?.[f.s];if(!o)continue;
   if(f.x+o.ox+o.w<=frei()||f.dead||unter(f)){f.raus=true;continue}
   const a=fliegt(f)?RHA:RRA;f.cd=Math.max(f.cd,8);if(a<.95)f.x=Math.max(f.x,ptx()-o.ox+120)} // wartet unsichtbar, bis das Portal offen ist
@@ -659,7 +679,7 @@ function randRiss(){if(!window.RANDRISS)return;if(!RH.src)RH.src='tz/portal-himm
 // wer noch drin ist, wird an der Portalmitte abgeschnitten; ein Glühen davor verdeckt die Schnittkante
 function durchsPortal(){if(!window.RANDRISS)return drawFoes();for(const[fl,a,y,h]of[[false,RRA,unteny(),UH],[true,RHA,RHY,330]]){const x=ptx();
  cx.save();cx.beginPath();cx.moveTo(-500,-2000);cx.lineTo(x,-2000);cx.ellipse(x,y,h*.14,h*.4,0,-PI/2,PI/2);cx.lineTo(x,4000);cx.lineTo(-500,4000);cx.clip();drawFoes(f=>fliegt(f)===fl&&drin(f));cx.restore();
- if(a&&ok(RH)){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=a*.22;cx.translate(x+h*.08,y);cx.scale(.3,.8);cx.rotate(-performance.now()/300);cx.drawImage(RH,-h*.58,-h*.5,h*1.16,h);cx.restore()}
+ if(a){cx.save();cx.globalCompositeOperation='lighter';cx.translate(x+h*.04,y);cx.scale(.16,1);radial(0,0,h*.42,'rgba(255,110,60,1)','rgba(150,0,0,0)',a*.42);cx.restore()}
  drawFoes(f=>fliegt(f)===fl&&!drin(f))}}
 function drawFoes(nur){if(window.NEUTOD)soldatTeile();for(const f of FOES){if(nur&&!nur(f))continue;if(f.boss){drawBoss(f);continue}if(f.dy!==undefined&&!f.dead)f.y=strasse(f.x)+f.dy;if(!ok(FIM[f.za]))continue;if(unter(f)&&f.hp>0){f.auf=0;huegel(f);continue}const o=GD[f.za][f.s],st=f.stt>0?f.st:0,S=Math.sin,fl=f.s===2;
  const A=f.auf<1&&!f.dead;if(A){f.auf=Math.min(1,f.auf+.05);huegel(f);cx.save();cx.beginPath();cx.rect(0,0,CW,f.y+24);cx.clip();cx.translate(0,(1-f.auf)**2*o.h)} // auftauchen
