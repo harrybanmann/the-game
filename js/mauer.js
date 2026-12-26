@@ -22,7 +22,7 @@ export function altern(m, dt) {
 export function mauern(c, bild, boden) {
   const m = zustand(); // ein Schaden fuer den ganzen Ring: er faellt nie halb
   let stufe = 0, teile = [];
-  const energie = () => stufe === 3 || stufe >= 10; // Energie-Mauern spritzen Licht statt Steine
+  const energie = () => stufe === 3 || stufe === 4 || stufe >= 10; // Energie-Mauern spritzen Licht statt Steine
   function splitter(x, y, n, seite, staub) {
     for (let i = 0; i < n && teile.length < 140; i++) {
       teile.push({
